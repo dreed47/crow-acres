@@ -34,12 +34,13 @@ h1{font-size:24px;font-weight:800;line-height:1.1;margin:0;text-align:center}h1 
 #board button{all:unset;box-sizing:border-box;aspect-ratio:1;border-radius:14%;display:grid;place-items:center;cursor:pointer;background:var(--c);-webkit-tap-highlight-color:transparent}
 #board button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 #board svg{width:62%;height:62%;pointer-events:none}
-#board .k svg{width:94%;height:94%;animation:land .25s ease-out}
+#board .k svg{width:94%;height:94%;animation:land .45s ease-out}
+.lid,.brow{opacity:0}.sad .brow,.happy .lid,#board.won .lid{opacity:1}#board .w svg{animation:land .35s ease-out}
 #board .f svg{opacity:.5}
 #board .w{animation:wrong .7s}
 #board.tip button{opacity:.28}#board.tip .lit{opacity:1}#board.tip .lit.f svg{opacity:.8}
 #board.won .k svg{animation:hop .5s ease-in-out 3}
-@keyframes land{from{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}}
+@keyframes land{from{transform:scale(.2);opacity:0}45%{transform:scale(1.32);opacity:1}70%{transform:scale(.92)}}
 #board .hand{position:absolute;z-index:2;width:15%;height:auto;aspect-ratio:42/52;left:var(--x);top:var(--y);margin-left:-5%;filter:drop-shadow(0 3px 4px #0005);transform-origin:36% 0}
 .hand.twice{animation:twice 1.6s infinite}.hand.swipe{animation:swipe 1.9s ease-in-out infinite}
 .lesson #msg{background:var(--card);border-radius:16px;padding:9px 14px;min-height:62px;font-size:18px;line-height:1.3}
@@ -49,6 +50,19 @@ h1{font-size:24px;font-weight:800;line-height:1.1;margin:0;text-align:center}h1 
 @keyframes swipe{0%,12%{left:var(--x);top:var(--y);opacity:1}72%,85%{left:var(--x2);top:var(--y2);opacity:1}100%{left:var(--x2);top:var(--y2);opacity:0}}
 @keyframes wrong{0%,60%{background:#d62f2f}15%,45%{transform:translateX(-7%)}30%,60%{transform:translateX(7%)}}
 @keyframes hop{50%{transform:translateY(-14%)}}
+#fx{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}#fx *{position:absolute;left:0;top:0;opacity:0}#fx b{font-size:27px;font-weight:800;color:#fff;-webkit-text-stroke:6px #2d2942;paint-order:stroke fill;white-space:nowrap}#fx svg{width:18px;height:18px}
+#out svg{width:120px;height:120px;margin:0 auto 8px}#out h2,#out p{text-align:center}
+#win{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;margin:0;padding:max(20px,env(safe-area-inset-top)) 20px max(34px,env(safe-area-inset-bottom));background:#33213f;color:#fff;overflow:hidden;text-align:center}
+#win[open]{display:flex;flex-direction:column;align-items:center;animation:fade .3s}
+#win>*{position:relative}#win h2{font-size:44px;line-height:1.1;margin:auto 0 0;color:#ffd257;animation:land .5s ease-out backwards .1s}
+.show{position:relative;width:min(78vw,300px,38dvh);aspect-ratio:1.1;margin:22px 0}.show svg{position:relative;width:100%;height:100%;overflow:visible;transform-origin:35% 100%;animation:toot .55s ease-in-out infinite alternate}
+.rays{position:absolute;left:50%;top:50%;width:210%;aspect-ratio:1;margin:-105% 0 0 -105%;border-radius:50%;background:repeating-conic-gradient(#ffd25766 0 12deg,#0000 12deg 30deg);-webkit-mask:radial-gradient(#000 20%,#0000 68%);mask:radial-gradient(#000 20%,#0000 68%);animation:spin 24s linear infinite}
+.glow{position:absolute;inset:-4%;border-radius:50%;background:radial-gradient(#ffe9a8 30%,#ffd25700 70%)}
+#win p{margin:0;font-size:20px;text-wrap:balance;max-width:340px}#win-s{font-size:26px!important;font-weight:800;margin-bottom:6px!important}
+#got{display:flex;gap:10px;margin-top:14px;min-height:48px}#got span{display:flex;align-items:center;gap:8px;background:#fff;color:#4a2f2a;border-radius:24px;padding:6px 18px 6px 12px;font-weight:800;font-size:18px;animation:land .5s ease-out backwards .7s}#got svg{width:32px;height:32px}
+#win-go{width:min(100%,300px);min-height:60px;border-radius:30px;font-size:22px;background:var(--go);color:#fff;margin:auto 0 0}
+#win #conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}#conf i{position:absolute;left:0;top:0;width:10px;height:15px;border-radius:3px;opacity:0}
+@keyframes fade{from{opacity:0}}@keyframes spin{to{transform:rotate(1turn)}}@keyframes toot{from{transform:rotate(-3deg) scale(1.02,.97)}to{transform:rotate(3deg) scale(.98,1.03)}}
 #msg{text-wrap:balance;min-height:44px;margin:10px 0;text-align:center;display:grid;place-items:center}
 .help{margin-top:auto;display:flex;justify-content:center;gap:26px;min-height:92px}
 .help button{all:unset;cursor:pointer;text-align:center;font-weight:800;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.help button:active{transform:scale(.93)}.help button:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:14px}
@@ -67,10 +81,16 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="crow" viewBox="0 0 100 100"><path d="M44 20C38 13 39 7 43 3c3 4 6 6 8 10 1-5 4-8 9-10 1 7 0 12-4 17z" fill="#2d2942"/><path d="M50 14c25 0 40 17 40 41 0 25-17 38-40 38S10 80 10 55c0-24 15-41 40-41z" fill="#2d2942"/><path d="M13 66c-7 1-10-1-12-4 4 0 7-2 10-5zM87 66c7 1 10-1 12-4-4 0-7-2-10-5z" fill="#2d2942"/><path d="M22 34c5-9 13-14 23-15" stroke="#5b5480" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M27 82c7 7 15 10 23 10s16-3 23-10c-5-4-9-3-12 0-3-4-8-4-11 0-3-4-8-4-11 0-3-3-7-4-12 0z" fill="#4a4370"/><ellipse cx="32" cy="50" rx="14.5" ry="15.5" fill="#fff"/><ellipse cx="68" cy="50" rx="14.5" ry="15.5" fill="#fff"/><circle cx="35" cy="51" r="9" fill="#17132a"/><circle cx="65" cy="51" r="9" fill="#17132a"/><circle cx="38" cy="47" r="3.4" fill="#fff"/><circle cx="68" cy="47" r="3.4" fill="#fff"/><path d="M50 55c8 0 14 5 14 9-3 7-9 14-14 17-5-3-11-10-14-17 0-4 6-9 14-9z" fill="#ffb02e"/><path d="M36 64c5 3 9 4 14 4s9-1 14-4c-3 7-9 14-14 17-5-3-11-10-14-17z" fill="#ef8a17"/><ellipse cx="21" cy="69" rx="6" ry="4" fill="#ff8fa8" opacity=".75"/><ellipse cx="79" cy="69" rx="6" ry="4" fill="#ff8fa8" opacity=".75"/></symbol>
+<symbol id="crow-b" viewBox="0 0 100 100"><path d="M44 20C38 13 39 7 43 3c3 4 6 6 8 10 1-5 4-8 9-10 1 7 0 12-4 17z" fill="#2d2942"/><path d="M50 14c25 0 40 17 40 41 0 25-17 38-40 38S10 80 10 55c0-24 15-41 40-41z" fill="#2d2942"/><path d="M13 66c-7 1-10-1-12-4 4 0 7-2 10-5zM87 66c7 1 10-1 12-4-4 0-7-2-10-5z" fill="#2d2942"/><path d="M22 34c5-9 13-14 23-15" stroke="#5b5480" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M27 82c7 7 15 10 23 10s16-3 23-10c-5-4-9-3-12 0-3-4-8-4-11 0-3-4-8-4-11 0-3-3-7-4-12 0z" fill="#4a4370"/><ellipse cx="32" cy="50" rx="14.5" ry="15.5" fill="#fff"/><ellipse cx="68" cy="50" rx="14.5" ry="15.5" fill="#fff"/></symbol>
+<symbol id="crow-p" viewBox="0 0 100 100"><circle cx="35" cy="51" r="9" fill="#17132a"/><circle cx="65" cy="51" r="9" fill="#17132a"/><circle cx="38" cy="47" r="3.4" fill="#fff"/><circle cx="68" cy="47" r="3.4" fill="#fff"/></symbol>
+<symbol id="crow-k" viewBox="0 0 100 100"><path d="M50 55c8 0 14 5 14 9-3 7-9 14-14 17-5-3-11-10-14-17 0-4 6-9 14-9z" fill="#ffb02e"/><path d="M36 64c5 3 9 4 14 4s9-1 14-4c-3 7-9 14-14 17-5-3-11-10-14-17z" fill="#ef8a17"/><ellipse cx="21" cy="69" rx="6" ry="4" fill="#ff8fa8" opacity=".75"/><ellipse cx="79" cy="69" rx="6" ry="4" fill="#ff8fa8" opacity=".75"/></symbol>
+<symbol id="crow-l" viewBox="0 0 100 100"><ellipse cx="32" cy="50" rx="15" ry="16" fill="#5b5480"/><ellipse cx="68" cy="50" rx="15" ry="16" fill="#5b5480"/><path d="M23 54q9-13 18 0M59 54q9-13 18 0" stroke="#17132a" stroke-width="4.5" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="crow-s" viewBox="0 0 100 100"><path d="M14 31h35v4L14 53zM86 31H51v4l35 18z" fill="#2d2942"/></symbol>
+<symbol id="crow" viewBox="0 0 100 100"><use href="#crow-b"/><use href="#crow-p"/><use href="#crow-k"/></symbol>
 <symbol id="x" viewBox="0 0 40 40"><path d="M8 8 32 32M32 8 8 32" stroke="#fff" stroke-width="8" stroke-linecap="round"/></symbol>
 <symbol id="corn-i" viewBox="0 0 44 56"><path d="M22 2c9 0 13 11 13 23S30 48 22 48 9 37 9 25 13 2 22 2z" fill="#ffc72e"/><g fill="#f0a312"><circle cx="16" cy="15" r="2.6"/><circle cx="22" cy="10" r="2.6"/><circle cx="28" cy="15" r="2.6"/><circle cx="22" cy="20" r="2.6"/><circle cx="16" cy="25" r="2.6"/><circle cx="28" cy="25" r="2.6"/><circle cx="22" cy="30" r="2.6"/></g><path d="M22 54C8 54 2 40 4 24c9 4 16 14 18 30zM22 54c14 0 20-14 18-30-9 4-16 14-18 30z" fill="#5fb548"/></symbol>
 <symbol id="bad" viewBox="0 0 40 40"><path d="M8 8 32 32M32 8 8 32" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M8 8 32 32M32 8 8 32" stroke="#d3202b" stroke-width="7.5" stroke-linecap="round"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 0c1.500 8 4 10.500 12 12-8 1.500-10.500 4-12 12-1.500-8-4-10.500-12-12 8-1.500 10.500-4 12-12z" fill="#fff4b8"/></symbol>
 <symbol id="hand-i" viewBox="0 0 42 52"><path d="M15 3c3 0 5 2 5 5v14l12 3c4 1 6 4 5 8l-2 9c-1 4-4 6-8 6h-8c-3 0-5-1-7-3L4 35c-2-3 1-7 5-5l1 1V8c0-3 2-5 5-5z" fill="#fff" stroke="#2d2942" stroke-width="3" stroke-linejoin="round"/></symbol>
 <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H5m6-7-7 7 7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
 <symbol id="gear-i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4M4.6 4.6l2.8 2.8M16.6 16.6l2.8 2.8M4.6 19.4l2.8-2.8M16.6 7.4l2.8-2.8" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></symbol>
@@ -91,16 +111,23 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <button id="next" hidden>Next level</button>
 <svg class="hill" viewBox="0 0 390 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34Q195-14 390 34V70H0Z" fill="var(--hill1)"/><path d="M0 56Q140 22 390 50V70H0Z" fill="var(--hill2)"/></svg>
 </main>
+<div id="fx" aria-hidden="true"></div>
 <dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h">Pick a level</h2><div id="levels"></div><button class="close" id="close">Close</button></dialog>
 <dialog id="set" aria-labelledby="set-h"><h2 id="set-h">Settings</h2>
 <button class="wide sw" id="lives" role="switch" aria-checked="true"><span>Corn<small>Three wrong crows end the level</small></span><i></i></button>
 <button class="wide sw" id="auto" role="switch" aria-checked="false"><span>Assist<small>Fades an X onto squares your crows rule out</small></span><i></i></button>
+<button class="wide sw" id="sound" role="switch" aria-checked="true"><span>Sound<small>Soft taps and tunes</small></span><i></i></button>
 <button class="wide" id="learn">Play the lesson</button>
 <button class="wide" id="clear">Start this level over</button>
 <h3>How to play</h3><ul><li>Put one crow in every color, row and column. Crows can't touch, even at corners.</li><li>Tap a square to rule it out with an X. Tap again to remove the X.</li><li>Swipe to mark many squares.</li><li>Double-tap a square to place a crow. A wrong crow costs one corn.</li></ul>
 <h3>Helpers</h3><ul><li><b>Hint</b> shows your next step and why. Win a level with no mistakes to earn one.</li><li><b>Crow</b> places a crow for you. Solve 10 new levels to earn one.</li></ul>
 <button class="close" id="set-close">Close</button></dialog>
-<dialog id="out" aria-labelledby="out-h"><h2 id="out-h">Out of corn</h2><p>That was your third wrong crow. Give this level another go.</p><p>Want to play without running out? Turn off <b>Corn</b> in Settings.</p><button class="close" id="again">Try again</button></dialog>
+<dialog id="out" aria-labelledby="out-h"><svg class="sad" viewBox="0 0 100 100" aria-hidden="true"><use href="#crow-b"/><g class="look"><use href="#crow-p"/></g><g class="lid"><use href="#crow-l"/></g><g class="brow"><use href="#crow-s"/></g><use href="#crow-k"/><path d="M24 63c5 7 6 10 6 13a6 6 0 0 1-12 0c0-3 1-6 6-13z" fill="#7cc4f5"/></svg><h2 id="out-h">Out of corn</h2><p>That was your third wrong crow. Give this level another go.</p><p>Want to play without running out? Turn off <b>Corn</b> in Settings.</p><button class="close" id="again">Try again</button></dialog>
+<dialog id="win" aria-labelledby="win-h"><div id="conf" aria-hidden="true"></div><h2 id="win-h"></h2>
+<div class="show" aria-hidden="true"><div class="rays"></div><div class="glow"></div><svg class="happy" viewBox="0 0 220 200"><svg x="6" y="56" width="136" height="136" viewBox="0 0 100 100"><use href="#crow-b"/><g class="look"><use href="#crow-p"/></g><g class="lid"><use href="#crow-l"/></g><g class="brow"><use href="#crow-s"/></g><use href="#crow-k"/></svg>
+<g transform="translate(76 143) rotate(-22)"><path d="M0 0h66M24 0h26a9 9 0 0 1 0 19H24a9 9 0 0 1 0-19z" stroke="#c97a10" stroke-width="11" fill="none"/><path d="M0 0h66M24 0h26a9 9 0 0 1 0 19H24a9 9 0 0 1 0-19z" stroke="#ffc72e" stroke-width="6.500" fill="none"/><path d="M28-3v-12M37-3v-12M46-3v-12" stroke="#c97a10" stroke-width="5" stroke-linecap="round"/><path d="M60-5c22-1 34-9 46-25v60C94 14 82 6 60 5z" fill="#ffc72e" stroke="#c97a10" stroke-width="2.500"/><ellipse cx="106" cy="0" rx="7" ry="30" fill="#e8930f" stroke="#c97a10" stroke-width="2.500"/><path d="M8 34c2-16 12-26 24-25 9 1 10 9 3 13-8 4-13 9-18 18z" fill="#2d2942" stroke="#5b5480" stroke-width="2.500"/></g>
+<g fill="#fff"><path d="M188 38v-24l20-5v23a7 5 0 1 1-4-4v-13l-12 3v20a7 5 0 1 1-4-4z"/><path d="M150 46v-26c2 7 11 8 9 17-1-5-3-6-5-7v18a7 5 0 1 1-4-2z"/></g></svg></div>
+<p id="win-s"></p><p id="win-t"></p><div id="got"></div><button id="win-go"></button></dialog>
 <script>
 {
 const LEVELS=["0000021103111134113344333","0001140011403324433333333","3444432111221112221122210","3311103311044124441244222","0333203222000114404144441","4222244211442224433303333","1110011222422224223344223","2224402444001110111101113","444333413333113333120335120305120000","330000333005334205344455344155334111","004444024444004414000033050033055533","221111225555225550255554233554244444","555544111544111222110023110333113333","000333000355055555222551222555442555","222244224443115003110003100000000000","000001335001535551555554525454225444","525000555350555550551550555555455555","544444522222222222033221003322000022","555500555110553110222200222220242222","555555001555111122111121311111331141","2440000222000022100001216600121665011115531111555","6662111666211166611113366110334444433444445344444","0000233000023300022234000223455525566555516655555","5555511666641144444114444111044444133422213342211","6111111001131500033550003222000422204044220444444","6664444666333566135556611155661115506111550662555","1150000113303011133331133333463333346636324666633","6631110666110066610002661000266600026440052644000","0555555000556603226663366666133366613336643333366","3333355233331533311113331111336611133000413300001","0006626000066605566665556666553664466664446661444","5555111555500145550013333306333366633366623366666","1112555111222212222224222332422230044433034463333","1114222111122211011226300022333002233302223330252","4466636144466661466666116666661166662511777555110777555107755511","3000002233650022336555226666522766662222661122226661112261111422","2226655522255555200555550055555500511117000111773077777477777774","4440003344444032444443327474422277762222771662227116222251166222","4444443304046666000441160005511100011111770111117727111177771111","5555555555200222252272222222722622222266233336612334411122344441","1116660011777700117700004477700044447000244400532444005344440055","0000007742000777420773774407777744477776445716664455566644445556","3333331164433111644444554444455544445555000455570044052700000522","0000333300003332003033320033335577776444177444441144444444444444","4660005146600001466610116666101136661111336711113337777133327777","7777555555555555000555556004445361044455114444441144444411444422","2111111121111113226666632266464477704444770044445770044477004444","4444664444444444443334004433700044331111222111112222111522211115","770444444700000444770000221000088222888888255888888225888888225663388225633382225","774444457777755557177775777188777777188777777883367772883307772880007722000002222","663333333663333333613332322111322228777352225777555555777055555770055555700555455","222441111277711133227753333222553333222555333222555883226555553266555555665505555","111111554111101504111100000111111007131118077661118777662288727622222222222222222","554444411555544414333544444333884424333334424303332224600302222000002227002222222","677775555667477000667472000666440080616441180111141888111111188111111888311111888","022222442522222422551222442111222222111226262112226666111116663888816777888887777","233777744233777044333777744333333448333333888333333888363353818663661118666661111","222264333122666633111633333111173335111177355111777755100075555108075555888885555","888883373888883333888833333828533333225533333005555111555556511555555511555445511","333333002333833222666888882668888888788484888744444888744455511744555511444555551"];
@@ -137,31 +164,65 @@ const STEPS=[
 let les=null,home=null; // les: current step number. home: the real game, set aside during the lesson
 const guide=()=>les===null||won||STEPS[les].free?null:STEPS[les];
 function learn(){if(les===null)home=st;les=0;st={...home,lv:-1,g:null};load(-1);say(STEPS[0].t)}
-function leave(){st={...home,auto:st.auto,lives:st.lives,taught:true};les=home=null;load(st.lv,true)}
+function leave(){st={...home,...opts(),taught:true};les=home=null;load(st.lv,true)}
 function advance(){const q=guide();if(!q||!(q.go||(q.xs?q.xs.every(i=>st.g[i]===1):st.g[q.crow]===2)))return;les++;say(STEPS[les].t);draw()}
 function hand(q){$('board').querySelector('.hand')?.remove();if(!q||q.go)return;
   const left=q.xs?q.xs.filter(i=>st.g[i]!==1):[q.crow];if(!left.length)return;
   const x=i=>(i%4+.5)*25+'%',y=i=>((i/4|0)+.55)*25+'%',a=left[0],b=left.at(-1);
   $('board').insertAdjacentHTML('beforeend',`<svg class="hand ${q.crow!==undefined?'twice':q.tap||a===b?'':'swipe'}" style="--x:${x(a)};--y:${y(a)};--x2:${x(b)};--y2:${y(b)}" aria-hidden="true"><use href="#hand-i"/></svg>`)}
 // g holds one number per square: 0 empty, 1 X, 2 crow, 3 wrong crow
-let st={lv:0,done:[],auto:false,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2},info,sol,undo=[],won=false,cells=[],tip=null,last=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(home?{...home,auto:st.auto,lives:st.lives}:st))}catch{}};
+let st={lv:0,done:[],auto:false,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2,sound:true},info,sol,undo=[],won=false,cells=[],tip=null,last=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(home?{...home,...opts()}:st))}catch{}};
+const opts=()=>({auto:st.auto,lives:st.lives,sound:st.sound}); // switches also change during the lesson
 const crows=()=>st.g.flatMap((v,i)=>v===2?[i]:[]);
 const say=t=>$('msg').textContent=t;
 const RULES='Tap for an X. Double-tap for a crow.';
 const icon=(n,c='')=>`<svg class="${c}" aria-hidden="true"><use href="#${n}"/></svg>`;
+const BIRD=`<svg viewBox="0 0 100 100" aria-hidden="true">${document.querySelector('#out svg').innerHTML.replace(/<path[^>]*><\/path>$/,'')}</svg>`;
+// Movement. Everything goes through move(), which does nothing when the phone asks for less motion.
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const move=(el,frames,opt)=>calm.matches?null:el?.animate(frames,opt);
+const look=(b,x,y)=>{const t=`translate(${x}px,${y}px)`;move(b.querySelector('.look'),[{transform:'none'},{transform:t,offset:.15},{transform:t,offset:.8},{transform:'none'}],1300)};
+const blink=b=>move(b.querySelector('.lid'),[{opacity:0},{opacity:1,offset:.3},{opacity:1,offset:.7},{opacity:0}],210);
+const birds=()=>cells.filter((b,i)=>st.g[i]===2);
+setInterval(()=>{if(document.hidden||won||document.querySelector('dialog[open]'))return;const a=birds(),b=a[Math.random()*a.length|0];if(b)Math.random()<.65?blink(b):look(b,Math.random()<.5?-5:4,Math.random()*6-3)},1500);
+function wave(){const n=info.n;cells.forEach((b,i)=>move(b,[{transform:'scale(0)'},{transform:'scale(1.1)',offset:.7},{transform:'none'}],{duration:320,delay:(i%n+n-1-(i/n|0))*28,fill:'backwards',easing:'ease-out'}))}
+function burst(i,text){if(calm.matches)return;const r=cells[i].getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+  const add=(html,frames,opt)=>{$('fx').insertAdjacentHTML('beforeend',html);const e=$('fx').lastElementChild;e.animate(frames,opt).onfinish=()=>e.remove()};
+  for(let k=0;k<8;k++){const a=k*Math.PI/4+.4,d=r.width*(.75+Math.random()*.35),p=(m,s)=>`translate(${x-9+Math.cos(a)*d*m}px,${y-9+Math.sin(a)*d*m}px) scale(${s})`;add(icon('star'),[{transform:p(.3,.3),opacity:1},{transform:p(1,1.2),opacity:1,offset:.6},{transform:p(1.15,0),opacity:0}],{duration:650,easing:'ease-out'})}
+  const tx=Math.min(Math.max(x,50),innerWidth-50),t=(dy,s)=>`translate(${tx}px,${y+dy}px) translate(-50%,-50%) scale(${s})`,u=-r.height*.75;
+  add(`<b>${text}</b>`,[{transform:t(0,.4),opacity:0},{transform:t(u,1.15),opacity:1,offset:.25},{transform:t(u,1),opacity:1,offset:.7},{transform:t(u*1.6,1),opacity:0}],{duration:1150,easing:'ease-out'})}
+let sulk;const sad=()=>{clearTimeout(sulk);birds().forEach(b=>b.classList.add('sad'));sulk=setTimeout(()=>cells.forEach(b=>b.classList.remove('sad')),1200)};
+function confetti(){$('conf').replaceChildren();if(calm.matches)return;const w=innerWidth,h=innerHeight;
+  for(let k=0;k<70;k++){const e=document.createElement('i'),x=Math.random()*w,s=Math.random()*80-40,z=Math.random()*720;e.style.background=FIELDS[k%7][1];$('conf').append(e);
+    e.animate([{transform:`translate(${x}px,-30px) rotate(${z}deg)`,opacity:1},{transform:`translate(${x+s}px,${h+30}px) rotate(${z+700}deg) rotateX(900deg)`,opacity:1}],{duration:2400+Math.random()*2200,delay:Math.random()*1500,easing:'cubic-bezier(.3,.3,.7,1)'}).onfinish=()=>e.remove()}}
+// Sounds are made on the spot, so there are no sound files to download
+let ac;try{navigator.audioSession.type='ambient'}catch{} // iPhone: follow the mute switch and don't stop music
+function tone(f,at=0,len=.12,vol=.1,to=f,type='sine'){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter();
+  l.type='lowpass';l.frequency.value=1800;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(l).connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.02)}
+const TUNES={mark:()=>tone(620,0,.07,.07,430),wipe:()=>tone(430,0,.07,.06,620),
+  crow:k=>{const f=523*2**([0,2,4,5,7,9,11,12][Math.min(k,7)]/12);tone(f,0,.13,.12);tone(f*1.5,.09,.26,.11)},
+  bad:()=>{tone(230,0,.18,.16,150,'triangle');tone(170,.17,.3,.16,95,'triangle')},hint:()=>{tone(784,0,.2,.08);tone(1047,.1,.3,.08)},
+  out:()=>[330,294,262,196].forEach((f,i)=>tone(f,i*.2,i>2?.6:.22,.1,f,'triangle')),
+  win:()=>[[392,0,.13],[523,.14,.13],[659,.28,.13],[784,.42,.26],[659,.7,.13],[784,.84,.75]].forEach(([f,t,d])=>{tone(f,t,d,.075,f,'sawtooth');tone(f/2,t,d,.05,f/2,'triangle')})};
+function play(n,k=0){if(!st.sound)return;try{ac??=new AudioContext();if(ac.state==='running')TUNES[n](k);else ac.resume().then(()=>n!=='mark'&&TUNES[n](k)).catch(()=>{})}catch{}}
+document.addEventListener('pointerup',()=>{if(st.sound)try{ac??=new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}); // phones allow sound only after a touch
 const unit=k=>{const n=info.n;return k<n?'Row '+(k+1):k<2*n?'Column '+(k-n+1):FIELDS[k-2*n][0].replace(/^./,c=>c.toUpperCase())};
+$('win').addEventListener('close',()=>$('conf').replaceChildren());
+let party; // timer that opens the win screen
 function load(lv,keep){st.lv=lv;info=makeInfo([...LEVELS[lv]??LESSON].map(Number));sol=new Set(logic(info).map(x=>x[0]));const n=info.n;
   if(!keep||!Array.isArray(st.g)||st.g.length!==n*n){st.g=Array(n*n).fill(0);st.corn=3;st.miss=st.run=st.score=0}
   st.g=st.g.map((v,i)=>v===2&&!sol.has(i)?1:v); // boards saved before corn could hold wrong crows
   undo=[];tip=last=null;won=crows().length===n;$('title').textContent=lv<0?'Lesson':'Level '+(lv+1);$('next').textContent=lv<0?'Play level '+(home.lv+1):'Next level';$('need').textContent=n;
   $('board').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;$('board').style.gap=n>6?'3px':'4px';
   $('board').innerHTML=info.r.map((f,i)=>`<button data-i="${i}" style="--c:${FIELDS[f][1]}"></button>`).join('');
-  cells=[...$('board').children];say(won?'Every crow has a home!':RULES);draw();save();if(st.corn<1)$('out').showModal()}
+  cells=[...$('board').children];say(won?'Every crow has a home!':RULES);draw();save();clearTimeout(party);$('win').close();$('fx').replaceChildren();$('conf').replaceChildren();wave();if(st.corn<1)$('out').showModal()}
 function draw(){const q=guide(),show=tip||q,c=crows(),blocked=new Set(c.flatMap(i=>info.hits[i]));
   cells.forEach((b,i)=>{const v=st.g[i],x=tip?.xs.includes(i),ghost=!v&&(x||st.auto&&les===null&&blocked.has(i));
     const cl=(v===2?'k':v===3?'w':tip?.crow===i?'k f':v===1?'s':ghost?'s f':'')+(show?.lit?.includes(i)?' lit':'');
-    if(b.className!==cl){const was=b.className[0];b.className=cl;if(was!==cl[0])b.innerHTML={k:icon('crow'),w:icon('bad'),s:icon('x')}[cl[0]]||''}
+    if(b.cl!==cl){const was=b.cl?.[0];b.className=b.cl=cl;if(was!==cl[0])b.innerHTML={k:BIRD,w:icon('bad'),s:icon('x')}[cl[0]]||''}
     b.setAttribute('aria-label',`Row ${(i/info.n|0)+1}, column ${i%info.n+1}, ${FIELDS[info.r[i]][0]}, ${v===2?'crow':v===3?'wrong crow':v===1||ghost?'X':'empty'}`)});
   $('board').className=won?'won':show?.lit?'tip':'';
   $('have').textContent=c.length;$('count').setAttribute('aria-label',`${c.length} of ${info.n} crows placed`);
@@ -169,39 +230,46 @@ function draw(){const q=guide(),show=tip||q,c=crows(),blocked=new Set(c.flatMap(
   if(!$('corn').firstChild)$('corn').innerHTML=icon('corn-i').repeat(3);
   [...$('corn').children].forEach((s,i)=>s.classList.toggle('lost',i>=st.corn));
   for(const[id,n]of[['hint',st.hints],['helper',st.helps]]){$(id).querySelector('b').textContent=n;$(id).className=n?'':'none'}
-  $('auto').setAttribute('aria-checked',st.auto);$('lives').setAttribute('aria-checked',st.lives);
+  $('auto').setAttribute('aria-checked',st.auto);$('lives').setAttribute('aria-checked',st.lives);$('sound').setAttribute('aria-checked',st.sound);
   $('help').hidden=won||!!tip||!!q?.go;$('apply').hidden=!tip&&!q?.go;$('apply').textContent=q?.go||'Apply';$('next').hidden=!won;
   document.body.classList.toggle('lesson',les!==null);for(const id of['undo','helper'])$(id).hidden=les!==null;$('skip').hidden=les===null;$('hint').hidden=!!q;$('hint').querySelector('b').hidden=les!==null;
   const rules=document.querySelector('.rules');rules.classList.toggle('all',!q||!!q.go);[...rules.children].forEach((li,i)=>li.classList.toggle('on',q?.r===i));hand(q)}
 const push=()=>{undo.push(st.g.slice());if(undo.length>200)undo.shift()};
 const stuck=()=>won||tip||st.corn<1;
 // Only crows the player finds score points. Each one in a row is worth 80 more.
-function place(i,own){
-  if(!sol.has(i)){const near=info.hits[i].some(j=>st.g[j]===2);st.g[i]=3;st.miss++;st.run=0;if(st.lives&&les===null)st.corn--;
+function place(i,own){const bad=!sol.has(i);let pts=0;
+  if(bad){const near=info.hits[i].some(j=>st.g[j]===2);st.g[i]=3;st.miss++;st.run=0;if(st.lives&&les===null){st.corn--;move($('corn').children[st.corn],[{transform:'scale(1)',filter:'none',opacity:1},{transform:'scale(1.5) rotate(-12deg)',filter:'none',opacity:1,offset:.25},{transform:'translateY(46px) rotate(50deg)',filter:'none',opacity:0,offset:.75},{transform:'scale(.8)',opacity:0,offset:.76},{transform:'scale(.8)',opacity:.3}],900)}play('bad');
     say(near?'Not there. Another crow rules it out.':"Not there. That crow's home is somewhere else.");
-    if(st.corn<1)setTimeout(()=>{if(st.corn<1&&!$('out').open)$('out').showModal()},1100)}
-  else{st.g[i]=2;let pts=0;if(own){pts=600+80*st.run++;st.score+=pts}
+    if(st.corn<1)setTimeout(()=>{if(st.corn<1&&!$('out').open){$('out').showModal();play('out')}},1100)}
+  else{st.g[i]=2;play('crow',own?st.run:0);if(own){pts=600+80*st.run++;st.score+=pts}
     if(crows().length===info.n)win();
     else say(own?`${['Good','Nice','Lovely','Great','Perfect','Excellent','Amazing','Unbelievable'][Math.min(st.run,8)-1]}! +${pts}`:'One crow placed for you.')}
-  draw();save();advance()}
-function win(){won=true;const got=[];if(les!==null)return say('You know every rule! In a real level, a wrong crow costs 1 of your 3 corn.');
+  draw();save();if(bad)sad();else{burst(i,own?'+'+pts:'');move($('count').querySelector('svg'),[{transform:'none'},{transform:'scale(1.4)'},{transform:'none'}],350);
+    const n=info.n;birds().forEach(b=>{const j=+b.dataset.i;if(j!==i){const x=i%n-j%n,y=(i/n|0)-(j/n|0),d=Math.hypot(x,y);look(b,x/d*5,y/d*5)}})}advance()}
+const following=()=>{let i=st.lv;do i=(i+1)%LEVELS.length;while(st.done.includes(i)&&i!==st.lv);return i===st.lv?(i+1)%LEVELS.length:i};
+// Lets the crows hop first, then opens the win screen
+function celebrate(title,text,got=[]){$('win-h').textContent=title;$('win-t').textContent=text;$('win-s').textContent=les===null?'Score '+st.score:'';
+  $('got').innerHTML=got.map(g=>`<span>${icon(/hint/.test(g)?'bulb':'crow')}+${g}</span>`).join('');$('win-go').textContent=les===null?'Level '+(following()+1):$('next').textContent;
+  party=setTimeout(()=>{if(!won||document.querySelector('dialog[open]'))return;$('win').showModal();confetti();play('win')},1300)}
+function win(){won=true;const got=[];if(les!==null){celebrate('You did it!','You know every rule! In a real level, a wrong crow costs 1 of your 3 corn.');return say('You know every rule! In a real level, a wrong crow costs 1 of your 3 corn.')}
   if(!st.miss){st.hints++;got.push('1 hint')}
   if(!st.done.includes(st.lv)){st.done.push(st.lv);if(st.done.length%10===0){st.helps++;got.push('1 Crow helper')}}
-  say((st.done.length===LEVELS.length?'You solved every level!':st.miss?`Solved with ${st.miss} mistake${st.miss>1?'s':''}.`:'Perfect! No mistakes.')+(got.length?` You earned ${got.join(' and ')}.`:''))}
+  const all=st.done.length===LEVELS.length;celebrate(!st.miss?'Flawless!':st.miss<3?'Spot on!':'You did it!',all?'You solved every level!':st.miss?`Solved with ${st.miss} mistake${st.miss>1?'s':''}.`:'No mistakes.',got);
+  say((all?'You solved every level!':st.miss?`Solved with ${st.miss} mistake${st.miss>1?'s':''}.`:'Perfect! No mistakes.')+(got.length?` You earned ${got.join(' and ')}.`:''))}
 // The first tap acts at once. A quick second tap on the same square turns it into a crow.
-function tap(i){if(stuck()||st.g[i]>1)return;const now=performance.now(),q=guide();
-  if(q){if(q.xs?.includes(i))st.g[i]=1;
+function tap(i,now=performance.now()){if(stuck()||st.g[i]>1)return;const q=guide(); // now: when the finger lifted, so a busy phone can't spoil a double-tap
+  if(q){if(q.xs?.includes(i)){st.g[i]=1;play('mark')}
     else if(i===q.crow){if(last&&last.i===i&&now-last.t<400){last=null;return place(i,true)}last={i,t:now};setTimeout(()=>{if(guide()===q&&last?.t===now)say('Almost! Tap that square twice, quickly.')},450)}
     draw();return advance()}
   if(last&&last.i===i&&now-last.t<400){last=null;if(undo.length)st.g=undo.pop();place(i,true);return}
-  last={i,t:now};push();st.g[i]=st.g[i]?0:1;draw();save()}
+  last={i,t:now};push();st.g[i]=st.g[i]?0:1;play(st.g[i]?'mark':'wipe');draw();save()}
 let drag=null;
-const at=e=>{const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('#board button');return b?+b.dataset.i:-1};
+const at=e=>{const r=$('board').getBoundingClientRect(),n=info.n,f=(p,a,w)=>Math.floor((p-a-6)/(w-12)*n),x=f(e.clientX,r.x,r.width),y=f(e.clientY,r.y,r.height);return x<0||y<0||x>=n||y>=n?-1:y*n+x};
 $('board').addEventListener('pointerdown',e=>{const i=at(e);if(i<0||stuck()||e.button||drag)return;drag={i,id:e.pointerId,on:st.g[i]===1?0:1,moved:false};try{$('board').setPointerCapture(e.pointerId)}catch{}});
 $('board').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const i=at(e);if(i<0||(i===drag.i&&!drag.moved))return;
   if(!drag.moved){drag.moved=true;last=null;push();paint(drag.i)}paint(i);draw()});
-const paint=i=>{const q=guide();if(q){if(q.xs?.includes(i))st.g[i]=1}else if(st.g[i]<2)st.g[i]=drag.on};
-$('board').addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const q=drag;drag=null;if(q.moved){save();advance()}else tap(q.i)});
+const paint=i=>{const q=guide(),was=st.g[i];if(q){if(q.xs?.includes(i))st.g[i]=1}else if(st.g[i]<2)st.g[i]=drag.on;if(st.g[i]!==was)play(st.g[i]?'mark':'wipe')};
+$('board').addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const q=drag;drag=null;if(q.moved){save();advance()}else tap(q.i,e.timeStamp)});
 $('board').addEventListener('pointercancel',()=>{drag=null;save();advance()});
 $('board').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)tap(+b.dataset.i)});
 $('board').addEventListener('keydown',e=>{const m={ArrowLeft:-1,ArrowRight:1,ArrowUp:-info.n,ArrowDown:info.n}[e.key];if(m){e.preventDefault();cells[cells.indexOf(document.activeElement)+m]?.focus()}});
@@ -211,6 +279,7 @@ $('clear').onclick=()=>{$('set').close();les===null?load(st.lv):learn()};
 $('learn').onclick=()=>{$('set').close();learn()};
 $('skip').onclick=leave;
 $('auto').onclick=()=>{st.auto=!st.auto;draw();save()};
+$('sound').onclick=()=>{st.sound=!st.sound;draw();save();play('crow')};
 $('lives').onclick=()=>{st.lives=!st.lives;draw();save()};
 // Finds the next step a player could reason out from what is on the board
 function step(){const{n,u,hits}=info,slip=st.g.findIndex((v,i)=>v===1&&sol.has(i));
@@ -222,15 +291,16 @@ function step(){const{n,u,hits}=info,slip=st.g.findIndex((v,i)=>v===1&&sol.has(i
     if(xs.length&&(!best||open.length<best.n))best={n:open.length,t:`${of} needs a crow in a bright empty square. That rules out each X.`,lit:[...open,...xs],xs}}
   return best}
 $('hint').onclick=()=>{if(stuck())return;if(!st.hints&&les===null)return say('No hints left. Win a level with no mistakes to earn one.');
-  last=null;tip=step();if(les===null)st.hints--;say(tip.t);draw();save()};
+  last=null;tip=step();if(les===null)st.hints--;say(tip.t);play('hint');draw();save()};
 $('apply').onclick=()=>{if(!tip)return advance();const q=tip;tip=null;
   if(q.crow!==undefined)return place(q.crow);
   push();if(q.off!==undefined)st.g[q.off]=0;q.xs.forEach(i=>st.g[i]=1);say(RULES);draw();save()};
 $('helper').onclick=()=>{if(stuck())return;if(!st.helps)return say('No Crow helpers left. Solve 10 new levels to earn one.');
   last=null;st.helps--;place(logic(info,crows())[0][0])};
-$('again').onclick=()=>$('out').close();
-$('out').onclose=()=>load(st.lv);
-$('next').onclick=()=>{if(les!==null)return leave();let i=st.lv;do i=(i+1)%LEVELS.length;while(st.done.includes(i)&&i!==st.lv);load(i===st.lv?(i+1)%LEVELS.length:i)};
+const retry=()=>{if(st.corn<1)load(st.lv)};
+$('again').onclick=()=>{$('out').close();retry()}; // restart at once: the close event comes a moment later
+$('out').onclose=retry;
+$('next').onclick=$('win-go').onclick=()=>les===null?load(following()):leave();
 $('pick').onclick=()=>{$('levels').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-label="Level ${i+1}${st.done.includes(i)?', solved':''}" class="${st.done.includes(i)?'done':''} ${i===st.lv?'now':''}">${i+1}</button>`).join('');$('dlg').showModal();$('levels').querySelector('.now')?.scrollIntoView({block:'center'})};
 $('levels').onclick=e=>{const b=e.target.closest('button');if(b){$('dlg').close();if(les!==null)leave();if(+b.dataset.l!==st.lv||won)load(+b.dataset.l)}};
 $('close').onclick=()=>$('dlg').close();
