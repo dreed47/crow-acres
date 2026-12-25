@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Crow Acres</title>
-<meta name="claude:search" content="Crow Acres is a logic puzzle game on a grid of bright colored squares. The player places one crow in every row, column and color, with no two crows touching, and marks ruled-out squares with an X. It has 60 levels, hints, undo and saved progress.">
+<meta name="claude:search" content="Crow Acres is a logic puzzle game on a grid of bright colored squares. The player places one crow in every row, column and color, with no two crows touching, and marks ruled-out squares with an X. It has 60 levels, three lives, a score, earned hints, undo and saved progress.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -25,7 +25,8 @@ svg{display:block}[hidden]{display:none!important}
 main{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;min-height:100dvh;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
 main>*{width:100%;max-width:480px}
 .top{display:flex;justify-content:space-between;align-items:center}
-h1{font-size:24px;font-weight:800;line-height:1.1;margin:0}
+h1{font-size:24px;font-weight:800;line-height:1.1;margin:0;text-align:center}h1 small{display:block;font-size:15px;margin-top:3px}
+.pills{display:flex;justify-content:center;gap:10px}#corn{gap:5px}#corn svg{width:22px;height:28px;transition:.4s}#corn .lost{filter:grayscale(1);opacity:.3;transform:scale(.8)}
 .rb{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;padding:0}.rb svg{width:25px;height:25px}
 .pill{width:auto;height:42px;margin:10px 0;padding:0 16px;border-radius:21px;background:var(--card);display:flex;align-items:center;gap:7px;font-size:21px;font-weight:800}.pill svg{width:34px;height:34px}.pill b{font-weight:800;color:var(--green)}
 .rules{list-style:none;margin:0;background:var(--card);border-radius:16px;padding:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.rules li{background:var(--soft);border-radius:10px;padding:7px 4px;text-align:center;font-size:14px;line-height:1.15}.rules svg{width:34px;height:34px;margin:0 auto 5px}
@@ -35,15 +36,18 @@ h1{font-size:24px;font-weight:800;line-height:1.1;margin:0}
 #board svg{width:62%;height:62%;pointer-events:none}
 #board .k svg{width:94%;height:94%;animation:land .25s ease-out}
 #board .f svg{opacity:.5}
-#board .bad{background:#d62f2f;box-shadow:0 0 0 3px #d62f2f}
+#board .w{animation:wrong .7s}
+#board.tip button{opacity:.28}#board.tip .lit{opacity:1}#board.tip .lit.f svg{opacity:.8}
 #board.won .k svg{animation:hop .5s ease-in-out 3}
 @keyframes land{from{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}}
+@keyframes wrong{0%,60%{background:#d62f2f}15%,45%{transform:translateX(-7%)}30%,60%{transform:translateX(7%)}}
 @keyframes hop{50%{transform:translateY(-14%)}}
 #msg{text-wrap:balance;min-height:44px;margin:10px 0;text-align:center;display:grid;place-items:center}
-.help{margin-top:auto;display:flex;justify-content:center;gap:32px;min-height:92px}
+.help{margin-top:auto;display:flex;justify-content:center;gap:26px;min-height:92px}
 .help button{all:unset;cursor:pointer;text-align:center;font-weight:800;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.help button:active{transform:scale(.93)}.help button:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:14px}
-.help span{width:62px;height:62px;border-radius:50%;background:var(--card);display:grid;place-items:center;margin:0 auto 4px;box-shadow:0 3px 10px var(--shadow)}.help svg{width:33px;height:33px}
-#next{max-width:300px;min-height:58px;font-size:21px;align-self:center;margin:auto 0 34px;border-radius:29px;background:var(--go);color:#fff}
+.help b{position:absolute;top:-4px;right:-6px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#cf2f36;color:#fff;font-size:16px;line-height:26px}.help .none b{background:#77666c}
+.help span{position:relative;width:62px;height:62px;border-radius:50%;background:var(--card);display:grid;place-items:center;margin:0 auto 4px;box-shadow:0 3px 10px var(--shadow)}.help svg{width:33px;height:33px}
+#next,#apply{max-width:300px;min-height:58px;font-size:21px;align-self:center;margin:auto 0 34px;border-radius:29px;background:var(--go);color:#fff}
 .hill{position:absolute;z-index:-1;left:0;bottom:0;max-width:none;height:calc(76px + env(safe-area-inset-bottom))}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);width:min(92vw,440px);max-height:82dvh;padding:18px}
 dialog::backdrop{background:#1a1020aa}
@@ -51,13 +55,15 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 #levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
 #levels button{padding:0}#levels .done{background:#2c7d3b;color:#fff}#levels .now{outline:3px solid var(--ink)}
 .wide{display:block;width:100%;margin-bottom:10px;text-align:left}.close{width:100%;background:var(--go);color:#fff}
-#auto{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px}#auto small{display:block;font-size:15px;font-weight:600}#auto i{flex:none;width:52px;height:30px;border-radius:15px;background:#86747a;padding:3px}#auto i::before{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}#auto[aria-checked=true] i{background:#2c7d3b}#auto[aria-checked=true] i::before{transform:translateX(22px)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px}.sw small{display:block;font-size:15px;font-weight:600}.sw i{flex:none;width:52px;height:30px;border-radius:15px;background:#86747a;padding:3px}.sw i::before{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.sw[aria-checked=true] i{background:#2c7d3b}.sw[aria-checked=true] i::before{transform:translateX(22px)}
 @media (max-height:700px){.pill{margin:4px 0;height:38px}.rules{padding:5px}.rules li{padding:4px}.rules svg{width:26px;height:26px;margin-bottom:2px}#board{margin-top:8px;width:min(100%,max(280px,100dvh - 372px))}#msg{margin:4px 0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="crow" viewBox="0 0 100 100"><path d="M44 20C38 13 39 7 43 3c3 4 6 6 8 10 1-5 4-8 9-10 1 7 0 12-4 17z" fill="#2d2942"/><path d="M50 14c25 0 40 17 40 41 0 25-17 38-40 38S10 80 10 55c0-24 15-41 40-41z" fill="#2d2942"/><path d="M13 66c-7 1-10-1-12-4 4 0 7-2 10-5zM87 66c7 1 10-1 12-4-4 0-7-2-10-5z" fill="#2d2942"/><path d="M22 34c5-9 13-14 23-15" stroke="#5b5480" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M27 82c7 7 15 10 23 10s16-3 23-10c-5-4-9-3-12 0-3-4-8-4-11 0-3-4-8-4-11 0-3-3-7-4-12 0z" fill="#4a4370"/><ellipse cx="32" cy="50" rx="14.5" ry="15.5" fill="#fff"/><ellipse cx="68" cy="50" rx="14.5" ry="15.5" fill="#fff"/><circle cx="35" cy="51" r="9" fill="#17132a"/><circle cx="65" cy="51" r="9" fill="#17132a"/><circle cx="38" cy="47" r="3.4" fill="#fff"/><circle cx="68" cy="47" r="3.4" fill="#fff"/><path d="M50 55c8 0 14 5 14 9-3 7-9 14-14 17-5-3-11-10-14-17 0-4 6-9 14-9z" fill="#ffb02e"/><path d="M36 64c5 3 9 4 14 4s9-1 14-4c-3 7-9 14-14 17-5-3-11-10-14-17z" fill="#ef8a17"/><ellipse cx="21" cy="69" rx="6" ry="4" fill="#ff8fa8" opacity=".75"/><ellipse cx="79" cy="69" rx="6" ry="4" fill="#ff8fa8" opacity=".75"/></symbol>
 <symbol id="x" viewBox="0 0 40 40"><path d="M8 8 32 32M32 8 8 32" stroke="#fff" stroke-width="8" stroke-linecap="round"/></symbol>
+<symbol id="corn-i" viewBox="0 0 44 56"><path d="M22 2c9 0 13 11 13 23S30 48 22 48 9 37 9 25 13 2 22 2z" fill="#ffc72e"/><g fill="#f0a312"><circle cx="16" cy="15" r="2.6"/><circle cx="22" cy="10" r="2.6"/><circle cx="28" cy="15" r="2.6"/><circle cx="22" cy="20" r="2.6"/><circle cx="16" cy="25" r="2.6"/><circle cx="28" cy="25" r="2.6"/><circle cx="22" cy="30" r="2.6"/></g><path d="M22 54C8 54 2 40 4 24c9 4 16 14 18 30zM22 54c14 0 20-14 18-30-9 4-16 14-18 30z" fill="#5fb548"/></symbol>
+<symbol id="bad" viewBox="0 0 40 40"><path d="M8 8 32 32M32 8 8 32" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M8 8 32 32M32 8 8 32" stroke="#d3202b" stroke-width="7.5" stroke-linecap="round"/></symbol>
 <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H5m6-7-7 7 7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
 <symbol id="gear-i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4M4.6 4.6l2.8 2.8M16.6 16.6l2.8 2.8M4.6 19.4l2.8-2.8M16.6 7.4l2.8-2.8" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></symbol>
 <symbol id="undo-i" viewBox="0 0 24 24"><path d="M8 4 3.5 8.5 8 13M4 8.5h10a5.5 5.5 0 0 1 0 11H8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
@@ -67,21 +73,25 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <symbol id="r3" viewBox="0 0 34 34"><rect x="1" y="1" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="1" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="1" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="1" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="1" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><circle cx="17" cy="17" r="3.6" fill="#2d2942"/><path d="M15.6 17.2h2.8l-1.4 2.2z" fill="#ffb02e"/><path d="M4 4l4 4m0-4-4 4M26 4l4 4m0-4-4 4M4 26l4 4m0-4-4 4M26 26l4 4m0-4-4 4M15 4l4 4m0-4-4 4M15 26l4 4m0-4-4 4M4 15l4 4m0-4-4 4M26 15l4 4m0-4-4 4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
 </defs></svg>
 <main>
-<div class="top"><button class="rb" id="pick" aria-label="Pick a level"><svg aria-hidden="true"><use href="#back"/></svg></button><h1 id="title">Level 1</h1><button class="rb" id="gear" aria-label="Settings and help"><svg aria-hidden="true"><use href="#gear-i"/></svg></button></div>
-<div class="pill" id="count" role="img"><svg aria-hidden="true"><use href="#crow"/></svg><span><b id="have">0</b>/<span id="need">5</span></span></div>
+<div class="top"><button class="rb" id="pick" aria-label="Pick a level"><svg aria-hidden="true"><use href="#back"/></svg></button><h1><span id="title">Level 1</span><small>Score <span id="score">0</span></small></h1><button class="rb" id="gear" aria-label="Settings and help"><svg aria-hidden="true"><use href="#gear-i"/></svg></button></div>
+<div class="pills"><div class="pill" id="count" role="img"><svg aria-hidden="true"><use href="#crow"/></svg><span><b id="have">0</b>/<span id="need">5</span></span></div><div class="pill" id="corn" role="img"></div></div>
 <ul class="rules"><li><svg aria-hidden="true"><use href="#r1"/></svg>1 crow per color</li><li><svg aria-hidden="true"><use href="#r2"/></svg>1 crow per row and column</li><li><svg aria-hidden="true"><use href="#r3"/></svg>Crows can't touch</li></ul>
 <div id="board" role="group" aria-label="Puzzle board"></div>
 <div id="msg" role="status"></div>
-<div class="help" id="help"><button id="undo"><span><svg aria-hidden="true"><use href="#undo-i"/></svg></span>Undo</button><button id="hint"><span><svg aria-hidden="true"><use href="#bulb"/></svg></span>Hint</button></div>
+<div class="help" id="help"><button id="undo"><span><svg aria-hidden="true"><use href="#undo-i"/></svg></span>Undo</button><button id="helper"><span><svg aria-hidden="true"><use href="#crow"/></svg><b></b></span>Crow</button><button id="hint"><span><svg aria-hidden="true"><use href="#bulb"/></svg><b></b></span>Hint</button></div>
+<button id="apply" hidden>Apply</button>
 <button id="next" hidden>Next level</button>
 <svg class="hill" viewBox="0 0 390 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34Q195-14 390 34V70H0Z" fill="var(--hill1)"/><path d="M0 56Q140 22 390 50V70H0Z" fill="var(--hill2)"/></svg>
 </main>
 <dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h">Pick a level</h2><div id="levels"></div><button class="close" id="close">Close</button></dialog>
 <dialog id="set" aria-labelledby="set-h"><h2 id="set-h">Settings</h2>
-<button class="wide" id="auto" role="switch" aria-checked="false"><span>Assist<small>Fades an X onto squares your crows rule out</small></span><i></i></button>
+<button class="wide sw" id="lives" role="switch" aria-checked="true"><span>Corn<small>Three wrong crows end the level</small></span><i></i></button>
+<button class="wide sw" id="auto" role="switch" aria-checked="false"><span>Assist<small>Fades an X onto squares your crows rule out</small></span><i></i></button>
 <button class="wide" id="clear">Start this level over</button>
-<h3>How to play</h3><ul><li>Tap a square for an X. Tap again for a crow. Tap once more to empty it.</li><li>Swipe to mark many squares with an X.</li><li>Put one crow in every color, row and column. Crows can't touch, even at corners.</li></ul>
+<h3>How to play</h3><ul><li>Put one crow in every color, row and column. Crows can't touch, even at corners.</li><li>Tap a square to rule it out with an X. Tap again to remove the X.</li><li>Swipe to mark many squares.</li><li>Double-tap a square to place a crow. A wrong crow costs one corn.</li></ul>
+<h3>Helpers</h3><ul><li><b>Hint</b> shows your next step and why. Win a level with no mistakes to earn one.</li><li><b>Crow</b> places a crow for you. Solve 10 new levels to earn one.</li></ul>
 <button class="close" id="set-close">Close</button></dialog>
+<dialog id="out" aria-labelledby="out-h"><h2 id="out-h">Out of corn</h2><p>That was your third wrong crow. Give this level another go.</p><p>Want to play without running out? Turn off <b>Corn</b> in Settings.</p><button class="close" id="again">Try again</button></dialog>
 <script>
 {
 const LEVELS=["0000021103111134113344333","0001140011403324433333333","3444432111221112221122210","3311103311044124441244222","0333203222000114404144441","4222244211442224433303333","1110011222422224223344223","2224402444001110111101113","444333413333113333120335120305120000","330000333005334205344455344155334111","004444024444004414000033050033055533","221111225555225550255554233554244444","555544111544111222110023110333113333","000333000355055555222551222555442555","222244224443115003110003100000000000","000001335001535551555554525454225444","525000555350555550551550555555455555","544444522222222222033221003322000022","555500555110553110222200222220242222","555555001555111122111121311111331141","2440000222000022100001216600121665011115531111555","6662111666211166611113366110334444433444445344444","0000233000023300022234000223455525566555516655555","5555511666641144444114444111044444133422213342211","6111111001131500033550003222000422204044220444444","6664444666333566135556611155661115506111550662555","1150000113303011133331133333463333346636324666633","6631110666110066610002661000266600026440052644000","0555555000556603226663366666133366613336643333366","3333355233331533311113331111336611133000413300001","0006626000066605566665556666553664466664446661444","5555111555500145550013333306333366633366623366666","1112555111222212222224222332422230044433034463333","1114222111122211011226300022333002233302223330252","4466636144466661466666116666661166662511777555110777555107755511","3000002233650022336555226666522766662222661122226661112261111422","2226655522255555200555550055555500511117000111773077777477777774","4440003344444032444443327474422277762222771662227116222251166222","4444443304046666000441160005511100011111770111117727111177771111","5555555555200222252272222222722622222266233336612334411122344441","1116660011777700117700004477700044447000244400532444005344440055","0000007742000777420773774407777744477776445716664455566644445556","3333331164433111644444554444455544445555000455570044052700000522","0000333300003332003033320033335577776444177444441144444444444444","4660005146600001466610116666101136661111336711113337777133327777","7777555555555555000555556004445361044455114444441144444411444422","2111111121111113226666632266464477704444770044445770044477004444","4444664444444444443334004433700044331111222111112222111522211115","770444444700000444770000221000088222888888255888888225888888225663388225633382225","774444457777755557177775777188777777188777777883367772883307772880007722000002222","663333333663333333613332322111322228777352225777555555777055555770055555700555455","222441111277711133227753333222553333222555333222555883226555553266555555665505555","111111554111101504111100000111111007131118077661118777662288727622222222222222222","554444411555544414333544444333884424333334424303332224600302222000002227002222222","677775555667477000667472000666440080616441180111141888111111188111111888311111888","022222442522222422551222442111222222111226262112226666111116663888816777888887777","233777744233777044333777744333333448333333888333333888363353818663661118666661111","222264333122666633111633333111173335111177355111777755100075555108075555888885555","888883373888883333888833333828533333225533333005555111555556511555555511555445511","333333002333833222666888882668888888788484888744444888744455511744555511444555551"];
@@ -105,55 +115,94 @@ function logic(info,start=[]){const{n,u,hits,r}=info,can=new Set(r.keys()),done=
 /*END*/
 const $=i=>document.getElementById(i),KEY='crow-acres-1';
 const FIELDS=[['pink','#fb7f9f'],['yellow','#ffc545'],['blue','#86bdf0'],['green','#93d17c'],['purple','#b7a8ec'],['orange','#ff9a5a'],['teal','#3cc0b2'],['brown','#b5764c'],['magenta','#d8447f']];
-let st={lv:0,done:[],auto:false,g:null},info,undo=[],won=false,cells=[];
+// g holds one number per square: 0 empty, 1 X, 2 crow, 3 wrong crow
+let st={lv:0,done:[],auto:false,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2},info,sol,undo=[],won=false,cells=[],tip=null,last=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const crows=()=>st.g.flatMap((v,i)=>v===2?[i]:[]);
 const say=t=>$('msg').textContent=t;
-const RULES='Tap for an X. Tap again for a crow.';
-const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
-function load(lv,keep){st.lv=lv;info=makeInfo([...LEVELS[lv]].map(Number));const n=info.n;
-  if(!keep||!Array.isArray(st.g)||st.g.length!==n*n)st.g=Array(n*n).fill(0);
-  undo=[];won=false;$('next').hidden=true;$('help').hidden=false;$('board').className='';$('title').textContent='Level '+(lv+1);$('need').textContent=n;
+const RULES='Tap for an X. Double-tap for a crow.';
+const icon=(n,c='')=>`<svg class="${c}" aria-hidden="true"><use href="#${n}"/></svg>`;
+const unit=k=>{const n=info.n;return k<n?'Row '+(k+1):k<2*n?'Column '+(k-n+1):FIELDS[k-2*n][0].replace(/^./,c=>c.toUpperCase())};
+function load(lv,keep){st.lv=lv;info=makeInfo([...LEVELS[lv]].map(Number));sol=new Set(logic(info).map(x=>x[0]));const n=info.n;
+  if(!keep||!Array.isArray(st.g)||st.g.length!==n*n){st.g=Array(n*n).fill(0);st.corn=3;st.miss=st.run=st.score=0}
+  st.g=st.g.map((v,i)=>v===2&&!sol.has(i)?1:v); // boards saved before corn could hold wrong crows
+  undo=[];tip=last=null;won=crows().length===n;$('title').textContent='Level '+(lv+1);$('need').textContent=n;
   $('board').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;$('board').style.gap=n>6?'3px':'4px';
   $('board').innerHTML=info.r.map((f,i)=>`<button data-i="${i}" style="--c:${FIELDS[f][1]}"></button>`).join('');
-  cells=[...$('board').children];say(RULES);draw();save()}
-function draw(){const c=crows(),bad=new Set(),blocked=new Set();
-  c.forEach(i=>info.hits[i].forEach(j=>{blocked.add(j);if(st.g[j]===2)bad.add(i).add(j)}));
-  cells.forEach((b,i)=>{const v=st.g[i],ghost=!v&&st.auto&&blocked.has(i),cl=v===2?'k'+(bad.has(i)?' bad':''):v===1?'s':ghost?'s f':'';
-    if(b.className!==cl){const was=b.className[0];b.className=cl;if(was!==cl[0])b.innerHTML=cl?icon(v===2?'crow':'x'):''}
-    b.setAttribute('aria-label',`Row ${(i/info.n|0)+1}, column ${i%info.n+1}, ${FIELDS[info.r[i]][0]}, ${v===2?'crow':v===1||ghost?'X':'empty'}`)});
+  cells=[...$('board').children];say(won?'Every crow has a home!':RULES);draw();save();if(st.corn<1)$('out').showModal()}
+function draw(){const c=crows(),blocked=new Set(c.flatMap(i=>info.hits[i]));
+  cells.forEach((b,i)=>{const v=st.g[i],x=tip?.xs.includes(i),ghost=!v&&(x||st.auto&&blocked.has(i));
+    const cl=(v===2?'k':v===3?'w':tip?.crow===i?'k f':v===1?'s':ghost?'s f':'')+(tip?.lit.has(i)?' lit':'');
+    if(b.className!==cl){const was=b.className[0];b.className=cl;if(was!==cl[0])b.innerHTML={k:icon('crow'),w:icon('bad'),s:icon('x')}[cl[0]]||''}
+    b.setAttribute('aria-label',`Row ${(i/info.n|0)+1}, column ${i%info.n+1}, ${FIELDS[info.r[i]][0]}, ${v===2?'crow':v===3?'wrong crow':v===1||ghost?'X':'empty'}`)});
+  $('board').className=won?'won':tip?'tip':'';
   $('have').textContent=c.length;$('count').setAttribute('aria-label',`${c.length} of ${info.n} crows placed`);
-  $('auto').setAttribute('aria-checked',st.auto);
-  if(!won&&c.length===info.n&&!bad.size){won=true;if(!st.done.includes(st.lv))st.done.push(st.lv);
-    $('board').className='won';say(st.done.length===LEVELS.length?'You solved every level!':'Every crow has a home!');$('next').hidden=false;$('help').hidden=true}
-  else if(!won&&bad.size)say('These crows are too close, or share a line or color. Move one.');
-  else if(!won&&/too close/.test($('msg').textContent))say(RULES)}
+  $('score').textContent=st.score;$('corn').hidden=!st.lives;$('corn').setAttribute('aria-label',`${st.corn} of 3 corn left`);
+  if(!$('corn').firstChild)$('corn').innerHTML=icon('corn-i').repeat(3);
+  [...$('corn').children].forEach((s,i)=>s.classList.toggle('lost',i>=st.corn));
+  for(const[id,n]of[['hint',st.hints],['helper',st.helps]]){$(id).querySelector('b').textContent=n;$(id).className=n?'':'none'}
+  $('auto').setAttribute('aria-checked',st.auto);$('lives').setAttribute('aria-checked',st.lives);
+  $('help').hidden=won||!!tip;$('apply').hidden=!tip;$('next').hidden=!won}
 const push=()=>{undo.push(st.g.slice());if(undo.length>200)undo.shift()};
-function tap(i){if(won)return;push();st.g[i]=(st.g[i]+1)%3;draw();save()}
+const stuck=()=>won||tip||st.corn<1;
+// Only crows the player finds score points. Each one in a row is worth 80 more.
+function place(i,own){
+  if(!sol.has(i)){const near=info.hits[i].some(j=>st.g[j]===2);st.g[i]=3;st.miss++;st.run=0;if(st.lives)st.corn--;
+    say(near?'Not there. Another crow rules it out.':"Not there. That crow's home is somewhere else.");
+    if(st.corn<1)setTimeout(()=>{if(st.corn<1&&!$('out').open)$('out').showModal()},1100)}
+  else{st.g[i]=2;let pts=0;if(own){pts=600+80*st.run++;st.score+=pts}
+    if(crows().length===info.n)win();
+    else say(own?`${['Good','Nice','Lovely','Great','Perfect','Excellent','Amazing','Unbelievable'][Math.min(st.run,8)-1]}! +${pts}`:'One crow placed for you.')}
+  draw();save()}
+function win(){won=true;const got=[];
+  if(!st.miss){st.hints++;got.push('1 hint')}
+  if(!st.done.includes(st.lv)){st.done.push(st.lv);if(st.done.length%10===0){st.helps++;got.push('1 Crow helper')}}
+  say((st.done.length===LEVELS.length?'You solved every level!':st.miss?`Solved with ${st.miss} mistake${st.miss>1?'s':''}.`:'Perfect! No mistakes.')+(got.length?` You earned ${got.join(' and ')}.`:''))}
+// The first tap acts at once. A quick second tap on the same square turns it into a crow.
+function tap(i){if(stuck()||st.g[i]>1)return;const now=performance.now();
+  if(last&&last.i===i&&now-last.t<400){last=null;st.g=undo.pop();place(i,true);return}
+  last={i,t:now};push();st.g[i]=st.g[i]?0:1;draw();save()}
 let drag=null;
 const at=e=>{const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('#board button');return b?+b.dataset.i:-1};
-$('board').addEventListener('pointerdown',e=>{const i=at(e);if(i<0||won||e.button||drag)return;drag={i,id:e.pointerId,on:st.g[i]===1?0:1,moved:false};try{$('board').setPointerCapture(e.pointerId)}catch{}});
+$('board').addEventListener('pointerdown',e=>{const i=at(e);if(i<0||stuck()||e.button||drag)return;drag={i,id:e.pointerId,on:st.g[i]===1?0:1,moved:false};try{$('board').setPointerCapture(e.pointerId)}catch{}});
 $('board').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const i=at(e);if(i<0||(i===drag.i&&!drag.moved))return;
-  if(!drag.moved){drag.moved=true;push();paint(drag.i)}paint(i);draw()});
-const paint=i=>{if(st.g[i]!==2)st.g[i]=drag.on};
+  if(!drag.moved){drag.moved=true;last=null;push();paint(drag.i)}paint(i);draw()});
+const paint=i=>{if(st.g[i]<2)st.g[i]=drag.on};
 $('board').addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const q=drag;drag=null;q.moved?save():tap(q.i)});
 $('board').addEventListener('pointercancel',()=>{drag=null;save()});
 $('board').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)tap(+b.dataset.i)});
 $('board').addEventListener('keydown',e=>{const m={ArrowLeft:-1,ArrowRight:1,ArrowUp:-info.n,ArrowDown:info.n}[e.key];if(m){e.preventDefault();cells[cells.indexOf(document.activeElement)+m]?.focus()}});
-$('undo').onclick=()=>{if(won||!undo.length)return;st.g=undo.pop();draw();save()};
-$('clear').onclick=()=>{$('set').close();if(st.g.some(Boolean)&&!won){push();st.g.fill(0);draw();save();say('Cleared. Undo brings it back.')}else if(won)load(st.lv)};
+// Undo changes X marks only. Crows, right or wrong, stay.
+$('undo').onclick=()=>{if(stuck())return;last=null;while(undo.length){const g=undo.pop().map((v,i)=>st.g[i]>1?st.g[i]:v);if(g.some((v,i)=>v!==st.g[i])){st.g=g;draw();save();return}}};
+$('clear').onclick=()=>{$('set').close();load(st.lv)};
 $('auto').onclick=()=>{st.auto=!st.auto;draw();save()};
-$('hint').onclick=()=>{if(won)return;const sol=logic(info).map(x=>x[0]),wrong=crows().find(i=>!sol.includes(i));push();
-  if(wrong!==undefined){st.g[wrong]=1;draw();say("That crow was in the wrong spot, so it's now an X.")}
-  else{const[i,k]=logic(info,crows())[0],n=info.n;st.g[i]=2;draw();if(!won)say(`Only spot left in ${k<n?'row '+(k+1):k<2*n?'column '+(k-n+1):FIELDS[k-2*n][0]}.`)}save()};
+$('lives').onclick=()=>{st.lives=!st.lives;draw();save()};
+// Finds the next step a player could reason out from what is on the board
+function step(){const{n,u,hits}=info,slip=st.g.findIndex((v,i)=>v===1&&sol.has(i));
+  if(slip>=0)return{t:'This X is a mistake. Take it off.',lit:new Set([slip]),xs:[],off:slip};
+  const c=crows(),no=new Set(c.flatMap(i=>[i,...hits[i]])),can=i=>!st.g[i]&&!no.has(i);let best;
+  for(const k of[...u.keys()].reverse()){if(u[k].some(i=>st.g[i]===2))continue;const open=u[k].filter(can),of=k<2*n?unit(k):`The ${unit(k).toLowerCase()} area`;
+    if(open.length===1)return{t:`${of} has only one spot left. A crow goes here.`,lit:new Set(u[k]),xs:u[k].filter(i=>i!==open[0]),crow:open[0]};
+    const xs=hits[open[0]].filter(i=>can(i)&&open.every(o=>hits[o].includes(i)));
+    if(xs.length&&(!best||open.length<best.n))best={n:open.length,t:`${of} needs a crow in a bright empty square. That rules out each X.`,lit:new Set([...open,...xs]),xs}}
+  return best}
+$('hint').onclick=()=>{if(stuck())return;if(!st.hints)return say('No hints left. Win a level with no mistakes to earn one.');
+  last=null;tip=step();st.hints--;say(tip.t);draw();save()};
+$('apply').onclick=()=>{if(!tip)return;const q=tip;tip=null;
+  if(q.crow!==undefined)return place(q.crow);
+  push();if(q.off!==undefined)st.g[q.off]=0;q.xs.forEach(i=>st.g[i]=1);say(RULES);draw();save()};
+$('helper').onclick=()=>{if(stuck())return;if(!st.helps)return say('No Crow helpers left. Solve 10 new levels to earn one.');
+  last=null;st.helps--;place(logic(info,crows())[0][0])};
+$('again').onclick=()=>$('out').close();
+$('out').onclose=()=>load(st.lv);
 $('next').onclick=()=>{let i=st.lv;do i=(i+1)%LEVELS.length;while(st.done.includes(i)&&i!==st.lv);load(i===st.lv?(i+1)%LEVELS.length:i)};
 $('pick').onclick=()=>{$('levels').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-label="Level ${i+1}${st.done.includes(i)?', solved':''}" class="${st.done.includes(i)?'done':''} ${i===st.lv?'now':''}">${i+1}</button>`).join('');$('dlg').showModal();$('levels').querySelector('.now').scrollIntoView({block:'center'})};
 $('levels').onclick=e=>{const b=e.target.closest('button');if(b){$('dlg').close();if(+b.dataset.l!==st.lv||won)load(+b.dataset.l)}};
 $('close').onclick=()=>$('dlg').close();
 $('gear').onclick=()=>$('set').showModal();
 $('set-close').onclick=()=>$('set').close();
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&LEVELS[s.lv]&&Array.isArray(s.done))st={...st,...s}}catch{}
-const hot=window.claude?.hot,start=x=>{if(x?.st&&LEVELS[x.st.lv])st=x.st;load(st.lv,true)};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&LEVELS[s.lv]&&Array.isArray(s.done))st={...st,helps:2+Math.floor(s.done.length/10),...s}}catch{}
+const hot=window.claude?.hot,start=x=>{if(x?.st&&LEVELS[x.st.lv])st={...st,...x.st};load(st.lv,true)};
 hot?.snapshot?.(()=>({st}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
