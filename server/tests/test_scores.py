@@ -35,7 +35,8 @@ class Server(unittest.TestCase):
     def setUp(self):
         with scores.closing(scores.connect()) as db:
             db.execute('DELETE FROM player')
-            db.execute("UPDATE setting SET value='Barn-fox-123'")
+            db.execute("UPDATE setting SET value='Barn-fox-123' WHERE name='family'")
+            db.execute("UPDATE setting SET value=? WHERE name='week'", (scores.last_over(TODAY),))
         scores.tries = scores.Tries()
 
     def post(self, path, data, code='', ip='1.1.1.1', raw=None, **headers):
@@ -137,7 +138,7 @@ class Server(unittest.TestCase):
     def board(self, code=A, day=TODAY):
         status, out = self.post('board', {'day': day}, code)
         self.assertEqual(status, 200)
-        return {k: [(r['rank'], r['name'], r['score'], r['n']) for r in v] for k, v in out.items()}
+        return {k: [(r['rank'], r['name'], r['score'], r['n']) for r in out[k]] for k in ('today', 'week', 'all')}
 
     def test_board(self):
         for name, code in (('Dave', A), ('Zoë', B), ('Ann', C), ('Lurker', '3' * 12)):
@@ -168,6 +169,81 @@ class Server(unittest.TestCase):
                 self.assertEqual(out['today'], [(1, 'Dave', 10 ** (i + 1), 1)])
         finally:
             scores.time.time = clock
+
+    def at(self, day):
+        """Sets the server's clock until the test ends."""
+        clock = scores.time.time
+        self.addCleanup(setattr, scores.time, 'time', clock)
+        scores.time.time = lambda: day * 86400
+
+    def prizes(self, code, **data):
+        return [(p['week'], p['rank'], p['helps']) for p in self.post('sync', data, code)[1]['prizes']]
+
+    def week_done(self, day):
+        with scores.closing(scores.connect()) as db:
+            db.execute("UPDATE setting SET value=? WHERE name='week'", (str(day),))
+
+    def test_last_over(self):
+        monday = 20444
+        self.assertEqual([scores.last_over(monday + i) - monday for i in (0, 1, 6, 7, 8, 14, 15)],
+                         [-14, -7, -7, -7, 0, 0, 7])
+
+    def test_week_prizes(self):
+        monday, codes = 20444, {n: str(i) * 12 for i, n in enumerate(('Ann', 'Bob', 'Cat', 'Dan'), 1)}
+        for name, code in codes.items():
+            self.join(name, code)
+        self.week_done(monday - 7)
+        self.put('Ann', ('day', monday, 100, 9), ('day', monday + 6, 100, 9), ('day', monday + 7, 1, 1))
+        self.put('Bob', ('day', monday + 3, 150, 5))
+        self.put('Cat', ('day', monday + 3, 150, 6), ('level', 1, 9999, 1))
+        self.put('Dan', ('day', monday + 2, 10, 5), ('day', monday - 1, 9999, 5), ('day', monday + 7, 9999, 1))
+        self.at(monday + 7)  # Monday: too early
+        self.assertEqual(self.prizes(codes['Ann']), [])
+        raw = self.post('board', {'day': monday + 7}, codes['Ann'])[1]
+        self.assertEqual((raw['last'], raw['soon']), ([], True))
+        self.at(monday + 8)
+        for _ in range(2):  # the same answer every time
+            self.assertEqual([self.prizes(c) for c in codes.values()],
+                             [[(monday, 1, 3)], [(monday, 2, 2)], [(monday, 3, 1)], []])
+        raw = self.post('board', {'day': monday + 8}, codes['Bob'])[1]
+        self.assertEqual(raw['last'], [{'rank': 1, 'name': 'Ann', 'me': False}, {'rank': 2, 'name': 'Bob', 'me': True},
+                                       {'rank': 3, 'name': 'Cat', 'me': False}])
+        self.assertFalse(raw['soon'])
+        # A late score counts for all time, but the winners stay.
+        late = {'kind': 'day', 'puzzle': str(monday + 4), 'score': 9999, 'miss': 0, 'ms': 1, 'day': monday + 4}
+        self.assertEqual(self.prizes(codes['Dan'], results=[late]), [])
+        self.assertEqual(self.prizes(codes['Ann']), [(monday, 1, 3)])
+
+    def test_week_prizes_gaps_ties_and_one_player(self):
+        monday = 20444
+        self.join('Ann', A), self.join('Bob', B)
+        self.week_done(monday - 7)
+        self.put('Ann', ('day', monday, 100, 9), ('day', monday + 7, 50, 9), ('day', monday + 21, 5, 5))
+        self.put('Bob', ('day', monday + 9, 90, 9), ('day', monday + 22, 5, 5))
+        self.at(monday + 60)  # nobody called for weeks
+        self.assertEqual(self.prizes(A), [(monday + 7, 2, 2), (monday + 21, 1, 3)])
+        self.assertEqual(self.prizes(B), [(monday + 7, 1, 3), (monday + 21, 1, 3)])
+
+    def test_week_closes_once_when_many_call(self):
+        monday = 20444
+        self.join('Ann', A), self.join('Bob', B)
+        self.week_done(monday - 7)
+        self.put('Ann', ('day', monday, 100, 9))
+        self.put('Bob', ('day', monday, 90, 9))
+        self.at(monday + 8)
+        out = []
+        threads = [threading.Thread(target=lambda: out.append(self.prizes(A))) for _ in range(20)]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+        self.assertEqual(out, [[(monday, 1, 3)]] * 20)
+
+    def test_claimed_weeks_stay_claimed(self):
+        self.join()
+        self.post('sync', {'save': {'lv': 3, 'done': [0], 'wins': [7]}}, A)
+        self.post('sync', {'save': {'lv': 3, 'done': [0]}}, A)  # an older version of the game
+        self.assertEqual(self.post('restore', {}, A)[1]['save']['wins'], [7])
+        self.post('sync', {'save': {'lv': 3, 'done': [0], 'wins': [14]}}, A)
+        self.assertEqual(self.post('restore', {}, A)[1]['save']['wins'], [14, 7])
 
     def test_board_refuses(self):
         self.join()

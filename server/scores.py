@@ -13,6 +13,7 @@ import json
 import os
 import re
 import secrets
+import socketserver
 import sqlite3
 import sys
 import threading
@@ -37,6 +38,7 @@ WORDS = ('apple barn berry bird blue brook carrot cedar clover corn creek daisy 
          'pasture peach pear pine plum pond pony pumpkin rain red robin rose seed silo sky spring star straw stream '
          'sun tractor tulip turnip wheat willow wind yellow').split()
 EPOCH = date(1970, 1, 1)
+PRIZES = {1: 3, 2: 2, 3: 1}  # Crow helpers for each place in the weekly challenge
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS setting(name TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -50,6 +52,11 @@ CREATE TABLE IF NOT EXISTS result(
   day INTEGER NOT NULL,       -- the player's own calendar day of the first solve, in days since 1970
   received INTEGER NOT NULL,
   PRIMARY KEY(player, kind, puzzle)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS prize(
+  player INTEGER NOT NULL REFERENCES player(id) ON DELETE CASCADE,
+  week INTEGER NOT NULL,      -- the Monday, in days since 1970
+  rank INTEGER NOT NULL, helps INTEGER NOT NULL,
+  PRIMARY KEY(player, week)) WITHOUT ROWID;
 """
 
 
@@ -76,6 +83,22 @@ def setup():
         db.executescript(SCHEMA)
         code = f'{secrets.choice(WORDS)}-{secrets.choice(WORDS)}-{secrets.randbelow(900) + 100}'
         db.execute("INSERT OR IGNORE INTO setting VALUES('family', ?)", (code,))
+        # The last week that has its winners. Weeks from before the challenge existed get none.
+        db.execute("INSERT OR IGNORE INTO setting VALUES('week', ?)", (str(last_over(server_day())),))
+
+
+def server_day():
+    return int(time.time()) // 86400
+
+
+def monday_of(day):
+    return day - (day + 3) % 7
+
+
+def last_over(day):
+    """The Monday of the latest week that can get its winners. A week waits until Tuesday,
+    so that its Sunday is over everywhere and phones without internet get some extra time."""
+    return monday_of(day - 8)
 
 
 def plain(text):
@@ -183,8 +206,8 @@ def merged(old, new):
     if not isinstance(old, dict):
         return new
     out = dict(new)
-    for key in ('done', 'fits'):
-        a, b = old.get(key), new.get(key)
+    for key in ('done', 'fits', 'wins'):
+        a, b = old.get(key), new.get(key, [])
         if isinstance(a, list) and isinstance(b, list):
             out[key] = b + [x for x in a if x not in b]
     a, b = old.get('hols'), new.get('hols')
@@ -205,6 +228,7 @@ def sync(db, data, who, code):
     results, save = data.get('results', []), data.get('save')
     if not isinstance(results, list) or len(results) > MAX_RESULTS or not isinstance(save, (dict, type(None))):
         raise Problem(400, 'Bad request.')
+    close_weeks(db)
     now = int(time.time())
     rows = [r for r in (good_result(r, now // 86400) for r in results) if r]
     db.execute('BEGIN IMMEDIATE')  # reading and writing the save must not mix with another request
@@ -225,7 +249,9 @@ def sync(db, data, who, code):
     except BaseException:
         db.execute('ROLLBACK')
         raise
-    return {'name': me['name']}
+    # The phone adds each prize once, and notes the week in its save.
+    prizes = db.execute('SELECT week, rank, helps FROM prize WHERE player=? ORDER BY week', (me['id'],))
+    return {'name': me['name'], 'prizes': [dict(r) for r in prizes]}
 
 
 def restore(db, data, who, code):
@@ -233,30 +259,57 @@ def restore(db, data, who, code):
     return {'name': me['name'], 'save': json.loads(me['save'] or 'null')}
 
 
-def ranked(rows, me):
-    """Best score first. The faster player wins a tie. The times themselves stay on the server."""
+DAILY = "kind='day' AND CAST(puzzle AS INTEGER) BETWEEN ? AND ?"
+
+
+def ranked(db, where='1', *args):
+    """Players with their rank. Best score first. The faster player wins a tie."""
+    rows = db.execute(f"""SELECT player.id, name, sum(score) AS score, sum(ms) AS ms, count(*) AS n
+        FROM result JOIN player ON player.id=result.player WHERE {where}
+        GROUP BY player.id ORDER BY score DESC, ms, name_key""", args).fetchall()
     out = []
     for i, r in enumerate(rows):
         same = i and (r['score'], r['ms']) == (rows[i - 1]['score'], rows[i - 1]['ms'])
-        out.append({'rank': out[-1]['rank'] if same else i + 1, 'name': r['name'], 'score': r['score'], 'n': r['n'],
-                    'me': r['id'] == me['id']})
+        out.append((out[-1][0] if same else i + 1, r))
     return out
 
 
+def close_weeks(db):
+    """Gives out the prizes of every week that is over, once. A week needs at least 2 players."""
+    end, last = last_over(server_day()), "SELECT CAST(value AS INTEGER) FROM setting WHERE name='week'"
+    if db.execute(last).fetchone()[0] >= end:
+        return
+    db.execute('BEGIN IMMEDIATE')
+    try:
+        for monday in range(db.execute(last).fetchone()[0] + 7, end + 1, 7):
+            places = ranked(db, DAILY, monday, monday + 6)
+            if len(places) > 1:
+                db.executemany('INSERT INTO prize VALUES(?,?,?,?)',
+                               [(r['id'], monday, rank, PRIZES[rank]) for rank, r in places if rank in PRIZES])
+            db.execute("UPDATE setting SET value=? WHERE name='week'", (str(monday),))
+        db.execute('COMMIT')
+    except BaseException:
+        db.execute('ROLLBACK')
+        raise
+
+
 def board(db, data, who, code):
-    me, day = player(db, code), data.get('day')
-    now = int(time.time()) // 86400
+    me, day, now = player(db, code), data.get('day'), server_day()
     if not whole(day, now - 1, now + 1):  # the player's own calendar day
         raise Problem(400, 'Check the date on this phone.')
-    monday = day - (day + 3) % 7
+    close_weeks(db)
+    monday = monday_of(day)
 
-    def top(where='1', *args):
-        return ranked(db.execute(f"""SELECT player.id, name, sum(score) AS score, sum(ms) AS ms, count(*) AS n
-            FROM result JOIN player ON player.id=result.player WHERE {where}
-            GROUP BY player.id ORDER BY score DESC, ms, name_key""", args).fetchall(), me)
+    def top(*args):  # the times themselves stay on the server
+        return [{'rank': rank, 'name': r['name'], 'score': r['score'], 'n': r['n'], 'me': r['id'] == me['id']}
+                for rank, r in ranked(db, *args)]
 
-    daily = "kind='day' AND CAST(puzzle AS INTEGER) BETWEEN ? AND ?"
-    return {'today': top(daily, day, day), 'week': top(daily, monday, monday + 6), 'all': top()}
+    before = db.execute("""SELECT player.id, name, rank, helps FROM prize JOIN player ON player.id=prize.player
+        WHERE week=? ORDER BY rank, name_key""", (monday - 7,)).fetchall()
+    closed = int(db.execute("SELECT value FROM setting WHERE name='week'").fetchone()[0])
+    return {'today': top(DAILY, day, day), 'week': top(DAILY, monday, monday + 6), 'all': top(),
+            'last': [{'rank': r['rank'], 'name': r['name'], 'me': r['id'] == me['id']} for r in before],
+            'soon': closed < monday - 7 and len(ranked(db, DAILY, monday - 7, monday - 1)) > 1}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -324,6 +377,10 @@ class Server(ThreadingHTTPServer):
     daemon_threads = True
     request_queue_size = 128  # the default of 5 drops connections when many phones call at once
 
+    def server_bind(self):  # without the name lookup of HTTPServer, which can hang when DNS is slow
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
 
 def backup(day=None):
     """Writes today's copy, unless it exists, and drops the oldest copies."""
@@ -340,12 +397,18 @@ def backup(day=None):
         old.unlink()
 
 
-def backup_daily():
+def close_weeks_now():
+    with closing(connect()) as db:
+        close_weeks(db)
+
+
+def chores():
     while True:
-        try:
-            backup()
-        except Exception as e:
-            print('backup failed', type(e).__name__, e, flush=True)
+        for job in (backup, close_weeks_now):
+            try:
+                job()
+            except Exception as e:
+                print(job.__name__, 'failed', type(e).__name__, e, flush=True)
         time.sleep(3600)
 
 
@@ -380,5 +443,5 @@ if __name__ == '__main__':
         command(sys.argv[1:])
     else:
         setup()
-        threading.Thread(target=backup_daily, daemon=True).start()
+        threading.Thread(target=chores, daemon=True).start()
         Server(('', int(os.environ.get('PORT', 8000))), Handler).serve_forever()
