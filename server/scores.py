@@ -1,11 +1,11 @@
 """Crow Acres score server. Standard library only.
 
 Run without arguments to serve. For housekeeping, run inside the container:
-  scores.py family             show the family code
-  scores.py family CODE        change the family code
+  scores.py families           show the families and their codes
   scores.py players            list players
   scores.py newcode NAME       give a player a new private code
   scores.py remove NAME        delete a player and all of their scores
+  scores.py password           set the password of the manage page, read from standard input
 """
 import hashlib
 import hmac
@@ -19,7 +19,7 @@ import sys
 import threading
 import time
 import unicodedata
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -29,7 +29,9 @@ DB = DATA / 'scores.db'
 BACKUPS = DATA / 'backups'
 KEEP_BACKUPS = 14
 MAX_BODY = 64 * 1024
-MAX_PLAYERS = 40
+MAX_PLAYERS = 40  # in one family
+MAX_ALL = 200  # in all families, and without one
+MAX_FAMILIES = 30
 MAX_RESULTS = 100  # in one request
 MAX_SCORE = 20000
 ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'  # no I, L, O or U
@@ -39,23 +41,37 @@ WORDS = ('apple barn berry bird blue brook carrot cedar clover corn creek daisy 
          'sun tractor tulip turnip wheat willow wind yellow').split()
 EPOCH = date(1970, 1, 1)
 PRIZES = {1: 3, 2: 2, 3: 1}  # Crow helpers for each place in the weekly challenge
+FIRST = 'Our family'
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS setting(name TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS family(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE,
+  code TEXT NOT NULL,         -- as the manager typed it
+  plain TEXT NOT NULL UNIQUE, -- the same without case, spaces or dashes
+  closed INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS player(
   id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE,
-  code_hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, seen INTEGER NOT NULL, save TEXT);
+  code_hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, seen INTEGER NOT NULL, save TEXT,
+  family INTEGER REFERENCES family(id) ON DELETE SET NULL);  -- the one the player is in now
+CREATE TABLE IF NOT EXISTS member(  -- every family a player was ever in
+  player INTEGER NOT NULL REFERENCES player(id) ON DELETE CASCADE,
+  family INTEGER NOT NULL REFERENCES family(id) ON DELETE CASCADE,
+  since INTEGER NOT NULL,
+  PRIMARY KEY(player, family)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS result(
   player INTEGER NOT NULL REFERENCES player(id) ON DELETE CASCADE,
   kind TEXT NOT NULL, puzzle TEXT NOT NULL,
   score INTEGER NOT NULL, miss INTEGER NOT NULL, ms INTEGER NOT NULL,
   day INTEGER NOT NULL,       -- the player's own calendar day of the first solve, in days since 1970
   received INTEGER NOT NULL,
-  PRIMARY KEY(player, kind, puzzle)) WITHOUT ROWID;
+  family INTEGER NOT NULL REFERENCES family(id) ON DELETE CASCADE,
+  PRIMARY KEY(player, kind, puzzle, family)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS prize(
   player INTEGER NOT NULL REFERENCES player(id) ON DELETE CASCADE,
   week INTEGER NOT NULL,      -- the Monday, in days since 1970
   rank INTEGER NOT NULL, helps INTEGER NOT NULL,
+  family INTEGER REFERENCES family(id) ON DELETE SET NULL,
   PRIMARY KEY(player, week)) WITHOUT ROWID;
 """
 
@@ -75,16 +91,63 @@ def connect():
     return db
 
 
+@contextmanager
+def change(db):
+    """Everything in this block happens, or nothing does. No other request can write in between."""
+    db.execute('BEGIN IMMEDIATE')
+    try:
+        yield
+        db.execute('COMMIT')
+    except BaseException:
+        db.execute('ROLLBACK')
+        raise
+
+
+def columns(db, table):
+    return [r['name'] for r in db.execute(f'PRAGMA table_info({table})')]
+
+
+def new_code():
+    return f'{secrets.choice(WORDS)}-{secrets.choice(WORDS)}-{secrets.randbelow(900) + 100}'
+
+
+def add_family(db, name, code):
+    now = int(time.time())
+    return db.execute('INSERT INTO family(name, name_key, code, plain, created) VALUES(?,?,?,?,?)',
+                      (name, name.casefold(), code, plain(code), now)).lastrowid
+
+
 def setup():
     os.umask(0o077)
     BACKUPS.mkdir(parents=True, exist_ok=True)
     with closing(connect()) as db:
         db.execute('PRAGMA journal_mode=WAL')
-        db.executescript(SCHEMA)
-        code = f'{secrets.choice(WORDS)}-{secrets.choice(WORDS)}-{secrets.randbelow(900) + 100}'
-        db.execute("INSERT OR IGNORE INTO setting VALUES('family', ?)", (code,))
-        # The last week that has its winners. Weeks from before the challenge existed get none.
-        db.execute("INSERT OR IGNORE INTO setting VALUES('week', ?)", (str(last_over(server_day())),))
+        # Up to version 17 there was one family, with its code in a setting.
+        single = 'family' not in columns(db, 'result') and bool(columns(db, 'result'))
+        if single:
+            copy_to(BACKUPS / f'before-families-{int(time.time())}.db')
+        with change(db):
+            if single:
+                db.execute('ALTER TABLE result RENAME TO old_result')
+                db.execute('ALTER TABLE prize RENAME TO old_prize')
+            for statement in re.sub(r'--.*', '', SCHEMA).split(';'):
+                db.execute(statement)
+            if single:
+                code = db.execute("SELECT value FROM setting WHERE name='family'").fetchone()[0]
+                first = add_family(db, FIRST, code)
+                db.execute('ALTER TABLE player ADD COLUMN family INTEGER REFERENCES family(id) ON DELETE SET NULL')
+                db.execute('UPDATE player SET family=?', (first,))
+                db.execute('INSERT INTO member SELECT id, family, created FROM player')
+                db.execute("""INSERT INTO result SELECT player, kind, puzzle, score, miss, ms, day, received, ?
+                    FROM old_result""", (first,))
+                db.execute('INSERT INTO prize SELECT player, week, rank, helps, ? FROM old_prize', (first,))
+                db.execute('DROP TABLE old_result')
+                db.execute('DROP TABLE old_prize')
+                db.execute("DELETE FROM setting WHERE name='family'")
+            # The last week that has its winners. Weeks from before the challenge existed get none.
+            new = db.execute("INSERT OR IGNORE INTO setting VALUES('week', ?)", (str(last_over(server_day())),)).rowcount
+            if new and not single:
+                add_family(db, FIRST, new_code())
 
 
 def server_day():
@@ -117,10 +180,10 @@ def hashed(code):
     return hashlib.sha256(code.encode()).hexdigest()
 
 
-def clean_name(text):
+def clean_name(text, most=14):
     name = ' '.join(unicodedata.normalize('NFC', text).split())
-    if not 1 <= len(name) <= 14:
-        raise Problem(400, 'Use a name with 1 to 14 letters.')
+    if not 1 <= len(name) <= most:
+        raise Problem(400, f'Use a name with 1 to {most} letters.')
     if not all(c.isalnum() or unicodedata.category(c) == 'Mn' or c in " .'’-" for c in name) or not name[0].isalnum():
         raise Problem(400, 'Use only letters and numbers in the name.')
     return name
@@ -155,28 +218,55 @@ class Tries:
 tries = Tries()
 
 
+def family_of(db, me):
+    """The family a player is in now, as the game shows it, or None."""
+    row = me['family'] and db.execute('SELECT id, name FROM family WHERE id=?', (me['family'],)).fetchone()
+    return dict(row) if row else None
+
+
 def join(db, data, who):
     tries.check(who)
-    family = db.execute("SELECT value FROM setting WHERE name='family'").fetchone()[0]
-    if not hmac.compare_digest(plain(text_field(data, 'family')), plain(family)):
+    typed, family = plain(text_field(data, 'family')), None
+    for row in db.execute('SELECT id, plain FROM family WHERE NOT closed').fetchall():
+        if hmac.compare_digest(typed, row['plain']):
+            family = row['id']
+    if not family:
         tries.wrong(who)
         raise Problem(403, "That family code isn't right.")
     name, code, now = clean_name(text_field(data, 'name')), private(text_field(data, 'code')), int(time.time())
     if not code:
         raise Problem(400, 'Something is missing. Try again.')
-    # The phone makes the private code, so a join that is sent twice still gives one player.
-    row = db.execute('SELECT id FROM player WHERE code_hash=?', (hashed(code),)).fetchone()
     try:
-        if row:
-            db.execute('UPDATE player SET name=?, name_key=? WHERE id=?', (name, name.casefold(), row['id']))
-        elif db.execute('SELECT count(*) FROM player').fetchone()[0] >= MAX_PLAYERS:
-            raise Problem(403, 'The family is full.')
-        else:
-            db.execute('INSERT INTO player(name, name_key, code_hash, created, seen) VALUES(?,?,?,?,?)',
-                       (name, name.casefold(), hashed(code), now, now))
+        with change(db):
+            if not db.execute('SELECT 1 FROM family WHERE id=? AND NOT closed', (family,)).fetchone():
+                raise Problem(403, "That family code isn't right.")
+            # The phone makes the private code, so a join that is sent twice still gives one player.
+            row = db.execute('SELECT id, family FROM player WHERE code_hash=?', (hashed(code),)).fetchone()
+            if row and row['family'] not in (None, family):
+                raise Problem(409, 'Leave your family first. Then you can join another one.')
+            if not (row and row['family']):
+                count = 'SELECT count(*) FROM player'
+                if db.execute(count + ' WHERE family=?', (family,)).fetchone()[0] >= MAX_PLAYERS:
+                    raise Problem(403, 'The family is full.')
+                if not row and db.execute(count).fetchone()[0] >= MAX_ALL:
+                    raise Problem(403, 'The game is full.')
+            if row:
+                me = row['id']
+                db.execute('UPDATE player SET name=?, name_key=?, family=? WHERE id=?', (name, name.casefold(), family, me))
+            else:
+                me = db.execute('INSERT INTO player(name, name_key, code_hash, created, seen, family) VALUES(?,?,?,?,?,?)',
+                                (name, name.casefold(), hashed(code), now, now, family)).lastrowid
+            db.execute('INSERT OR IGNORE INTO member VALUES(?,?,?)', (me, family, now))
     except sqlite3.IntegrityError:
         raise Problem(409, 'That name is taken. Pick another one.') from None
-    return {'name': name}
+    return {'name': name, 'family': family_of(db, {'family': family})}
+
+
+def leave(db, data, who, code):
+    """The scores stay behind, and count again when the player comes back."""
+    me = player(db, code)
+    db.execute('UPDATE player SET family=NULL WHERE id=?', (me['id'],))
+    return {'name': me['name'], 'family': None}
 
 
 def rename(db, data, who, code):
@@ -269,46 +359,51 @@ def sync(db, data, who, code):
         raise Problem(400, 'Bad request.')
     close_weeks(db)
     now = int(time.time())
-    rows = [r for r in (good_result(r, now // 86400) for r in results) if r]
-    db.execute('BEGIN IMMEDIATE')  # reading and writing the save must not mix with another request
-    try:
+    rows = [(r.get('fam'), row) for r in results if (row := good_result(r, now // 86400))]
+    with change(db):  # reading and writing the save must not mix with another request
         me = player(db, code)
-        for row in rows:
+        families = {r[0] for r in db.execute('SELECT family FROM member WHERE player=?', (me['id'],))}
+        for family, row in rows:
+            # The phone notes the family at the moment of the solve. Older versions of the game don't.
+            family = me['family'] if family is None else family
+            if type(family) is not int or family not in families:
+                continue
+            # A daily or holiday puzzle that counts in one family doesn't count in the next one too.
+            if row[0] != 'level' and db.execute('SELECT 1 FROM result WHERE player=? AND kind=? AND puzzle=? AND family<>?',
+                                                (me['id'], *row[:2], family)).fetchone():
+                continue
             # Levels keep the best score. Daily and holiday puzzles count the first time only.
-            db.execute("""INSERT INTO result VALUES(?,?,?,?,?,?,?,?) ON CONFLICT DO UPDATE
+            db.execute("""INSERT INTO result VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT DO UPDATE
                 SET score=excluded.score, miss=excluded.miss, ms=excluded.ms
                 WHERE kind='level' AND (excluded.score>score OR excluded.score=score AND excluded.ms<ms)""",
-                       (me['id'], *row, now))
+                       (me['id'], *row, now, family))
         if save:
             save = json.dumps(merged(json.loads(me['save'] or 'null'), save, now // 86400), separators=(',', ':'))
             if len(save) > MAX_BODY:
                 raise Problem(413, 'Too much to save.')
         db.execute('UPDATE player SET seen=?, save=coalesce(?, save) WHERE id=?', (now, save or None, me['id']))
-        db.execute('COMMIT')
-    except BaseException:
-        db.execute('ROLLBACK')
-        raise
     # The phone adds each prize once, and notes the week in its save.
     prizes = db.execute('SELECT week, rank, helps FROM prize WHERE player=? ORDER BY week', (me['id'],))
     # What the player did on other devices. The phone adds it to its own game.
     whole_save = json.loads(save or me['save'] or 'null') or {}
-    return {'name': me['name'], 'prizes': [dict(r) for r in prizes],
+    return {'name': me['name'], 'family': family_of(db, me), 'prizes': [dict(r) for r in prizes],
             'save': {k: whole_save[k] for k in SHARED if k in whole_save}}
 
 
 def restore(db, data, who, code):
     me = player(db, code)
-    return {'name': me['name'], 'save': json.loads(me['save'] or 'null')}
+    return {'name': me['name'], 'family': family_of(db, me), 'save': json.loads(me['save'] or 'null')}
 
 
 DAILY = "kind='day' AND CAST(puzzle AS INTEGER) BETWEEN ? AND ?"
 
 
-def ranked(db, where='1', *args):
-    """Players with their rank. Best score first. The faster player wins a tie."""
+def ranked(db, family, where='1', *args):
+    """The players who are in a family now, with their rank. Best score first. The faster player wins a tie."""
     rows = db.execute(f"""SELECT player.id, name, sum(score) AS score, sum(ms) AS ms, count(*) AS n
-        FROM result JOIN player ON player.id=result.player WHERE {where}
-        GROUP BY player.id ORDER BY score DESC, ms, name_key""", args).fetchall()
+        FROM result JOIN player ON player.id=result.player AND player.family=result.family
+        WHERE result.family=? AND {where}
+        GROUP BY player.id ORDER BY score DESC, ms, name_key""", (family, *args)).fetchall()
     out = []
     for i, r in enumerate(rows):
         same = i and (r['score'], r['ms']) == (rows[i - 1]['score'], rows[i - 1]['ms'])
@@ -317,41 +412,168 @@ def ranked(db, where='1', *args):
 
 
 def close_weeks(db):
-    """Gives out the prizes of every week that is over, once. A week needs at least 2 players."""
+    """Gives out the prizes of every week that is over, once. A family needs at least 2 players that week."""
     end, last = last_over(server_day()), "SELECT CAST(value AS INTEGER) FROM setting WHERE name='week'"
     if db.execute(last).fetchone()[0] >= end:
         return
-    db.execute('BEGIN IMMEDIATE')
-    try:
+    with change(db):
+        families = [r[0] for r in db.execute('SELECT id FROM family WHERE NOT closed')]
         for monday in range(db.execute(last).fetchone()[0] + 7, end + 1, 7):
-            places = ranked(db, DAILY, monday, monday + 6)
-            if len(places) > 1:
-                db.executemany('INSERT INTO prize VALUES(?,?,?,?)',
-                               [(r['id'], monday, rank, PRIZES[rank]) for rank, r in places if rank in PRIZES])
+            for family in families:
+                places = ranked(db, family, DAILY, monday, monday + 6)
+                if len(places) > 1:
+                    db.executemany('INSERT INTO prize VALUES(?,?,?,?,?)',
+                                   [(r['id'], monday, rank, PRIZES[rank], family) for rank, r in places if rank in PRIZES])
             db.execute("UPDATE setting SET value=? WHERE name='week'", (str(monday),))
-        db.execute('COMMIT')
-    except BaseException:
-        db.execute('ROLLBACK')
-        raise
 
 
 def board(db, data, who, code):
     me, day, now = player(db, code), data.get('day'), server_day()
     if not whole(day, now - 1, now + 1):  # the player's own calendar day
         raise Problem(400, 'Check the date on this phone.')
+    family = family_of(db, me)
+    if not family:
+        raise Problem(409, "You're not in a family.")
     close_weeks(db)
     monday = monday_of(day)
 
     def top(*args):  # the times themselves stay on the server
         return [{'rank': rank, 'name': r['name'], 'score': r['score'], 'n': r['n'], 'me': r['id'] == me['id']}
-                for rank, r in ranked(db, *args)]
+                for rank, r in ranked(db, family['id'], *args)]
 
-    before = db.execute("""SELECT player.id, name, rank, helps FROM prize JOIN player ON player.id=prize.player
-        WHERE week=? ORDER BY rank, name_key""", (monday - 7,)).fetchall()
+    before = db.execute("""SELECT player.id, name, rank, helps
+        FROM prize JOIN player ON player.id=prize.player AND player.family=prize.family
+        WHERE week=? AND prize.family=? ORDER BY rank, name_key""", (monday - 7, family['id'])).fetchall()
     closed = int(db.execute("SELECT value FROM setting WHERE name='week'").fetchone()[0])
-    return {'today': top(DAILY, day, day), 'week': top(DAILY, monday, monday + 6), 'all': top(),
+    return {'family': family, 'today': top(DAILY, day, day), 'week': top(DAILY, monday, monday + 6), 'all': top(),
             'last': [{'rank': r['rank'], 'name': r['name'], 'me': r['id'] == me['id']} for r in before],
-            'soon': closed < monday - 7 and len(ranked(db, DAILY, monday - 7, monday - 1)) > 1}
+            'soon': closed < monday - 7 and len(ranked(db, family['id'], DAILY, monday - 7, monday - 1)) > 1}
+
+
+# The manage page. One password, kept as a slow hash. A login lasts until an hour without use.
+SESSION = 3600
+login_tries, login_lock = Tries(each=5, total=30), threading.Lock()
+sessions = {}  # hash of the login's token: when it was last used, and the password hash it was made for
+
+
+def password_hash(password, salt):
+    return salt + ':' + hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=2 ** 14, r=8, p=1).hex()
+
+
+def stored_password(db):
+    row = db.execute("SELECT value FROM setting WHERE name='manage'").fetchone()
+    return row and row[0]
+
+
+def login(db, data, who):
+    with login_lock:  # one at a time, so many tries at once can't get past the limit or fill the memory
+        login_tries.check(who)
+        stored = stored_password(db)
+        if not stored:
+            raise Problem(503, 'No password is set yet.')
+        if not hmac.compare_digest(password_hash(text_field(data, 'password'), stored.split(':')[0]), stored):
+            login_tries.wrong(who)
+            raise Problem(403, "That password isn't right.")
+        now, token = time.monotonic(), secrets.token_urlsafe(32)
+        for old in [k for k, (used, _) in sessions.items() if used < now - SESSION]:
+            del sessions[old]
+        sessions[hashed(token)] = now, stored
+        return {'token': token}
+
+
+def managing(db, token):
+    with login_lock:
+        key, now = hashed(token), time.monotonic()
+        used, stored = sessions.get(key, (None, None))
+        if used is None or used < now - SESSION or stored != stored_password(db):
+            sessions.pop(key, None)
+            raise Problem(401, 'Log in again.')
+        sessions[key] = now, stored
+
+
+def overview(db):
+    """What the manage page shows."""
+    families = []
+    for f in db.execute('SELECT * FROM family ORDER BY closed, name_key').fetchall():
+        scored = {r['id']: r for _, r in ranked(db, f['id'])}
+        players = [{'id': r['id'], 'name': r['name'], 'seen': r['seen'],
+                    'score': scored[r['id']]['score'] if r['id'] in scored else 0,
+                    'n': scored[r['id']]['n'] if r['id'] in scored else 0}
+                   for r in db.execute('SELECT id, name, seen FROM player WHERE family=? ORDER BY name_key', (f['id'],))]
+        families.append({'id': f['id'], 'name': f['name'], 'code': f['code'], 'closed': bool(f['closed']), 'players': players})
+    others = db.execute('SELECT id, name, seen FROM player WHERE family IS NULL ORDER BY name_key')
+    return {'families': families, 'others': [dict(r) for r in others]}
+
+
+def family_code(data):
+    code = text_field(data, 'code').strip()
+    if len(code) > 30 or len(plain(code)) < 8 or not re.fullmatch(r'[A-Za-z0-9 -]+', code):
+        raise Problem(400, 'Use a code with 8 to 30 plain letters and numbers.')
+    return code
+
+
+def manage(db, data, who, token):
+    managing(db, token)
+    do = data.get('do')
+
+    def the(table, key):
+        """The family or player the request is about."""
+        value = data.get(key)
+        row = whole(value, 1, 2 ** 53) and db.execute(f'SELECT * FROM {table} WHERE id=?', (value,)).fetchone()
+        if not row:
+            raise Problem(404, 'That is gone. Load the page again.')
+        return row
+
+    if do in ('reset', 'delete'):  # these can't be undone from the page
+        copy_to(BACKUPS / f'undo-{time.time_ns()}.db')
+        trim('undo-*.db')
+    with change(db):
+        if do == 'add':
+            name = clean_name(text_field(data, 'name'), 20)
+            code = family_code(data) if data.get('code') else new_code()
+            if db.execute('SELECT count(*) FROM family').fetchone()[0] >= MAX_FAMILIES:
+                raise Problem(403, 'There are too many families.')
+            taken(db, name=name, code=code)
+            add_family(db, name, code)
+        elif do == 'rename':
+            family, name = the('family', 'family'), clean_name(text_field(data, 'name'), 20)
+            taken(db, family['id'], name=name)
+            db.execute('UPDATE family SET name=?, name_key=? WHERE id=?', (name, name.casefold(), family['id']))
+        elif do == 'code':
+            family = the('family', 'family')
+            code = family_code(data) if data.get('code') else new_code()
+            taken(db, family['id'], code=code)
+            db.execute('UPDATE family SET code=?, plain=? WHERE id=?', (code, plain(code), family['id']))
+        elif do == 'close':
+            family = the('family', 'family')['id']
+            if db.execute('SELECT 1 FROM member WHERE family=?', (family,)).fetchone():
+                db.execute('UPDATE family SET closed=1 WHERE id=?', (family,))
+                db.execute('UPDATE player SET family=NULL WHERE family=?', (family,))
+            else:  # nobody was ever in it
+                db.execute('DELETE FROM family WHERE id=?', (family,))
+        elif do == 'open':
+            db.execute('UPDATE family SET closed=0 WHERE id=?', (the('family', 'family')['id'],))
+        elif do == 'remove':
+            db.execute('UPDATE player SET family=NULL WHERE id=? AND family=?',
+                       (the('player', 'player')['id'], the('family', 'family')['id']))
+        elif do == 'reset':
+            family = the('family', 'family')['id']
+            db.execute('DELETE FROM result WHERE family=?', (family,))
+            db.execute('UPDATE prize SET family=NULL WHERE family=?', (family,))  # helpers that were won still arrive
+        elif do == 'delete':
+            if the('player', 'player')['family']:
+                raise Problem(409, 'Remove this player from the family first.')
+            db.execute('DELETE FROM player WHERE id=?', (data['player'],))
+        elif do != 'list':
+            raise Problem(400, 'Bad request.')
+    return overview(db)
+
+
+def taken(db, me=0, name=None, code=None):
+    if name and db.execute('SELECT 1 FROM family WHERE name_key=? AND id<>?', (name.casefold(), me)).fetchone():
+        raise Problem(409, 'Another family has that name.')
+    if code and db.execute('SELECT 1 FROM family WHERE plain=? AND id<>?', (plain(code), me)).fetchone():
+        raise Problem(409, 'Another family has that code.')
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -393,6 +615,8 @@ class Handler(BaseHTTPRequestHandler):
         with closing(connect()) as db:
             if self.path == '/api/join':
                 return join(db, data, who)
+            if self.path == '/api/leave':
+                return leave(db, data, who, code)
             if self.path == '/api/sync':
                 return sync(db, data, who, code)
             if self.path == '/api/rename':
@@ -401,6 +625,10 @@ class Handler(BaseHTTPRequestHandler):
                 return restore(db, data, who, code)
             if self.path == '/api/board':
                 return board(db, data, who, code)
+            if self.path == '/api/manage/login':
+                return login(db, data, who)
+            if self.path == '/api/manage':
+                return manage(db, data, who, code)
         raise Problem(404, 'Not found.')
 
     def reply(self, status, data):
@@ -426,19 +654,27 @@ class Server(ThreadingHTTPServer):
         self.server_name, self.server_port = self.server_address[:2]
 
 
+def copy_to(file):
+    part = file.with_suffix('.part')
+    part.unlink(missing_ok=True)
+    with closing(connect()) as db, closing(sqlite3.connect(part)) as copy:
+        db.backup(copy)
+        if copy.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
+            raise RuntimeError('bad backup')
+    part.rename(file)
+
+
+def trim(names):
+    for old in sorted(BACKUPS.glob(names))[:-KEEP_BACKUPS]:
+        old.unlink(missing_ok=True)
+
+
 def backup(day=None):
     """Writes today's copy, unless it exists, and drops the oldest copies."""
     file = BACKUPS / f'scores-{day or date.today()}.db'
     if not file.exists():
-        part = file.with_suffix('.part')
-        part.unlink(missing_ok=True)
-        with closing(connect()) as db, closing(sqlite3.connect(part)) as copy:
-            db.backup(copy)
-            if copy.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
-                raise RuntimeError('bad backup')
-        part.rename(file)
-    for old in sorted(BACKUPS.glob('scores-*.db'))[:-KEEP_BACKUPS]:
-        old.unlink()
+        copy_to(file)
+    trim('scores-*.db')
 
 
 def close_weeks_now():
@@ -458,16 +694,22 @@ def chores():
 
 def command(args):
     with closing(connect()) as db:
-        if args[0] == 'family':
-            if len(args) == 2:
-                if len(plain(args[1])) < 8:
-                    sys.exit('Use at least 8 letters or numbers.')
-                db.execute("UPDATE setting SET value=? WHERE name='family'", (args[1],))
-            return print(db.execute("SELECT value FROM setting WHERE name='family'").fetchone()[0])
+        if args == ['families']:
+            for r in db.execute('SELECT name, code, closed FROM family ORDER BY id DESC'):
+                print(f"{r['name']}{' (closed)' if r['closed'] else ''}: {r['code']}")
+            return None
+        if args == ['password']:
+            password = sys.stdin.readline().rstrip('\n')
+            if not 8 <= len(password) <= 100:
+                sys.exit('Use a password with 8 to 100 characters.')
+            db.execute("INSERT OR REPLACE INTO setting VALUES('manage', ?)",
+                       (password_hash(password, secrets.token_hex(16)),))
+            return print('Password set.')
         if args == ['players']:
-            for r in db.execute("""SELECT name, seen, (SELECT count(*) FROM result WHERE player=player.id) AS n
-                                   FROM player ORDER BY name_key"""):
-                print(f"{r['name']}: {r['n']} results, last seen {EPOCH + timedelta(seconds=r['seen'])}")
+            for r in db.execute("""SELECT player.name, seen, family.name AS family,
+                                   (SELECT count(*) FROM result WHERE player=player.id) AS n
+                                   FROM player LEFT JOIN family ON family.id=player.family ORDER BY player.name_key"""):
+                print(f"{r['name']}: {r['family'] or 'no family'}, {r['n']} results, last seen {EPOCH + timedelta(seconds=r['seen'])}")
             return None
         if len(args) == 2 and args[0] in ('newcode', 'remove'):
             key = clean_name(args[1]).casefold()

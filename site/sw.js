@@ -1,6 +1,6 @@
 // Change VERSION whenever any file in site/ changes. Installed copies then
 // download everything again and use it from the next launch.
-const VERSION = '17';
+const VERSION = '18';
 const PREFIX = 'crow-acres-cache-';
 const CACHE = PREFIX + VERSION;
 const FILES = [
@@ -30,8 +30,9 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  const { request } = event;
-  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  const { request } = event, url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== location.origin) return;
+  if (/^\/manage(\.html)?$/.test(url.pathname)) return; // not part of the game, always comes from the server
   const wanted = request.mode === 'navigate' ? './' : request;
   event.respondWith(
     caches.open(CACHE).then(cache => cache.match(wanted)).then(hit => hit || fetch(request))

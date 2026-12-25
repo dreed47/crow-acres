@@ -27,7 +27,7 @@ main>*{width:100%;max-width:480px}
 .top{display:grid;grid-template-columns:minmax(48px,1fr) auto minmax(100px,1fr);align-items:center}.top div{display:flex;justify-content:flex-end;gap:4px}#fun{position:relative}#fun svg{width:32px;height:32px}
 symbol,.pill svg,.help svg,#board svg,#out svg{overflow:visible;min-width:0;min-height:0}
 h1{font-size:24px;font-weight:800;line-height:1.1;margin:0;text-align:center}h1 small{display:block;font-size:15px;margin-top:3px}
-.kin{--who:20px}#who{height:20px;margin:3px 0 -3px;font-size:15px;line-height:20px;text-align:center;white-space:nowrap}.pills{display:flex;justify-content:center;gap:6px}#corn{gap:5px}#corn svg{width:22px;height:28px;transition:.4s}#corn .lost{filter:grayscale(1);opacity:.3;transform:scale(.8)}
+.kin{--who:20px}#who{height:20px;margin:3px 0 -3px;font-size:15px;line-height:20px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pills{display:flex;justify-content:center;gap:6px}#corn{gap:5px}#corn svg{width:22px;height:28px;transition:.4s}#corn .lost{filter:grayscale(1);opacity:.3;transform:scale(.8)}
 .rb{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;padding:0}.rb svg{width:25px;height:25px}
 .pill{width:auto;height:42px;margin:10px 0;padding:0 13px;border-radius:21px;background:var(--card);display:flex;align-items:center;gap:7px;font-size:21px;font-weight:800}.pill svg{width:34px;height:34px}.pill b{font-weight:800;color:var(--green)}
 .rules{list-style:none;margin:0;background:var(--card);border-radius:16px;padding:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.rules li{background:var(--soft);border-radius:10px;padding:7px 4px;text-align:center;font-size:14px;line-height:1.15}.rules svg{width:34px;height:34px;margin:0 auto 5px}
@@ -54,7 +54,7 @@ h1{font-size:24px;font-weight:800;line-height:1.1;margin:0;text-align:center}h1 
 #daily,#place{position:relative;font-size:16px;min-height:0}#daily::before,#place::before{content:"";position:absolute;inset:-6px 0}#daily svg,#place svg{flex:none;width:24px;height:24px}.pills .pill{flex:none;padding:0 9px;gap:5px}#count svg{width:30px;height:30px}.new::after{content:"";position:absolute;top:-3px;right:-1px;width:14px;height:14px;border-radius:50%;background:#cf2f36;border:2px solid var(--bg)}
 #day{text-align:center}#day p{margin:0 0 6px;text-wrap:balance}#day-n{font-size:21px;font-weight:800}
 #week{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#week li{margin:0;padding:7px 0 5px;border-radius:12px;background:var(--soft);font-size:15px;font-weight:800}#week svg{display:block;width:30px;height:30px;margin:0 auto 3px}#week li:not(.on) .crow{filter:grayscale(1);opacity:.25}#week .on{background:#2c7d3b;color:#fff}#week .now{outline:3px solid var(--go)}
-#kin{text-align:center}#kin p{margin:0 0 12px;text-wrap:balance}#kin-t{font-weight:800}#kin-t:empty{display:none!important}#kin label{display:block;text-align:left;margin-bottom:12px}#kin form,#kin-copy,#kin-yes{margin-bottom:12px}
+#kin{text-align:center}#kin p{margin:0 0 12px;text-wrap:balance}#kin-t,#kin-in{font-weight:800}#kin-t:empty{display:none!important}#kin label{display:block;text-align:left;margin-bottom:12px}#kin form,#kin-copy,#kin-yes{margin-bottom:12px}
 input{display:block;width:100%;min-height:52px;margin-top:4px;padding:0 14px;border:2px solid light-dark(#8d7268,#b39ca3);border-radius:14px;background:var(--soft);color:var(--ink);font:800 19px Nunito,system-ui,sans-serif;-webkit-user-select:text;user-select:text}#kin-show{display:block;margin:0 0 12px;padding:14px 4px;border-radius:14px;background:var(--soft);font-size:clamp(19px,6.4vw,25px);font-weight:800;white-space:nowrap;-webkit-user-select:text;user-select:text}
 #top{text-align:center;padding-bottom:0}#top p{margin:0 0 10px;text-wrap:balance}#top .foot{position:sticky;bottom:0;background:var(--card);padding-bottom:16px}#top-n{font-size:21px;font-weight:800}#top-n:empty,#top-t:empty{display:none}
 #top-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}#top-k button{padding:0 2px;font-size:16px}#top-k [aria-pressed=true]{background:#2c7d3b;color:#fff}
@@ -175,15 +175,15 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <h3>Helpers</h3><ul><li><b>Hint</b> shows your next step and why. Win a level with no mistakes to earn one.</li><li><b>Crow</b> places a crow for you. Solve 10 new levels to earn one, or win some in the weekly challenge.</li></ul>
 <h3>Daily puzzle</h3><ul><li>A new puzzle every day. Monday is small, Sunday is big.</li><li>Solve it 7 days in a row to earn 3 hints.</li><li>You can start over, but your score, mistakes and time carry on. That keeps it fair for everyone.</li></ul>
 <h3>Holiday puzzles</h3><ul><li>5 special puzzles, 6 times a year. A holiday button shows up next to Settings.</li><li>Solve 3 to win an outfit for your crows. Solve all 5 to win another.</li></ul>
-<h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can play without internet. Scores go out later.</li><li>The trophy button shows your place this week. Tap it to see everyone. A red dot means someone passed you, this week or of all time.</li><li><b>Family scores</b> shows who leads today, this week and of all time. On equal scores, the faster player goes first.</li></ul>
+<h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can be in one family at a time. To switch, tap <b>Play with family</b> and leave yours first. Its scores wait there until you come back.</li><li>You can play without internet. Scores go out later.</li><li>The trophy button shows your place this week. Tap it to see everyone. A red dot means someone passed you, this week or of all time.</li><li><b>Family scores</b> shows who leads today, this week and of all time. On equal scores, the faster player goes first.</li></ul>
 <h3>Weekly challenge</h3><ul><li>Solve the daily puzzles from Monday to Sunday. Your scores add up, so every day helps.</li><li>First place wins 3 Crow helpers, second 2, third 1. At least 2 players have to play.</li><li>Prizes come by Tuesday, so late scores still count.</li></ul>
 <button class="close" id="set-close">Close</button></dialog>
-<dialog id="kin" aria-labelledby="kin-h"><h2 id="kin-h"></h2><p id="kin-p"></p>
+<dialog id="kin" aria-labelledby="kin-h"><h2 id="kin-h"></h2><p id="kin-in"></p><p id="kin-p"></p>
 <form id="kin-join"><label>Your name<input id="kin-name" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" required></label><label>Family code<input id="kin-fam" maxlength="60" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" required></label><button class="close">Join</button></form>
 <form id="kin-new"><label>New name<input id="kin-nn" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" required></label><button class="close">Save name</button></form>
 <form id="kin-find"><label>Private code<input id="kin-code" maxlength="30" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" required></label><button class="close">Find my game</button></form>
 <b id="kin-show"></b><button class="close" id="kin-copy">Copy code</button><button class="close" id="kin-yes">Yes, use it</button>
-<p id="kin-t" role="status"></p><div class="foot"><button id="kin-swap"></button><button id="kin-close">Close</button></div></dialog>
+<p id="kin-t" role="status"></p><div class="foot"><button id="kin-leave"></button><button id="kin-swap"></button><button id="kin-close">Close</button></div></dialog>
 <dialog id="inst" aria-labelledby="inst-h"><img src="icons/icon-192.png" alt=""><h2 id="inst-h"></h2><p id="inst-p"></p><button class="close" id="inst-go"></button><ol id="inst-l"></ol><p id="inst-n"></p><p id="inst-t" role="status"></p><button class="wide" id="inst-no" style="text-align:center;margin-bottom:0"></button></dialog>
 <dialog id="day" aria-labelledby="day-h"><h2 id="day-h">Daily puzzle</h2><p id="day-d"></p><p id="day-n"></p><ul id="week"></ul><p id="day-t"></p><button class="close" id="day-go"></button><button id="day-top"></button><button id="day-back">Back to levels</button><button id="day-close">Close</button></dialog>
 <dialog id="top" aria-labelledby="top-h"><h2 id="top-h">Family scores</h2><div id="top-k"><button data-k="today">Today</button><button data-k="week">This week</button><button data-k="all">All time</button></div><p id="top-n"></p><p id="top-p"></p><ol id="top-l"></ol><p id="top-w"></p><p id="top-t" role="status"></p><div class="foot"><button class="close" id="top-close">Close</button></div></dialog>
@@ -504,8 +504,8 @@ $('close').onclick=()=>$('dlg').close();
 const real=()=>home||st; // the lesson sets the real game aside
 setInterval(()=>{if(!document.hidden&&!won&&les===null&&st.corn>0)st.ms+=1000},1000);
 function record(){const[kind,puzzle]=st.day!=null?['day',st.day]:st.hol?['hol',`${st.hol.id}${st.hol.y}-${st.hol.k}`]:['level',st.lv];
-  const x={kind,puzzle:''+puzzle,score:st.score,miss:st.miss,ms:st.ms,day:today()},old=st.q.find(o=>o.kind===kind&&o.puzzle===x.puzzle);
-  if(!old||kind==='level'&&x.score>old.score)st.q=[...st.q.filter(o=>o!==old),x].slice(-500);
+  const x={kind,puzzle:''+puzzle,score:st.score,miss:st.miss,ms:st.ms,day:today(),...joined()&&st.me.fam&&{fam:st.me.fam.id}},old=st.q.find(o=>o.kind===kind&&o.puzzle===x.puzzle&&o.fam===x.fam);
+  if((!known()||st.me.fam!==null)&&(!old||kind==='level'&&x.score>old.score))st.q=[...st.q.filter(o=>o!==old),x].slice(-500);
   setTimeout(sync)} // after place() has saved the board
 async function api(path,body,code){let r;
   try{r=await fetch('api/'+path,{method:'POST',headers:{'content-type':'application/json',...code&&{authorization:'Bearer '+code}},body:JSON.stringify(body),keepalive:document.hidden,cache:'no-store',signal:AbortSignal.timeout?.(15000)})}catch{throw Error("Can't reach the server. Check your internet and try again.")}
@@ -529,9 +529,9 @@ function adopt(g,s){if(!s)return;count(g);const join=(a,b)=>[...a,...(b||[]).fil
   if(g===st)draw()}
 async function sync(){const g=real(),me=g.me;if(!me||me.off||navigator.onLine===false||!mine())return badge();if(busy){again=true;return}
   count(g);const{me:_,q,pend,...copy}=g,part=q.slice(0,100),now=today()+JSON.stringify(copy);if(!part.length&&now===sent)return brag!=null?boast():$('top').open||document.hidden||peek();busy=true;again=false;let ok=false;
-  try{const d=await api('sync',{results:part,save:copy},me.code),h=real();if(h.me===me){ok=true;lost='';sent=now;me.name=d.name;h.q=h.q.filter(x=>!part.includes(x));adopt(h,d.save);claim(h,d.prizes)}}
+  try{const d=await api('sync',{results:part,save:copy},me.code),h=real();if(h.me===me){ok=true;lost='';sent=now;me.name=d.name;seat(me,d.family);h.q=h.q.filter(x=>!part.includes(x));adopt(h,d.save);claim(h,d.prizes)}}
   catch(e){lost=e.status===undefined?'Offline, scores saved':'Scores saved, not sent yet';if(e.status===401&&real().me===me)me.off=true}
-  busy=false;if(!mine())return;if($('kin').open&&view==='me')kin();if(cup)draw();save();badge();showCup();if(ok&&(again||real().q.length))return sync();
+  busy=false;if(!mine())return;if($('kin').open&&view==='me')kin(real().me.off?'join':'me');if(cup)draw();save();badge();showCup();if(again||ok&&real().q.length)return sync();
   if(!ok)return;const b=brag!=null;if(b)boast();if($('top').open)loadTop();else if(!b)peek()}
 // Weekly challenge. The server picks the winners. wins holds the Mondays of the prizes this game already has.
 let cup=null,wait;
@@ -545,7 +545,9 @@ $('cup-ok').onclick=()=>$('cup').close();
 $('cup-top').onclick=()=>{$('cup').close();showTop('week')};
 addEventListener('online',()=>sync());addEventListener('offline',()=>badge());
 // Family scores. The server ranks the players. ranks holds its last answer, for the player and day it was made for.
-const joined=()=>{const me=real().me;return!!me&&!me.off};
+// me.fam is the family you're in now: its id and name, or null after you left. The server keeps the scores of each family apart.
+const known=()=>{const me=real().me;return!!me&&!me.off},joined=()=>known()&&real().me.fam!==null;
+function seat(me,f){if(me.fam!==undefined&&me.fam?.id!==f?.id){delete me.pos;ranks=null;passed={}}me.fam=f}
 let ranks=null,tab='today',brag=null,passed={}; // brag is the daily that was just solved, passed the news in the open score list, by tab
 function placing(list){const me=list.find(r=>r.me),rest=list.length-1,beat=me&&list.filter(r=>r.rank>me.rank).length;
   return!me?'':!rest?'':me.rank===1?beat<rest?'You share first place!':rest>1?`First place! You beat all ${rest}.`:'First place!':beat?`You beat ${beat} of ${rest} players!`:`You're number ${me.rank}. Keep going!`}
@@ -559,8 +561,8 @@ const passers=k=>{const p=joined()&&real().me.pos,q=k==='all'?p?.all:p?.week===m
 function told(k){const by=passers(k),p=real().me.pos;if(!by.length)return;passed[k]=news(by);for(const q of[p,p.all])if(q?.seen)q.seen=[...q.seen,...by.filter(n=>q.up.includes(n)&&!q.seen.includes(n))];save();badge()}
 const news=by=>!by.length?'':by.length>1?`${by.length} players passed you!`:by[0]+' passed you!';
 async function getTop(day){const me=real().me;
-  try{const d={code:me.code,day,...await api('board',{day},me.code)};if(real().me===me&&day===today()&&mine()){ranks=d;setPlace(d)}return d}
-  catch(e){if(e.status===401&&real().me===me&&mine()){me.off=true;save();badge()}throw e}}
+  try{const d={code:me.code,day,...await api('board',{day},me.code)};if(real().me===me&&day===today()&&mine()){seat(me,d.family);ranks=d;setPlace(d)}return d}
+  catch(e){if(e.status===401&&real().me===me&&mine()){me.off=true;save();badge()}if(e.status===409&&real().me===me&&mine()){seat(me,null);save();badge()}throw e}}
 const peek=async()=>{if(joined()&&navigator.onLine!==false&&mine())try{await getTop(today())}catch{}};
 // The trophy button and the name line
 function badge(){const me=real().me,on=joined(),rank=on&&me.pos?.week===monday(today())?me.pos.rank:0,by=news([...new Set([...passers('week'),...passers('all')])]);
@@ -568,7 +570,7 @@ function badge(){const me=real().me,on=joined(),rank=on&&me.pos?.week===monday(t
   $('place').hidden=les!==null;$('place').querySelector('span').textContent=rank?nth(rank):'Family';
   $('place').setAttribute('aria-label',on?'Family scores'+(rank?`. You are ${nth(rank)} this week`:'')+(by&&'. '+by):'Play with family');
   $('who').hidden=!on||les!==null;document.body.classList.toggle('kin',on&&les===null);
-  if(on)$('who').textContent=`${me.name} · ${real().q.length&&(navigator.onLine===false?'Offline, scores saved':lost)||'Family'}`}
+  if(on)$('who').textContent=`${me.name} · ${real().q.length&&(navigator.onLine===false?'Offline, scores saved':lost)||me.fam?.name||'Family'}`}
 // Your row on the win screen, with the players next to you
 function near(list){const i=list.findIndex(r=>r.me),a=Math.max(0,Math.min(i-1,list.length-3));if(i<0||list.length<2)return[];
   return list.slice(a,a+3).map(r=>{const li=document.createElement('li');li.className=r.me?'me':'';li.innerHTML='<i></i><span></span><b></b>';
@@ -597,28 +599,38 @@ $('ranks').onclick=()=>{$('set').close();showTop()};
 $('win-top').onclick=()=>showTop();
 const pretty=c=>c.match(/.{4}/g).join('-');
 let view,found;
-function kin(v,text=''){const g=real(),me=g.me;view=v??(me&&!me.off?'me':'join');const is=(...a)=>a.includes(view);
-  $('kin-h').textContent=is('me')?`Hello, ${me.name}!`:is('name')?'Change your name':is('find')?'Get my game back':is('sure')?`Welcome back, ${found.name}!`:'Play with family';
+function kin(v,text=''){const g=real(),me=g.me;view=v??(joined()?'me':'join');const alone=known()&&!joined(),home=me?.fam?.name||'your family';const is=(...a)=>a.includes(view);
+  $('kin-h').textContent=is('me')?`Hello, ${me.name}!`:is('name')?'Change your name':is('find')?'Get my game back':is('sure')?`Welcome back, ${found.name}!`:is('leave')?`Leave ${home}?`:'Play with family';
   const n=found?.save?.done.length||0,lv=k=>k===1?'1 level':k+' levels';
   $('kin-p').textContent=is('name')?'Your scores and levels stay the same.':is('me')?'This is your private code. Keep it safe and secret. Type it on another phone or tablet to play the same game there.'
     :is('find')?'Type the private code from your other phone or tablet.'
     :is('sure')?`Your game has ${lv(n)} solved. It takes the place of the game on this phone, which has ${lv(g.done.length)} solved.`
+    :is('leave')?`Your scores there are saved. Join again with the family code and they come back. You keep your levels, hints and outfits.`
+    :alone?'Type a family code to join. If you were in that family before, your old scores come back.'
     :me?.off?'The server no longer knows this phone. Join again to keep sharing your scores.':'Pick a name and type the family code. No email, no password.';
-  $('kin-join').hidden=!is('join');$('kin-new').hidden=!is('name');$('kin-find').hidden=!is('find');$('kin-show').hidden=$('kin-copy').hidden=!is('me');$('kin-yes').hidden=!is('sure');
+  $('kin-in').hidden=!is('me')&&!(is('join')&&alone);$('kin-in').textContent=alone?"You're not in a family now.":me?.fam?`Family: ${me.fam.name}`:'';
+  if(alone)$('kin-name').value=me.name;$('kin-name').parentNode.hidden=alone;
+  $('kin-leave').hidden=!is('me');$('kin-leave').textContent=alone?'Join a family':'Leave this family';$('kin-yes').textContent=is('leave')?'Yes, leave':'Yes, use it';
+  $('kin-join').hidden=!is('join');$('kin-new').hidden=!is('name');$('kin-find').hidden=!is('find');$('kin-show').hidden=$('kin-copy').hidden=!is('me');$('kin-yes').hidden=!is('sure','leave');
   $('kin-show').textContent=is('me')?pretty(me.code):'';$('kin-copy').textContent='Copy code';
-  $('kin-swap').textContent=is('me')?'Change name':is('join')?'I have a private code':'Back';
-  $('kin-t').textContent=text||(is('me')?g.q.length?`${g.q.length===1?'1 score':g.q.length+' scores'} waiting for internet.`:'Your scores are saved.':'');
+  $('kin-swap').textContent=is('me')?'Change name':is('join')?alone?'My private code':'I have a private code':'Back';
+  $('kin-t').textContent=text||(is('me')?g.q.length?`${g.q.length===1?'1 score':g.q.length+' scores'} waiting for internet.`:alone?'Your levels are saved.':'Your scores are saved.':'');
   if(!$('kin').open)$('kin').showModal()}
-// Runs a request with the form's button switched off, and shows what went wrong
-async function ask(form,job){const b=form.querySelector('button');if(b.disabled)return;b.disabled=true;$('kin-t').textContent='One moment...';
+// Runs a request with the button, or the form's button, switched off, and shows what went wrong
+async function ask(form,job){const b=form.querySelector('button')||form;if(b.disabled)return;b.disabled=true;$('kin-t').textContent='One moment...';
   try{await job()}catch(e){$('kin-t').textContent=e.message}b.disabled=false}
 const makeCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'0123456789ABCDEFGHJKMNPQRSTVWXYZ'[b&31]).join('');
 $('kin-join').onsubmit=e=>{e.preventDefault();ask(e.target,async()=>{const code=real().me?.code||(real().pend??=makeCode());save(); // kept, so a second try is still the same player
-  const{name}=await api('join',{name:$('kin-name').value,family:$('kin-fam').value,code});const g=real();g.me={name,code};delete g.pend;sent='';save();$('kin-fam').value='';kin('me',`You're in!`);sync()})};
+  const{name,family}=await api('join',{name:$('kin-name').value,family:$('kin-fam').value,code}),g=real(),dev=g.me?.dev;if(g.me?.off)for(const x of g.q)delete x.fam; // a new player now
+  g.me={name,code,fam:family,...dev&&{dev}};delete g.pend;sent='';ranks=null;save();$('kin-fam').value='';kin('me',`You're in!`);sync()})};
 $('kin-find').onsubmit=e=>{e.preventDefault();ask(e.target,async()=>{const code=$('kin-code').value.toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1'),d=await api('restore',{},code);
   if(d.save&&!(LEVELS[d.save.lv]&&Array.isArray(d.save.done)))throw Error("This game can't be read. Update the app and try again.");found={...d,code};if(view==='find')kin('sure')})};
-$('kin-yes').onclick=()=>{const{name,save:s,code}=found;st={...blank(),set:1,...s,taught:true,me:{name,code},q:[]};counted(st);les=home=found=null;sent='';$('kin-code').value='';$('kin').close();resume();say(`Welcome back, ${name}!`)};
-$('kin-swap').onclick=()=>{if(view==='me')$('kin-nn').value=real().me.name;kin({me:'name',name:'me',join:'find',sure:'find',find:'join'}[view])};
+// Scores that still wait for internet stay with the family they were made in
+const leaveFam=()=>ask($('kin-yes'),async()=>{const me=real().me,home=me.fam?.name||'your family';await api('leave',{},me.code);const g=real();if(g.me!==me)return;
+  for(const x of g.q)x.fam??=me.fam?.id;g.me={...me};seat(g.me,null);sent='';save();badge();$('kin-fam').value='';kin('join',`You left ${home}.`);sync()});
+$('kin-leave').onclick=()=>kin(joined()?'leave':'join');
+$('kin-yes').onclick=()=>{if(view==='leave')return leaveFam();const{name,save:s,code,family}=found;st={...blank(),set:1,...s,taught:true,me:{name,code,fam:family},q:[]};counted(st);les=home=found=null;sent='';$('kin-code').value='';$('kin').close();resume();say(`Welcome back, ${name}!`)};
+$('kin-swap').onclick=()=>{if(view==='me')$('kin-nn').value=real().me.name;kin({me:'name',name:'me',leave:'me',join:known()&&!joined()?'me':'find',sure:'find',find:'join'}[view])};
 $('kin-new').onsubmit=e=>{e.preventDefault();ask(e.target,async()=>{const me=real().me,{name}=await api('rename',{name:$('kin-nn').value},me.code);
   me.name=name;sent='';save();badge();if(view==='name')kin('me');sync()})};
 $('kin-copy').onclick=async()=>{try{await navigator.clipboard.writeText(pretty(real().me.code));$('kin-copy').textContent='Copied!'}catch{$('kin-t').textContent='Copying is blocked here. Write the code down.'}};

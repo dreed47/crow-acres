@@ -35,9 +35,12 @@ class Server(unittest.TestCase):
     def setUp(self):
         with scores.closing(scores.connect()) as db:
             db.execute('DELETE FROM player')
-            db.execute("UPDATE setting SET value='Barn-fox-123' WHERE name='family'")
+            db.execute('DELETE FROM family')
+            self.home = {'id': scores.add_family(db, 'Our family', 'Barn-fox-123'), 'name': 'Our family'}
+            db.execute("DELETE FROM setting WHERE name='manage'")
             db.execute("UPDATE setting SET value=? WHERE name='week'", (scores.last_over(TODAY),))
-        scores.tries = scores.Tries()
+        scores.tries, scores.login_tries = scores.Tries(), scores.Tries(each=5, total=30)
+        scores.sessions.clear()
 
     def post(self, path, data, code='', ip='1.1.1.1', raw=None, **headers):
         link = http.client.HTTPConnection('127.0.0.1', self.server.server_port, timeout=5)
@@ -59,7 +62,7 @@ class Server(unittest.TestCase):
         return {'kind': 'level', 'puzzle': '4', 'score': 3000, 'miss': 0, 'ms': 5000, 'day': TODAY, **k}
 
     def test_join(self):
-        self.assertEqual(self.join('  Dave   R '), (200, {'name': 'Dave R'}))
+        self.assertEqual(self.join('  Dave   R '), (200, {'name': 'Dave R', 'family': self.home}))
         self.assertEqual(self.join('Dave R')[0], 200)  # sent twice
         self.assertEqual(self.join('dave r', B)[0], 409)
         self.assertEqual(self.join('Zoë', B)[0], 200)
@@ -114,7 +117,7 @@ class Server(unittest.TestCase):
         self.post('sync', {'results': [self.result()], 'save': {'lv': 1}}, A)
         self.post('sync', {'results': [self.result(score=10)], 'save': {'lv': 2}}, B)
         self.assertEqual(len(self.rows()), 2)
-        self.assertEqual(self.post('restore', {}, B)[1], {'name': 'Sam', 'save': {'lv': 2}})
+        self.assertEqual(self.post('restore', {}, B)[1], {'name': 'Sam', 'family': self.home, 'save': {'lv': 2}})
 
     def test_rename(self):
         self.join()
@@ -122,7 +125,7 @@ class Server(unittest.TestCase):
         self.post('sync', {'results': [self.result()], 'save': {'lv': 1}}, A)
         self.assertEqual(self.post('rename', {'name': ' David  R '}, A), (200, {'name': 'David R'}))
         self.assertEqual(self.post('rename', {'name': 'david r'}, A), (200, {'name': 'david r'}))
-        self.assertEqual(self.post('restore', {}, A)[1], {'name': 'david r', 'save': {'lv': 1}})
+        self.assertEqual(self.post('restore', {}, A)[1], {'name': 'david r', 'family': self.home, 'save': {'lv': 1}})
         self.assertEqual(len(self.rows()), 1)
         self.assertEqual(self.post('rename', {'name': 'SAM'}, A)[0], 409)
         for bad in ('', '<b>', 'x' * 15, None):
@@ -133,7 +136,7 @@ class Server(unittest.TestCase):
 
     def test_restore(self):
         self.join()
-        self.assertEqual(self.post('restore', {}, A), (200, {'name': 'Dave', 'save': None}))
+        self.assertEqual(self.post('restore', {}, A), (200, {'name': 'Dave', 'family': self.home, 'save': None}))
         self.post('sync', {'save': {'lv': 3, 'done': [0, 1, 2], 'fits': ['santa'], 'hols': {'winter2026': [0, 1]}}}, A)
         self.post('sync', {'save': {'lv': 5, 'done': [0, 4], 'fits': [], 'hols': {'winter2026': [2], 'easter2027': [1]}}}, A)
         self.post('sync', {}, A)
@@ -176,9 +179,9 @@ class Server(unittest.TestCase):
     def put(self, name, *results):
         """Stores results directly, so that any day can be tested."""
         with scores.closing(scores.connect()) as db:
-            who = db.execute('SELECT id FROM player WHERE name=?', (name,)).fetchone()[0]
+            who, family = db.execute('SELECT id, family FROM player WHERE name=?', (name,)).fetchone()
             for kind, puzzle, score, ms in results:
-                db.execute('INSERT INTO result VALUES(?,?,?,?,0,?,?,0)', (who, kind, str(puzzle), score, ms, TODAY))
+                db.execute('INSERT INTO result VALUES(?,?,?,?,0,?,?,0,?)', (who, kind, str(puzzle), score, ms, TODAY, family))
 
     def board(self, code=A, day=TODAY):
         status, out = self.post('board', {'day': day}, code)
@@ -329,6 +332,288 @@ class Server(unittest.TestCase):
         self.assertEqual([f.name for f in files], [f'scores-2026-01-{d:02d}.db' for d in range(7, 21)])
         with scores.closing(sqlite3.connect(files[-1])) as db:
             self.assertEqual(db.execute('SELECT name FROM player').fetchall(), [('Dave',)])
+        for f in files:
+            f.unlink()
+
+    # Families
+
+    def family(self, name='The Crows', code='tree-nest-456', closed=0):
+        with scores.closing(scores.connect()) as db:
+            me = scores.add_family(db, name, code)
+            db.execute('UPDATE family SET closed=? WHERE id=?', (closed, me))
+        return {'id': me, 'name': name}
+
+    def test_leave_and_come_back(self):
+        crows = self.family()
+        self.join(), self.join('Sam', B)
+        self.put('Dave', ('day', TODAY, 3000, 9), ('level', 1, 100, 1))
+        self.put('Sam', ('day', TODAY, 2000, 9))
+        self.assertEqual(self.join(family='tree nest 456')[0], 409)  # leave first
+        for _ in range(2):  # sent twice
+            self.assertEqual(self.post('leave', {}, A), (200, {'name': 'Dave', 'family': None}))
+        self.assertEqual(self.board(B)['all'], [(1, 'Sam', 2000, 1)])
+        self.assertEqual(self.post('board', {'day': TODAY}, A)[0], 409)
+        self.assertEqual(self.post('restore', {}, A)[1]['family'], None)
+        status, out = self.post('sync', {'save': {'lv': 5}, 'results': [self.result(puzzle='9')]}, A)
+        self.assertEqual((status, out['family'], len(self.rows())), (200, None, 3))  # the save is kept, the result isn't
+        self.assertEqual(self.post('restore', {}, A)[1]['save'], {'lv': 5})
+        # The new family starts at zero
+        self.assertEqual(self.join(family='Tree-Nest-456')[1], {'name': 'Dave', 'family': crows})
+        self.assertEqual(self.board()['all'], [])
+        self.post('sync', {'results': [self.result(puzzle='1', score=7)]}, A)
+        self.assertEqual(self.board()['all'], [(1, 'Dave', 7, 1)])
+        # Back home: the old scores are there again, and the new ones wait in the other family
+        self.post('leave', {}, A)
+        self.assertEqual(self.join()[1]['family'], self.home)
+        self.assertEqual(self.board()['all'], [(1, 'Dave', 3100, 2), (2, 'Sam', 2000, 1)])
+        self.assertEqual(self.post('leave', {}, C)[0], 401)
+
+    def test_result_belongs_to_the_family_it_was_made_in(self):
+        crows, other = self.family(), self.family('Others', 'other-code-1')
+        self.join()
+        self.post('leave', {}, A)
+        self.join(family='tree-nest-456')
+        send = lambda *r: self.assertEqual(self.post('sync', {'results': list(r)}, A)[0], 200)
+        day = self.result(kind='day', puzzle=str(TODAY))
+        send({**day, 'fam': self.home['id']}, self.result(fam=self.home['id']), self.result(puzzle='5', fam=crows['id']),
+             *(self.result(puzzle='6', fam=bad) for bad in (other['id'], 0, 'x', True, [], 10 ** 30)))
+        what = 'kind, puzzle, family'
+        home = [('day', str(TODAY), self.home['id']), ('level', '4', self.home['id'])]
+        self.assertEqual(self.rows(what), [*home, ('level', '5', crows['id'])])
+        send(day)  # a daily counts in one family only
+        self.assertEqual(len(self.rows()), 3)
+        send(self.result())  # a level can count in both
+        self.assertEqual(len(self.rows()), 4)
+
+    def test_wrong_and_closed_codes_look_the_same(self):
+        self.family(closed=1)
+        self.assertEqual(self.join(family='tree-nest-456'), self.join(family='nope'))
+        self.assertEqual(self.join(family='')[0], 403)
+
+    def test_prizes_for_each_family(self):
+        monday = 20444
+        self.family()
+        self.join('Ann', A), self.join('Bob', B)
+        self.join('Cat', C, 'tree-nest-456'), self.join('Dan', '3' * 12, 'tree-nest-456')
+        self.week_done(monday - 7)
+        for i, name in enumerate(('Ann', 'Bob', 'Cat', 'Dan')):
+            self.put(name, ('day', monday, 100 + i, 9))
+        self.at(monday + 8)
+        self.assertEqual([self.prizes(c) for c in (A, B, C, '3' * 12)],
+                         [[(monday, 2, 2)], [(monday, 1, 3)], [(monday, 2, 2)], [(monday, 1, 3)]])
+        last = lambda c: [r['name'] for r in self.post('board', {'day': monday + 8}, c)[1]['last']]
+        self.assertEqual((last(A), last(C)), (['Bob', 'Ann'], ['Dan', 'Cat']))
+        self.post('leave', {}, B)
+        self.assertEqual(last(A), ['Ann'])
+        self.assertEqual(self.prizes(B), [(monday, 1, 3)])  # still arrives
+
+    # The manage page
+
+    def password(self, text='correct horse'):
+        with scores.closing(scores.connect()) as db:
+            db.execute("INSERT OR REPLACE INTO setting VALUES('manage', ?)", (scores.password_hash(text, 'ab' * 16),))
+
+    def login(self, text='correct horse', **k):
+        return self.post('manage/login', {'password': text}, **k)
+
+    def manager(self):
+        self.password()
+        token = self.login()[1]['token']
+        return lambda do, **data: self.post('manage', {'do': do, **data}, token)
+
+    def test_login(self):
+        self.assertEqual(self.login()[0], 503)
+        self.password()
+        for bad in ('', 'Correct horse', 'correct horse '):
+            self.assertEqual(self.login(bad)[0], 403)
+        self.assertEqual(self.login(None)[0], 400)
+        status, out = self.login()
+        self.assertEqual(status, 200)
+        self.assertEqual(self.post('manage', {'do': 'list'}, out['token'])[0], 200)
+        for bad in ('', 'x', A):
+            self.assertEqual(self.post('manage', {'do': 'list'}, bad)[0], 401)
+        self.password('another one')  # a new password ends every login
+        self.assertEqual(self.post('manage', {'do': 'list'}, out['token'])[0], 401)
+
+    def test_login_ends(self):
+        do = self.manager()
+        clock = scores.time.monotonic
+        self.addCleanup(setattr, scores.time, 'monotonic', clock)
+        scores.time.monotonic = lambda: clock() + 3000
+        self.assertEqual(do('list')[0], 200)
+        scores.time.monotonic = lambda: clock() + 6000  # an hour after the last use, not after the login
+        self.assertEqual(do('list')[0], 200)
+        scores.time.monotonic = lambda: clock() + 9700
+        self.assertEqual(do('list')[0], 401)
+
+    def test_login_limit(self):
+        self.password()
+        out = []
+        threads = [threading.Thread(target=lambda: out.append(self.login('no')[0])) for _ in range(12)]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+        self.assertEqual(sorted(out), [403] * 5 + [429] * 7)
+        self.assertEqual(self.login()[0], 429)  # the right password has to wait too
+        self.assertEqual(self.login(ip='2.2.2.2')[0], 200)
+        for i in range(30):
+            self.login('no', ip=f'3.3.3.{i}')
+        self.assertEqual(self.login(ip='4.4.4.4')[0], 429)
+        self.assertEqual(self.join()[0], 200)  # joining still works
+
+    def test_manage_families(self):
+        do = self.manager()
+        names = lambda out: [(f['name'], f['code'], f['closed']) for f in out[1]['families']]
+        self.assertEqual(names(do('list')), [('Our family', 'Barn-fox-123', False)])
+        self.assertEqual(names(do('add', name='The Crows', code='Tree nest 456'))[1], ('The Crows', 'Tree nest 456', False))
+        self.assertEqual(do('add', name='the crows')[0], 409)
+        self.assertEqual(do('add', name='Others', code='TREE-NEST-456')[0], 409)
+        for bad in ('short', 'x' * 31, 'nést-tree-99', '<b>12345678', '--------'):
+            self.assertEqual(do('add', name='Others', code=bad)[0], 400, bad)
+        for bad in ('', 'x' * 21, '<b>', None):
+            self.assertEqual(do('add', name=bad)[0], 400, bad)
+        code = names(do('add', name='Others'))[1][1]
+        self.assertGreaterEqual(len(scores.plain(code)), 8)
+        me = self.home['id']
+        self.assertEqual(do('rename', family=me, name='Others')[0], 409)
+        self.assertIn(('OUR FAMILY', 'Barn-fox-123', False), names(do('rename', family=me, name='OUR FAMILY')))
+        self.assertEqual(do('code', family=me, code='tree nest 456')[0], 409)
+        self.join()
+        self.assertEqual(do('code', family=me, code='new-code-789')[0], 200)
+        self.assertEqual(self.join('Sam', B)[0], 403)
+        self.assertEqual(self.join('Sam', B, 'new code 789')[0], 200)
+        self.assertEqual(self.post('sync', {}, A)[1]['family'], {'id': me, 'name': 'OUR FAMILY'})  # still in
+        for bad in (99999, None, 'x', True, 10 ** 30):
+            self.assertEqual(do('rename', family=bad, name='Zed')[0], 404, bad)
+        self.assertEqual(do('nope')[0], 400)
+
+    def test_manage_close_and_open(self):
+        do = self.manager()
+        self.join()
+        self.put('Dave', ('level', 1, 100, 1))
+        crows = self.family()
+        out = do('close', family=crows['id'])[1]  # nobody was in it
+        self.assertEqual(len(out['families']), 1)
+        out = do('close', family=self.home['id'])[1]
+        self.assertEqual((out['families'][0]['closed'], [p['name'] for p in out['others']]), (True, ['Dave']))
+        self.assertEqual(self.post('sync', {}, A)[1]['family'], None)
+        self.assertEqual(self.join()[0], 403)
+        do('open', family=self.home['id'])
+        self.assertEqual(self.join()[0], 200)
+        self.assertEqual(self.board()['all'], [(1, 'Dave', 100, 1)])
+
+    def test_manage_players(self):
+        do = self.manager()
+        self.join(), self.join('Sam', B)
+        self.put('Dave', ('level', 1, 100, 1), ('level', 2, 50, 1))
+        family = do('list')[1]['families'][0]
+        self.assertEqual([(p['name'], p['score'], p['n']) for p in family['players']], [('Dave', 150, 2), ('Sam', 0, 0)])
+        dave = family['players'][0]['id']
+        self.assertEqual(do('delete', player=dave)[0], 409)
+        out = do('remove', player=dave, family=self.home['id'])[1]
+        self.assertEqual(([p['name'] for p in out['families'][0]['players']], [p['name'] for p in out['others']]), (['Sam'], ['Dave']))
+        self.assertEqual(self.post('sync', {}, A)[1]['family'], None)
+        self.assertEqual(do('delete', player=dave)[1]['others'], [])
+        self.assertEqual(self.post('sync', {}, A)[0], 401)
+        self.assertEqual(self.rows(), [])
+        [f.unlink() for f in scores.BACKUPS.glob('undo-*')]
+
+    def test_manage_reset(self):
+        do, monday = self.manager(), 20444
+        self.family()
+        self.join('Ann', A), self.join('Bob', B), self.join('Cat', C, 'tree-nest-456')
+        self.week_done(monday - 7)
+        for name in ('Ann', 'Bob', 'Cat'):
+            self.put(name, ('day', monday, 100, 9))
+        self.at(monday + 8)
+        self.prizes(A)
+        self.assertEqual(do('reset', family=self.home['id'])[0], 200)
+        self.assertEqual(self.board(day=monday + 8)['all'], [])
+        self.assertEqual(self.board(C, monday + 8)['all'], [(1, 'Cat', 100, 1)])
+        self.assertEqual(self.post('board', {'day': monday + 8}, A)[1]['last'], [])
+        self.assertEqual(self.prizes(A), [(monday, 1, 3)])
+        copies = list(scores.BACKUPS.glob('undo-*'))
+        self.assertEqual(len(copies), 1)
+        with scores.closing(sqlite3.connect(copies[0])) as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM result').fetchone()[0], 3)
+        copies[0].unlink()
+
+
+V17 = """
+CREATE TABLE setting(name TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE player(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE,
+  code_hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, seen INTEGER NOT NULL, save TEXT);
+CREATE TABLE result(
+  player INTEGER NOT NULL REFERENCES player(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL, puzzle TEXT NOT NULL,
+  score INTEGER NOT NULL, miss INTEGER NOT NULL, ms INTEGER NOT NULL,
+  day INTEGER NOT NULL, received INTEGER NOT NULL,
+  PRIMARY KEY(player, kind, puzzle)) WITHOUT ROWID;
+CREATE TABLE prize(
+  player INTEGER NOT NULL REFERENCES player(id) ON DELETE CASCADE,
+  week INTEGER NOT NULL, rank INTEGER NOT NULL, helps INTEGER NOT NULL,
+  PRIMARY KEY(player, week)) WITHOUT ROWID;
+INSERT INTO setting VALUES('family', 'Hay-lake-321'), ('week', '20444');
+INSERT INTO player VALUES(3, 'Ann', 'ann', 'aa', 5, 6, '{"lv":2}'), (7, 'Bob', 'bob', 'bb', 5, 6, NULL);
+INSERT INTO result VALUES(3, 'day', '20444', 100, 1, 2, 20444, 9), (7, 'day', '20444', 90, 0, 3, 20444, 9), (7, 'level', '4', 80, 0, 3, 20444, 9);
+INSERT INTO prize VALUES(3, 20444, 1, 3), (7, 20444, 2, 2);
+"""
+
+
+class Upgrade(unittest.TestCase):
+    """From one family to many."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        for name in ('DB', 'BACKUPS'):
+            self.addCleanup(setattr, scores, name, getattr(scores, name))
+        scores.DB, scores.BACKUPS = Path(folder.name) / 'scores.db', Path(folder.name) / 'backups'
+
+    def all(self, sql):
+        with scores.closing(scores.connect()) as db:
+            return [tuple(r) for r in db.execute(sql)]
+
+    def test_upgrade(self):
+        with scores.closing(sqlite3.connect(scores.DB)) as db:
+            db.executescript(V17)
+        for _ in range(2):  # the second start changes nothing
+            scores.setup()
+            family = self.all('SELECT id, name, code, plain, closed FROM family')
+            self.assertEqual(family, [(1, 'Our family', 'Hay-lake-321', 'haylake321', 0)])
+            self.assertEqual(self.all('SELECT * FROM player'), [(3, 'Ann', 'ann', 'aa', 5, 6, '{"lv":2}', 1), (7, 'Bob', 'bob', 'bb', 5, 6, None, 1)])
+            self.assertEqual(self.all('SELECT * FROM member'), [(3, 1, 5), (7, 1, 5)])
+            self.assertEqual(self.all('SELECT * FROM result'), [(3, 'day', '20444', 100, 1, 2, 20444, 9, 1),
+                             (7, 'day', '20444', 90, 0, 3, 20444, 9, 1), (7, 'level', '4', 80, 0, 3, 20444, 9, 1)])
+            self.assertEqual(self.all('SELECT * FROM prize'), [(3, 20444, 1, 3, 1), (7, 20444, 2, 2, 1)])
+            self.assertEqual(self.all('SELECT * FROM setting'), [('week', '20444')])
+            self.assertEqual(self.all("SELECT name FROM sqlite_master WHERE name LIKE 'old%'"), [])
+            self.assertEqual(self.all('PRAGMA foreign_key_check'), [])
+        copy, = scores.BACKUPS.glob('before-families-*.db')
+        with scores.closing(sqlite3.connect(copy)) as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM result').fetchone()[0], 3)
+            self.assertEqual(db.execute("SELECT value FROM setting WHERE name='family'").fetchone()[0], 'Hay-lake-321')
+        # The new tables have the same shape as those of a new server
+        shape = lambda: (sorted(self.all("SELECT name FROM sqlite_master WHERE type='table'")), {
+            t: self.all(f'PRAGMA table_info({t})') + self.all(f'PRAGMA foreign_key_list({t})') for t in ('player', 'member', 'result', 'prize')})
+        old = shape()
+        scores.DB = scores.DB.with_name('new.db')
+        scores.setup()
+        self.assertEqual(old, shape())
+
+    def test_failed_upgrade_changes_nothing(self):
+        with scores.closing(sqlite3.connect(scores.DB)) as db:
+            db.executescript(V17 + "DELETE FROM setting WHERE name='family';")
+        with self.assertRaises(TypeError):
+            scores.setup()
+        self.assertEqual(len(self.all('SELECT * FROM result')[0]), 8)
+        self.assertEqual(self.all("SELECT name FROM sqlite_master WHERE name IN ('family', 'old_result')"), [])
+
+    def test_new_server(self):
+        scores.setup()
+        scores.setup()
+        (name, code), = self.all('SELECT name, code FROM family')
+        self.assertEqual((name, len(scores.plain(code)) >= 8), ('Our family', True))
 
 
 if __name__ == '__main__':
