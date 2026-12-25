@@ -1,76 +1,87 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Crow Acres</title>
-<meta name="claude:search" content="Crow Acres is a logic puzzle game played on a patchwork of farm fields. The player lands one crow in every row, column and field, with no two crows touching, and uses scarecrows to mark ruled-out squares. It has 60 levels, hints, undo and saved progress, under a drawn farm sky with crows waiting on a wire. Same genre as Star Battle and Queens puzzles.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="Crow Acres is a logic puzzle game on a grid of bright colored squares. The player places one crow in every row, column and color, with no two crows touching, and marks ruled-out squares with an X. It has 60 levels, hints, undo and saved progress.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Crow Acres">
-<meta name="theme-color" content="#8fd0dc" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#28335c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2a2024" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <style>
-@font-face{font-family:"Bowlby One";font-weight:400;font-display:swap;src:url(fonts/bowlby-one.woff2) format("woff2")}
 @font-face{font-family:Nunito;font-weight:600 800;font-display:swap;src:url(fonts/nunito.woff2) format("woff2")}
-:root{color-scheme:light dark;--sky:light-dark(#8fd0dc,#28335c);--hill:light-dark(#5fa35a,#25503f);--soil:light-dark(#f4cf62,#3a2b3c);--ink:light-dark(#2a1c2e,#fdf1d6);--btn:light-dark(#fff6da,#58425a);--accent:#d8432b;--sun:light-dark(#fff3b8,#f3ead0)}
+:root{color-scheme:light dark;--bg:light-dark(#f8f1ea,#2a2024);--card:light-dark(#fff,#43353a);--soft:light-dark(#fbf4ee,#53434a);--off:light-dark(#ecdfd6,#75636a);--ink:light-dark(#6b4038,#fbeee4);--green:light-dark(#22893a,#8fdc8f);--hill1:light-dark(#a5d98b,#3f6b45);--hill2:light-dark(#8ccb74,#33593a);--go:#b9480c;--shadow:light-dark(#6b40382e,#0006)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:var(--soil);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
-button{font:800 16px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--btn);border:0;border-radius:12px;min-height:46px;padding:0 14px;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 #0003}
-button:active{transform:translateY(2px);box-shadow:0 1px 0 #0003}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-main{width:min(100% - 32px,500px);margin:auto}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:700 16px/1.35 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+button{font:800 17px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--soft);border:0;border-radius:14px;min-height:48px;padding:0 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.95)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+svg{display:block}[hidden]{display:none!important}
+main{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;min-height:100dvh;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+main>*{width:100%;max-width:480px}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:24px;font-weight:800;line-height:1.1;margin:0}
+.rb{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;padding:0}.rb svg{width:25px;height:25px}
+.pill{width:auto;height:42px;margin:10px 0;padding:0 16px;border-radius:21px;background:var(--card);display:flex;align-items:center;gap:7px;font-size:21px;font-weight:800}.pill svg{width:34px;height:34px}.pill b{font-weight:800;color:var(--green)}
+.rules{list-style:none;margin:0;background:var(--card);border-radius:16px;padding:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.rules li{background:var(--soft);border-radius:10px;padding:7px 4px;text-align:center;font-size:14px;line-height:1.15}.rules svg{width:34px;height:34px;margin:0 auto 5px}
+#board{width:min(100%,max(290px,100dvh - 432px));background:var(--card);border-radius:14px;padding:6px;display:grid;gap:4px;margin-top:14px;touch-action:none;box-shadow:0 3px 14px var(--shadow)}
+#board button{all:unset;box-sizing:border-box;aspect-ratio:1;border-radius:14%;display:grid;place-items:center;cursor:pointer;background:var(--c);-webkit-tap-highlight-color:transparent}
+#board button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+#board svg{width:62%;height:62%;pointer-events:none}
+#board .k svg{width:94%;height:94%;animation:land .25s ease-out}
+#board .f svg{opacity:.5}
+#board .bad{background:#d62f2f;box-shadow:0 0 0 3px #d62f2f}
+#board.won .k svg{animation:hop .5s ease-in-out 3}
+@keyframes land{from{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}}
+@keyframes hop{50%{transform:translateY(-14%)}}
+#msg{text-wrap:balance;min-height:44px;margin:10px 0;text-align:center;display:grid;place-items:center}
+.help{margin-top:auto;display:flex;justify-content:center;gap:32px;min-height:92px}
+.help button{all:unset;cursor:pointer;text-align:center;font-weight:800;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.help button:active{transform:scale(.93)}.help button:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:14px}
+.help span{width:62px;height:62px;border-radius:50%;background:var(--card);display:grid;place-items:center;margin:0 auto 4px;box-shadow:0 3px 10px var(--shadow)}.help svg{width:33px;height:33px}
+#next{max-width:300px;min-height:58px;font-size:21px;align-self:center;margin:auto 0 34px;border-radius:29px;background:var(--go);color:#fff}
+.hill{position:absolute;z-index:-1;left:0;bottom:0;max-width:none;height:calc(76px + env(safe-area-inset-bottom))}
+dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);width:min(92vw,440px);max-height:82dvh;padding:18px}
+dialog::backdrop{background:#1a1020aa}
+dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18px;font-weight:800;margin:18px 0 4px}dialog ul{margin:0 0 18px;padding-left:20px}dialog li{margin:5px 0}
+#levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+#levels button{padding:0}#levels .done{background:#2c7d3b;color:#fff}#levels .now{outline:3px solid var(--ink)}
+.wide{display:block;width:100%;margin-bottom:10px;text-align:left}.close{width:100%;background:var(--go);color:#fff}
+#auto{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px}#auto small{display:block;font-size:15px;font-weight:600}#auto i{flex:none;width:52px;height:30px;border-radius:15px;background:#86747a;padding:3px}#auto i::before{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}#auto[aria-checked=true] i{background:#2c7d3b}#auto[aria-checked=true] i::before{transform:translateX(22px)}
+@media (max-height:700px){.pill{margin:4px 0;height:38px}.rules{padding:5px}.rules li{padding:4px}.rules svg{width:26px;height:26px;margin-bottom:2px}#board{margin-top:8px;width:min(100%,max(280px,100dvh - 372px))}#msg{margin:4px 0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="crow" viewBox="0 0 42 42"><path d="M17 32v6m-3 0h6M23 31v7m-3 0h6" stroke="#8a5a1c" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M2 34 13 23C15 15 20 7 27 7c7 0 10 6 8 12-1 8-8 14-17 14l-8-1Z" fill="#221c33"/><path d="M8 31c4-10 10-13 18-12 0 7-6 12-18 12Z" fill="#4b4370"/><path d="m34 11 8 4-8 3Z" fill="#f0a028"/><circle cx="29" cy="13" r="3" fill="#fff"/><circle cx="30" cy="13" r="1.5" fill="#111"/><path d="m24 8-2-5 5 3 1-4 2 5" fill="#221c33"/></symbol>
-<symbol id="scare" viewBox="0 0 40 40"><path d="M20 14v22M7 20h26" stroke="#6a4325" stroke-width="3.5" stroke-linecap="round"/><path d="M13 18h14l-2 11H15Z" fill="#b5442f"/><circle cx="20" cy="13" r="5" fill="#f6e2ae"/><path d="M11 10h18l-5-2-2-5h-4l-2 5Z" fill="#6a4325"/></symbol>
+<symbol id="crow" viewBox="0 0 100 100"><path d="M44 20C38 13 39 7 43 3c3 4 6 6 8 10 1-5 4-8 9-10 1 7 0 12-4 17z" fill="#2d2942"/><path d="M50 14c25 0 40 17 40 41 0 25-17 38-40 38S10 80 10 55c0-24 15-41 40-41z" fill="#2d2942"/><path d="M13 66c-7 1-10-1-12-4 4 0 7-2 10-5zM87 66c7 1 10-1 12-4-4 0-7-2-10-5z" fill="#2d2942"/><path d="M22 34c5-9 13-14 23-15" stroke="#5b5480" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M27 82c7 7 15 10 23 10s16-3 23-10c-5-4-9-3-12 0-3-4-8-4-11 0-3-4-8-4-11 0-3-3-7-4-12 0z" fill="#4a4370"/><ellipse cx="32" cy="50" rx="14.5" ry="15.5" fill="#fff"/><ellipse cx="68" cy="50" rx="14.5" ry="15.5" fill="#fff"/><circle cx="35" cy="51" r="9" fill="#17132a"/><circle cx="65" cy="51" r="9" fill="#17132a"/><circle cx="38" cy="47" r="3.4" fill="#fff"/><circle cx="68" cy="47" r="3.4" fill="#fff"/><path d="M50 55c8 0 14 5 14 9-3 7-9 14-14 17-5-3-11-10-14-17 0-4 6-9 14-9z" fill="#ffb02e"/><path d="M36 64c5 3 9 4 14 4s9-1 14-4c-3 7-9 14-14 17-5-3-11-10-14-17z" fill="#ef8a17"/><ellipse cx="21" cy="69" rx="6" ry="4" fill="#ff8fa8" opacity=".75"/><ellipse cx="79" cy="69" rx="6" ry="4" fill="#ff8fa8" opacity=".75"/></symbol>
+<symbol id="x" viewBox="0 0 40 40"><path d="M8 8 32 32M32 8 8 32" stroke="#fff" stroke-width="8" stroke-linecap="round"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H5m6-7-7 7 7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="gear-i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4M4.6 4.6l2.8 2.8M16.6 16.6l2.8 2.8M4.6 19.4l2.8-2.8M16.6 7.4l2.8-2.8" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></symbol>
+<symbol id="undo-i" viewBox="0 0 24 24"><path d="M8 4 3.5 8.5 8 13M4 8.5h10a5.5 5.5 0 0 1 0 11H8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="bulb" viewBox="0 0 32 32"><path d="M16 2a10 10 0 0 0-6 18c1.5 1.2 2 2.5 2 4h8c0-1.5.5-2.8 2-4a10 10 0 0 0-6-18z" fill="#ffc72e"/><path d="M11 9a6 6 0 0 1 4-3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M12.5 26.5h7M14 30h4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="r1" viewBox="0 0 34 34"><rect x="1" y="1" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="1" width="10" height="10" rx="2" fill="var(--off)"/><rect x="23" y="1" width="10" height="10" rx="2" fill="var(--off)"/><rect x="1" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="12" width="10" height="10" rx="2" fill="var(--off)"/><rect x="1" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="23" width="10" height="10" rx="2" fill="var(--off)"/><circle cx="6" cy="17" r="3.6" fill="#2d2942"/><path d="M4.6 17.2h2.8l-1.4 2.2z" fill="#ffb02e"/></symbol>
+<symbol id="r2" viewBox="0 0 34 34"><rect x="1" y="1" width="10" height="10" rx="2" fill="var(--off)"/><rect x="12" y="1" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="1" width="10" height="10" rx="2" fill="var(--off)"/><rect x="1" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="1" y="23" width="10" height="10" rx="2" fill="var(--off)"/><rect x="12" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="23" width="10" height="10" rx="2" fill="var(--off)"/><circle cx="17" cy="17" r="3.6" fill="#2d2942"/><path d="M15.6 17.2h2.8l-1.4 2.2z" fill="#ffb02e"/></symbol>
+<symbol id="r3" viewBox="0 0 34 34"><rect x="1" y="1" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="1" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="1" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="1" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="1" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><circle cx="17" cy="17" r="3.6" fill="#2d2942"/><path d="M15.6 17.2h2.8l-1.4 2.2z" fill="#ffb02e"/><path d="M4 4l4 4m0-4-4 4M26 4l4 4m0-4-4 4M4 26l4 4m0-4-4 4M26 26l4 4m0-4-4 4M15 4l4 4m0-4-4 4M15 26l4 4m0-4-4 4M4 15l4 4m0-4-4 4M26 15l4 4m0-4-4 4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
 </defs></svg>
-<style>
-header{position:relative;background:var(--sky);height:158px;overflow:hidden}
-header>svg{position:absolute;inset:0;width:100%;height:100%}
-.top{position:relative;display:flex;align-items:center;justify-content:space-between;padding-top:10px}
-h1{font:400 32px/1.05 "Bowlby One",Impact,sans-serif;margin:0}
-#wire{position:absolute;left:0;right:0;top:70px;height:46px;display:flex;justify-content:center;gap:2px}
-#wire::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;background:#221c33}
-#wire svg{width:34px;height:42px;transition:transform .35s,opacity .35s}
-#wire .gone{transform:translateY(50px) rotate(25deg);opacity:0}
-</style>
-<header><svg viewBox="0 0 800 158" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="560" cy="62" r="34" fill="var(--sun)"/><path d="M0 128Q160 78 340 120T800 100V158H0Z" fill="var(--hill)" opacity=".55"/><path d="M0 146Q220 106 460 138T800 126V158H0Z" fill="var(--hill)"/><path d="M258 142v-26l17-14 17 14v26Z" fill="#b5392a"/><path d="m254 118 21-19 21 19" fill="none" stroke="#fff2d8" stroke-width="4"/><path d="M269 142v-15h12v15Z" fill="#6d1f1b"/><path d="M0 154Q400 138 800 154V158H0Z" fill="var(--soil)"/></svg>
-<main class="top"><h1>Crow Acres</h1><button id="pick">Level 1</button></main><div id="wire" aria-hidden="true"></div></header>
-<style>
-#board{display:grid;aspect-ratio:1;margin-top:12px;border:4px solid #2a1c2e;border-radius:14px;overflow:hidden;touch-action:none;background:#2a1c2e}
-#board button{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;cursor:pointer;background-color:var(--c);background-image:var(--p);border:solid #2a1c2e;border-width:0;box-shadow:inset 0 0 0 .5px #2a1c2e55;-webkit-tap-highlight-color:transparent}
-#board button:focus-visible{outline:3px solid #d8432b;outline-offset:-4px}
-#board svg{width:82%;height:82%;pointer-events:none}
-#board .s svg{width:60%;height:60%}#board .f svg{opacity:.35}
-#board .k svg{animation:land .25s ease-out}
-#board .bad{background-image:repeating-linear-gradient(45deg,#d8432b 0 5px,#ff9d86 5px 10px)}
-#board.won .k svg{animation:hop .5s ease-in-out 3}
-@keyframes land{from{transform:translateY(-60%) rotate(-15deg);opacity:0}}
-@keyframes hop{50%{transform:translateY(-22%)}}
-#msg{min-height:48px;margin:10px 0;text-align:center;display:grid;place-items:center}
-.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.row button{padding:0 4px}
-#auto[aria-pressed=true]{background:#2a1c2e;color:#fff6da}
-#next{display:block;width:100%;margin-bottom:10px;background:var(--accent);color:#fff}#next[hidden]{display:none}
-.how{margin:14px 0 28px;padding:0;list-style:none;text-align:center}
-</style>
-<main><div id="board" role="group" aria-label="Puzzle board"></div>
+<main>
+<div class="top"><button class="rb" id="pick" aria-label="Pick a level"><svg aria-hidden="true"><use href="#back"/></svg></button><h1 id="title">Level 1</h1><button class="rb" id="gear" aria-label="Settings and help"><svg aria-hidden="true"><use href="#gear-i"/></svg></button></div>
+<div class="pill" id="count" role="img"><svg aria-hidden="true"><use href="#crow"/></svg><span><b id="have">0</b>/<span id="need">5</span></span></div>
+<ul class="rules"><li><svg aria-hidden="true"><use href="#r1"/></svg>1 crow per color</li><li><svg aria-hidden="true"><use href="#r2"/></svg>1 crow per row and column</li><li><svg aria-hidden="true"><use href="#r3"/></svg>Crows can't touch</li></ul>
+<div id="board" role="group" aria-label="Puzzle board"></div>
 <div id="msg" role="status"></div>
+<div class="help" id="help"><button id="undo"><span><svg aria-hidden="true"><use href="#undo-i"/></svg></span>Undo</button><button id="hint"><span><svg aria-hidden="true"><use href="#bulb"/></svg></span>Hint</button></div>
 <button id="next" hidden>Next level</button>
-<div class="row"><button id="undo">Undo</button><button id="hint">Hint</button><button id="auto" aria-pressed="false">Assist</button><button id="clear">Clear</button></div>
-<ul class="how"><li>Tap once for a scarecrow, again for a crow.</li><li>Drag to set a line of scarecrows.</li><li>Assist marks squares your crows rule out.</li></ul></main>
-<style>
-dialog{border:0;border-radius:18px;background:var(--btn);color:var(--ink);width:min(92vw,440px);max-height:82vh;padding:18px}
-dialog::backdrop{background:#1a1020aa}
-dialog h2{font:400 22px "Bowlby One",Impact,sans-serif;margin:0 0 12px}
-#levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
-#levels button{background:var(--soil);padding:0;box-shadow:none}#levels .done{background:#4c8f4a;color:#fff}#levels .now{outline:3px solid var(--accent)}
-#close{width:100%;background:var(--accent);color:#fff}
-</style>
-<dialog id="dlg"><h2>Pick a level</h2><div id="levels"></div><button id="close">Close</button></dialog>
+<svg class="hill" viewBox="0 0 390 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34Q195-14 390 34V70H0Z" fill="var(--hill1)"/><path d="M0 56Q140 22 390 50V70H0Z" fill="var(--hill2)"/></svg>
+</main>
+<dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h">Pick a level</h2><div id="levels"></div><button class="close" id="close">Close</button></dialog>
+<dialog id="set" aria-labelledby="set-h"><h2 id="set-h">Settings</h2>
+<button class="wide" id="auto" role="switch" aria-checked="false"><span>Assist<small>Fades an X onto squares your crows rule out</small></span><i></i></button>
+<button class="wide" id="clear">Start this level over</button>
+<h3>How to play</h3><ul><li>Tap a square for an X. Tap again for a crow. Tap once more to empty it.</li><li>Swipe to mark many squares with an X.</li><li>Put one crow in every color, row and column. Crows can't touch, even at corners.</li></ul>
+<button class="close" id="set-close">Close</button></dialog>
 <script>
 {
 const LEVELS=["0000021103111134113344333","0001140011403324433333333","3444432111221112221122210","3311103311044124441244222","0333203222000114404144441","4222244211442224433303333","1110011222422224223344223","2224402444001110111101113","444333413333113333120335120305120000","330000333005334205344455344155334111","004444024444004414000033050033055533","221111225555225550255554233554244444","555544111544111222110023110333113333","000333000355055555222551222555442555","222244224443115003110003100000000000","000001335001535551555554525454225444","525000555350555550551550555555455555","544444522222222222033221003322000022","555500555110553110222200222220242222","555555001555111122111121311111331141","2440000222000022100001216600121665011115531111555","6662111666211166611113366110334444433444445344444","0000233000023300022234000223455525566555516655555","5555511666641144444114444111044444133422213342211","6111111001131500033550003222000422204044220444444","6664444666333566135556611155661115506111550662555","1150000113303011133331133333463333346636324666633","6631110666110066610002661000266600026440052644000","0555555000556603226663366666133366613336643333366","3333355233331533311113331111336611133000413300001","0006626000066605566665556666553664466664446661444","5555111555500145550013333306333366633366623366666","1112555111222212222224222332422230044433034463333","1114222111122211011226300022333002233302223330252","4466636144466661466666116666661166662511777555110777555107755511","3000002233650022336555226666522766662222661122226661112261111422","2226655522255555200555550055555500511117000111773077777477777774","4440003344444032444443327474422277762222771662227116222251166222","4444443304046666000441160005511100011111770111117727111177771111","5555555555200222252272222222722622222266233336612334411122344441","1116660011777700117700004477700044447000244400532444005344440055","0000007742000777420773774407777744477776445716664455566644445556","3333331164433111644444554444455544445555000455570044052700000522","0000333300003332003033320033335577776444177444441144444444444444","4660005146600001466610116666101136661111336711113337777133327777","7777555555555555000555556004445361044455114444441144444411444422","2111111121111113226666632266464477704444770044445770044477004444","4444664444444444443334004433700044331111222111112222111522211115","770444444700000444770000221000088222888888255888888225888888225663388225633382225","774444457777755557177775777188777777188777777883367772883307772880007722000002222","663333333663333333613332322111322228777352225777555555777055555770055555700555455","222441111277711133227753333222553333222555333222555883226555553266555555665505555","111111554111101504111100000111111007131118077661118777662288727622222222222222222","554444411555544414333544444333884424333334424303332224600302222000002227002222222","677775555667477000667472000666440080616441180111141888111111188111111888311111888","022222442522222422551222442111222222111226262112226666111116663888816777888887777","233777744233777044333777744333333448333333888333333888363353818663661118666661111","222264333122666633111633333111173335111177355111777755100075555108075555888885555","888883373888883333888833333828533333225533333005555111555556511555555511555445511","333333002333833222666888882668888888788484888744444888744455511744555511444555551"];
@@ -93,32 +104,30 @@ function logic(info,start=[]){const{n,u,hits,r}=info,can=new Set(r.keys()),done=
     if(!cut)return null}}
 /*END*/
 const $=i=>document.getElementById(i),KEY='crow-acres-1';
-const FIELDS=[['wheat','#f3cd4b'],['clover','#93c96c'],['poppy','#f08468'],['lavender','#b9a0e6'],['pond','#74bfe6'],['plowed','#c69c70'],['cotton','#f6f1e4'],['blossom','#f5aec6'],['cabbage','#4eb5a3']];
-const d='#00000018',PAT=[`repeating-linear-gradient(90deg,${d} 0 2px,#0000 2px 9px)`,`radial-gradient(${d} 2px,#0000 2.5px)`,`radial-gradient(#ffffff55 3px,#0000 3.5px)`,`repeating-linear-gradient(0deg,${d} 0 3px,#0000 3px 9px)`,`repeating-linear-gradient(0deg,#ffffff55 0 2px,#0000 2px 12px)`,`repeating-linear-gradient(135deg,${d} 0 3px,#0000 3px 9px)`,'none',`repeating-linear-gradient(45deg,#ffffff55 0 2px,#0000 2px 10px)`,`repeating-linear-gradient(90deg,#ffffff33 0 3px,#0000 3px 10px)`];
+const FIELDS=[['pink','#fb7f9f'],['yellow','#ffc545'],['blue','#86bdf0'],['green','#93d17c'],['purple','#b7a8ec'],['orange','#ff9a5a'],['teal','#3cc0b2'],['brown','#b5764c'],['magenta','#d8447f']];
 let st={lv:0,done:[],auto:false,g:null},info,undo=[],won=false,cells=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const crows=()=>st.g.flatMap((v,i)=>v===2?[i]:[]);
 const say=t=>$('msg').textContent=t;
-const RULES='One crow in every row, column and field. No two may touch, even at corners.';
+const RULES='Tap for an X. Tap again for a crow.';
 const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
 function load(lv,keep){st.lv=lv;info=makeInfo([...LEVELS[lv]].map(Number));const n=info.n;
   if(!keep||!Array.isArray(st.g)||st.g.length!==n*n)st.g=Array(n*n).fill(0);
-  undo=[];won=false;$('next').hidden=true;$('board').className='';$('pick').textContent='Level '+(lv+1);
-  $('board').style.gridTemplate=`repeat(${n},minmax(0,1fr))/repeat(${n},minmax(0,1fr))`;
-  $('board').innerHTML=info.r.map((f,i)=>{const e=(x,y)=>{const a=i%n+x,b=(i/n|0)+y;return a<n&&b<n&&info.r[b*n+a]!==f?3:0};
-    return `<button data-i="${i}" style="--c:${FIELDS[f][1]};--p:${PAT[f]};background-size:${f===1||f===2?'12px 12px':'auto'};border-width:0 ${e(1,0)}px ${e(0,1)}px 0"></button>`}).join('');
-  cells=[...$('board').children];$('wire').innerHTML=icon('crow').repeat(n);say(RULES);draw();save()}
+  undo=[];won=false;$('next').hidden=true;$('help').hidden=false;$('board').className='';$('title').textContent='Level '+(lv+1);$('need').textContent=n;
+  $('board').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;$('board').style.gap=n>6?'3px':'4px';
+  $('board').innerHTML=info.r.map((f,i)=>`<button data-i="${i}" style="--c:${FIELDS[f][1]}"></button>`).join('');
+  cells=[...$('board').children];say(RULES);draw();save()}
 function draw(){const c=crows(),bad=new Set(),blocked=new Set();
   c.forEach(i=>info.hits[i].forEach(j=>{blocked.add(j);if(st.g[j]===2)bad.add(i).add(j)}));
   cells.forEach((b,i)=>{const v=st.g[i],ghost=!v&&st.auto&&blocked.has(i),cl=v===2?'k'+(bad.has(i)?' bad':''):v===1?'s':ghost?'s f':'';
-    if(b.className!==cl){const was=b.className[0];b.className=cl;if(was!==cl[0])b.innerHTML=cl?icon(v===2?'crow':'scare'):''}
-    b.setAttribute('aria-label',`Row ${(i/info.n|0)+1}, column ${i%info.n+1}, ${FIELDS[info.r[i]][0]} field, ${v===2?'crow':v===1||ghost?'scarecrow':'empty'}`)});
-  [...$('wire').children].forEach((w,i)=>w.classList.toggle('gone',i<c.length));
-  $('auto').setAttribute('aria-pressed',st.auto);
+    if(b.className!==cl){const was=b.className[0];b.className=cl;if(was!==cl[0])b.innerHTML=cl?icon(v===2?'crow':'x'):''}
+    b.setAttribute('aria-label',`Row ${(i/info.n|0)+1}, column ${i%info.n+1}, ${FIELDS[info.r[i]][0]}, ${v===2?'crow':v===1||ghost?'X':'empty'}`)});
+  $('have').textContent=c.length;$('count').setAttribute('aria-label',`${c.length} of ${info.n} crows placed`);
+  $('auto').setAttribute('aria-checked',st.auto);
   if(!won&&c.length===info.n&&!bad.size){won=true;if(!st.done.includes(st.lv))st.done.push(st.lv);
-    $('board').className='won';say(st.done.length===LEVELS.length?'Every field in Crow Acres is settled!':'Every crow has a home!');$('next').hidden=false}
-  else if(!won&&bad.size)say('Two crows are squabbling. Move one.');
-  else if(!won&&/squabbling/.test($('msg').textContent))say(RULES)}
+    $('board').className='won';say(st.done.length===LEVELS.length?'You solved every level!':'Every crow has a home!');$('next').hidden=false;$('help').hidden=true}
+  else if(!won&&bad.size)say('These crows are too close, or share a line or color. Move one.');
+  else if(!won&&/too close/.test($('msg').textContent))say(RULES)}
 const push=()=>{undo.push(st.g.slice());if(undo.length>200)undo.shift()};
 function tap(i){if(won)return;push();st.g[i]=(st.g[i]+1)%3;draw();save()}
 let drag=null;
@@ -132,15 +141,17 @@ $('board').addEventListener('pointercancel',()=>{drag=null;save()});
 $('board').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)tap(+b.dataset.i)});
 $('board').addEventListener('keydown',e=>{const m={ArrowLeft:-1,ArrowRight:1,ArrowUp:-info.n,ArrowDown:info.n}[e.key];if(m){e.preventDefault();cells[cells.indexOf(document.activeElement)+m]?.focus()}});
 $('undo').onclick=()=>{if(won||!undo.length)return;st.g=undo.pop();draw();save()};
-$('clear').onclick=()=>{if(st.g.some(Boolean)&&!won){push();st.g.fill(0);draw();save();say('Cleared. Undo brings it back.')}else if(won)load(st.lv)};
+$('clear').onclick=()=>{$('set').close();if(st.g.some(Boolean)&&!won){push();st.g.fill(0);draw();save();say('Cleared. Undo brings it back.')}else if(won)load(st.lv)};
 $('auto').onclick=()=>{st.auto=!st.auto;draw();save()};
 $('hint').onclick=()=>{if(won)return;const sol=logic(info).map(x=>x[0]),wrong=crows().find(i=>!sol.includes(i));push();
-  if(wrong!==undefined){st.g[wrong]=1;draw();say("That crow was in the wrong spot, so it's now a scarecrow.")}
-  else{const[i,k]=logic(info,crows())[0],n=info.n;st.g[i]=2;draw();if(!won)say(`Only spot left in ${k<n?'row '+(k+1):k<2*n?'column '+(k-n+1):'the '+FIELDS[k-2*n][0]+' field'}.`)}save()};
+  if(wrong!==undefined){st.g[wrong]=1;draw();say("That crow was in the wrong spot, so it's now an X.")}
+  else{const[i,k]=logic(info,crows())[0],n=info.n;st.g[i]=2;draw();if(!won)say(`Only spot left in ${k<n?'row '+(k+1):k<2*n?'column '+(k-n+1):FIELDS[k-2*n][0]}.`)}save()};
 $('next').onclick=()=>{let i=st.lv;do i=(i+1)%LEVELS.length;while(st.done.includes(i)&&i!==st.lv);load(i===st.lv?(i+1)%LEVELS.length:i)};
-$('pick').onclick=()=>{$('levels').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-label="Level ${i+1}${st.done.includes(i)?', solved':''}" class="${st.done.includes(i)?'done':''} ${i===st.lv?'now':''}">${i+1}</button>`).join('');$('dlg').showModal()};
+$('pick').onclick=()=>{$('levels').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-label="Level ${i+1}${st.done.includes(i)?', solved':''}" class="${st.done.includes(i)?'done':''} ${i===st.lv?'now':''}">${i+1}</button>`).join('');$('dlg').showModal();$('levels').querySelector('.now').scrollIntoView({block:'center'})};
 $('levels').onclick=e=>{const b=e.target.closest('button');if(b){$('dlg').close();if(+b.dataset.l!==st.lv||won)load(+b.dataset.l)}};
 $('close').onclick=()=>$('dlg').close();
+$('gear').onclick=()=>$('set').showModal();
+$('set-close').onclick=()=>$('set').close();
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&LEVELS[s.lv]&&Array.isArray(s.done))st={...st,...s}}catch{}
 const hot=window.claude?.hot,start=x=>{if(x?.st&&LEVELS[x.st.lv])st=x.st;load(st.lv,true)};
 hot?.snapshot?.(()=>({st}));

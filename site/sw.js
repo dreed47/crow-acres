@@ -1,6 +1,6 @@
 // Change VERSION whenever any file in site/ changes. Installed copies then
 // download everything again and use it from the next launch.
-const VERSION = '1';
+const VERSION = '2';
 const PREFIX = 'crow-acres-cache-';
 const CACHE = PREFIX + VERSION;
 const FILES = [
@@ -9,7 +9,6 @@ const FILES = [
   'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
-  'fonts/bowlby-one.woff2',
   'fonts/nunito.woff2',
 ];
 
