@@ -30,7 +30,7 @@ h1{font-size:24px;font-weight:800;line-height:1.1;margin:0;text-align:center}h1 
 .rb{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;padding:0}.rb svg{width:25px;height:25px}
 .pill{width:auto;height:42px;margin:10px 0;padding:0 16px;border-radius:21px;background:var(--card);display:flex;align-items:center;gap:7px;font-size:21px;font-weight:800}.pill svg{width:34px;height:34px}.pill b{font-weight:800;color:var(--green)}
 .rules{list-style:none;margin:0;background:var(--card);border-radius:16px;padding:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.rules li{background:var(--soft);border-radius:10px;padding:7px 4px;text-align:center;font-size:14px;line-height:1.15}.rules svg{width:34px;height:34px;margin:0 auto 5px}
-#board{width:min(100%,max(290px,100dvh - 432px));background:var(--card);border-radius:14px;padding:6px;display:grid;gap:4px;margin-top:14px;touch-action:none;box-shadow:0 3px 14px var(--shadow)}
+#board{position:relative;width:min(100%,max(290px,100dvh - 432px));background:var(--card);border-radius:14px;padding:6px;display:grid;gap:4px;margin-top:14px;touch-action:none;box-shadow:0 3px 14px var(--shadow)}
 #board button{all:unset;box-sizing:border-box;aspect-ratio:1;border-radius:14%;display:grid;place-items:center;cursor:pointer;background:var(--c);-webkit-tap-highlight-color:transparent}
 #board button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 #board svg{width:62%;height:62%;pointer-events:none}
@@ -40,6 +40,13 @@ h1{font-size:24px;font-weight:800;line-height:1.1;margin:0;text-align:center}h1 
 #board.tip button{opacity:.28}#board.tip .lit{opacity:1}#board.tip .lit.f svg{opacity:.8}
 #board.won .k svg{animation:hop .5s ease-in-out 3}
 @keyframes land{from{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}}
+#board .hand{position:absolute;z-index:2;width:15%;height:auto;aspect-ratio:42/52;left:var(--x);top:var(--y);margin-left:-5%;filter:drop-shadow(0 3px 4px #0005);transform-origin:36% 0}
+.hand.twice{animation:twice 1.6s infinite}.hand.swipe{animation:swipe 1.9s ease-in-out infinite}
+.lesson #msg{background:var(--card);border-radius:16px;padding:9px 14px;min-height:62px;font-size:18px;line-height:1.3}
+.lesson .rules li{opacity:.4}.lesson .rules li.on{opacity:1;box-shadow:0 0 0 3px var(--go)}.lesson .rules.all li{opacity:1}
+#skip{all:unset;box-sizing:border-box;align-self:center;padding:14px 26px;border-radius:26px;background:var(--card);box-shadow:0 3px 10px var(--shadow)}
+@keyframes twice{0%,22%,44%,100%{transform:scale(1)}11%,33%{transform:scale(.78)}}
+@keyframes swipe{0%,12%{left:var(--x);top:var(--y);opacity:1}72%,85%{left:var(--x2);top:var(--y2);opacity:1}100%{left:var(--x2);top:var(--y2);opacity:0}}
 @keyframes wrong{0%,60%{background:#d62f2f}15%,45%{transform:translateX(-7%)}30%,60%{transform:translateX(7%)}}
 @keyframes hop{50%{transform:translateY(-14%)}}
 #msg{text-wrap:balance;min-height:44px;margin:10px 0;text-align:center;display:grid;place-items:center}
@@ -64,6 +71,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <symbol id="x" viewBox="0 0 40 40"><path d="M8 8 32 32M32 8 8 32" stroke="#fff" stroke-width="8" stroke-linecap="round"/></symbol>
 <symbol id="corn-i" viewBox="0 0 44 56"><path d="M22 2c9 0 13 11 13 23S30 48 22 48 9 37 9 25 13 2 22 2z" fill="#ffc72e"/><g fill="#f0a312"><circle cx="16" cy="15" r="2.6"/><circle cx="22" cy="10" r="2.6"/><circle cx="28" cy="15" r="2.6"/><circle cx="22" cy="20" r="2.6"/><circle cx="16" cy="25" r="2.6"/><circle cx="28" cy="25" r="2.6"/><circle cx="22" cy="30" r="2.6"/></g><path d="M22 54C8 54 2 40 4 24c9 4 16 14 18 30zM22 54c14 0 20-14 18-30-9 4-16 14-18 30z" fill="#5fb548"/></symbol>
 <symbol id="bad" viewBox="0 0 40 40"><path d="M8 8 32 32M32 8 8 32" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M8 8 32 32M32 8 8 32" stroke="#d3202b" stroke-width="7.5" stroke-linecap="round"/></symbol>
+<symbol id="hand-i" viewBox="0 0 42 52"><path d="M15 3c3 0 5 2 5 5v14l12 3c4 1 6 4 5 8l-2 9c-1 4-4 6-8 6h-8c-3 0-5-1-7-3L4 35c-2-3 1-7 5-5l1 1V8c0-3 2-5 5-5z" fill="#fff" stroke="#2d2942" stroke-width="3" stroke-linejoin="round"/></symbol>
 <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H5m6-7-7 7 7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
 <symbol id="gear-i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4M4.6 4.6l2.8 2.8M16.6 16.6l2.8 2.8M4.6 19.4l2.8-2.8M16.6 7.4l2.8-2.8" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></symbol>
 <symbol id="undo-i" viewBox="0 0 24 24"><path d="M8 4 3.5 8.5 8 13M4 8.5h10a5.5 5.5 0 0 1 0 11H8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
@@ -78,7 +86,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <ul class="rules"><li><svg aria-hidden="true"><use href="#r1"/></svg>1 crow per color</li><li><svg aria-hidden="true"><use href="#r2"/></svg>1 crow per row and column</li><li><svg aria-hidden="true"><use href="#r3"/></svg>Crows can't touch</li></ul>
 <div id="board" role="group" aria-label="Puzzle board"></div>
 <div id="msg" role="status"></div>
-<div class="help" id="help"><button id="undo"><span><svg aria-hidden="true"><use href="#undo-i"/></svg></span>Undo</button><button id="helper"><span><svg aria-hidden="true"><use href="#crow"/></svg><b></b></span>Crow</button><button id="hint"><span><svg aria-hidden="true"><use href="#bulb"/></svg><b></b></span>Hint</button></div>
+<div class="help" id="help"><button id="undo"><span><svg aria-hidden="true"><use href="#undo-i"/></svg></span>Undo</button><button id="helper"><span><svg aria-hidden="true"><use href="#crow"/></svg><b></b></span>Crow</button><button id="hint"><span><svg aria-hidden="true"><use href="#bulb"/></svg><b></b></span>Hint</button><button id="skip" hidden>Skip lesson</button></div>
 <button id="apply" hidden>Apply</button>
 <button id="next" hidden>Next level</button>
 <svg class="hill" viewBox="0 0 390 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34Q195-14 390 34V70H0Z" fill="var(--hill1)"/><path d="M0 56Q140 22 390 50V70H0Z" fill="var(--hill2)"/></svg>
@@ -87,6 +95,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <dialog id="set" aria-labelledby="set-h"><h2 id="set-h">Settings</h2>
 <button class="wide sw" id="lives" role="switch" aria-checked="true"><span>Corn<small>Three wrong crows end the level</small></span><i></i></button>
 <button class="wide sw" id="auto" role="switch" aria-checked="false"><span>Assist<small>Fades an X onto squares your crows rule out</small></span><i></i></button>
+<button class="wide" id="learn">Play the lesson</button>
 <button class="wide" id="clear">Start this level over</button>
 <h3>How to play</h3><ul><li>Put one crow in every color, row and column. Crows can't touch, even at corners.</li><li>Tap a square to rule it out with an X. Tap again to remove the X.</li><li>Swipe to mark many squares.</li><li>Double-tap a square to place a crow. A wrong crow costs one corn.</li></ul>
 <h3>Helpers</h3><ul><li><b>Hint</b> shows your next step and why. Win a level with no mistakes to earn one.</li><li><b>Crow</b> places a crow for you. Solve 10 new levels to earn one.</li></ul>
@@ -115,95 +124,121 @@ function logic(info,start=[]){const{n,u,hits,r}=info,can=new Set(r.keys()),done=
 /*END*/
 const $=i=>document.getElementById(i),KEY='crow-acres-1';
 const FIELDS=[['pink','#fb7f9f'],['yellow','#ffc545'],['blue','#86bdf0'],['green','#93d17c'],['purple','#b7a8ec'],['orange','#ff9a5a'],['teal','#3cc0b2'],['brown','#b5764c'],['magenta','#d8447f']];
+// The lesson is a 4x4 board, played one rule at a time. r is the rule box to light up.
+const LESSON='0000301233113111';
+const STEPS=[
+  {t:"Welcome! Let's find a home for 4 crows. It takes about a minute.",go:"Let's go"},
+  {r:0,t:'Every color gets 1 crow. Blue has only 1 square. Double-tap it.',crow:7,lit:[7]},
+  {r:1,t:'Each row gets 1 crow, so rule out the rest of this row. Swipe across it.',xs:[4,5,6],lit:[4,5,6,7]},
+  {r:1,t:'Each column gets 1 crow too. Swipe down this one.',xs:[3,11,15],lit:[3,7,11,15]},
+  {r:2,t:"Crows can't touch, even at corners. Tap these 2 squares.",xs:[2,10],lit:[2,7,10],tap:true},
+  {r:1,t:'This column has 1 empty square left. Double-tap it.',crow:14,lit:[2,6,10,14]},
+  {t:'Your turn! Place the last 2 crows. Stuck? Tap Hint.',free:true}];
+let les=null,home=null; // les: current step number. home: the real game, set aside during the lesson
+const guide=()=>les===null||won||STEPS[les].free?null:STEPS[les];
+function learn(){if(les===null)home=st;les=0;st={...home,lv:-1,g:null};load(-1);say(STEPS[0].t)}
+function leave(){st={...home,auto:st.auto,lives:st.lives,taught:true};les=home=null;load(st.lv,true)}
+function advance(){const q=guide();if(!q||!(q.go||(q.xs?q.xs.every(i=>st.g[i]===1):st.g[q.crow]===2)))return;les++;say(STEPS[les].t);draw()}
+function hand(q){$('board').querySelector('.hand')?.remove();if(!q||q.go)return;
+  const left=q.xs?q.xs.filter(i=>st.g[i]!==1):[q.crow];if(!left.length)return;
+  const x=i=>(i%4+.5)*25+'%',y=i=>((i/4|0)+.55)*25+'%',a=left[0],b=left.at(-1);
+  $('board').insertAdjacentHTML('beforeend',`<svg class="hand ${q.crow!==undefined?'twice':q.tap||a===b?'':'swipe'}" style="--x:${x(a)};--y:${y(a)};--x2:${x(b)};--y2:${y(b)}" aria-hidden="true"><use href="#hand-i"/></svg>`)}
 // g holds one number per square: 0 empty, 1 X, 2 crow, 3 wrong crow
 let st={lv:0,done:[],auto:false,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2},info,sol,undo=[],won=false,cells=[],tip=null,last=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(home?{...home,auto:st.auto,lives:st.lives}:st))}catch{}};
 const crows=()=>st.g.flatMap((v,i)=>v===2?[i]:[]);
 const say=t=>$('msg').textContent=t;
 const RULES='Tap for an X. Double-tap for a crow.';
 const icon=(n,c='')=>`<svg class="${c}" aria-hidden="true"><use href="#${n}"/></svg>`;
 const unit=k=>{const n=info.n;return k<n?'Row '+(k+1):k<2*n?'Column '+(k-n+1):FIELDS[k-2*n][0].replace(/^./,c=>c.toUpperCase())};
-function load(lv,keep){st.lv=lv;info=makeInfo([...LEVELS[lv]].map(Number));sol=new Set(logic(info).map(x=>x[0]));const n=info.n;
+function load(lv,keep){st.lv=lv;info=makeInfo([...LEVELS[lv]??LESSON].map(Number));sol=new Set(logic(info).map(x=>x[0]));const n=info.n;
   if(!keep||!Array.isArray(st.g)||st.g.length!==n*n){st.g=Array(n*n).fill(0);st.corn=3;st.miss=st.run=st.score=0}
   st.g=st.g.map((v,i)=>v===2&&!sol.has(i)?1:v); // boards saved before corn could hold wrong crows
-  undo=[];tip=last=null;won=crows().length===n;$('title').textContent='Level '+(lv+1);$('need').textContent=n;
+  undo=[];tip=last=null;won=crows().length===n;$('title').textContent=lv<0?'Lesson':'Level '+(lv+1);$('next').textContent=lv<0?'Play level '+(home.lv+1):'Next level';$('need').textContent=n;
   $('board').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;$('board').style.gap=n>6?'3px':'4px';
   $('board').innerHTML=info.r.map((f,i)=>`<button data-i="${i}" style="--c:${FIELDS[f][1]}"></button>`).join('');
   cells=[...$('board').children];say(won?'Every crow has a home!':RULES);draw();save();if(st.corn<1)$('out').showModal()}
-function draw(){const c=crows(),blocked=new Set(c.flatMap(i=>info.hits[i]));
-  cells.forEach((b,i)=>{const v=st.g[i],x=tip?.xs.includes(i),ghost=!v&&(x||st.auto&&blocked.has(i));
-    const cl=(v===2?'k':v===3?'w':tip?.crow===i?'k f':v===1?'s':ghost?'s f':'')+(tip?.lit.has(i)?' lit':'');
+function draw(){const q=guide(),show=tip||q,c=crows(),blocked=new Set(c.flatMap(i=>info.hits[i]));
+  cells.forEach((b,i)=>{const v=st.g[i],x=tip?.xs.includes(i),ghost=!v&&(x||st.auto&&les===null&&blocked.has(i));
+    const cl=(v===2?'k':v===3?'w':tip?.crow===i?'k f':v===1?'s':ghost?'s f':'')+(show?.lit?.includes(i)?' lit':'');
     if(b.className!==cl){const was=b.className[0];b.className=cl;if(was!==cl[0])b.innerHTML={k:icon('crow'),w:icon('bad'),s:icon('x')}[cl[0]]||''}
     b.setAttribute('aria-label',`Row ${(i/info.n|0)+1}, column ${i%info.n+1}, ${FIELDS[info.r[i]][0]}, ${v===2?'crow':v===3?'wrong crow':v===1||ghost?'X':'empty'}`)});
-  $('board').className=won?'won':tip?'tip':'';
+  $('board').className=won?'won':show?.lit?'tip':'';
   $('have').textContent=c.length;$('count').setAttribute('aria-label',`${c.length} of ${info.n} crows placed`);
-  $('score').textContent=st.score;$('corn').hidden=!st.lives;$('corn').setAttribute('aria-label',`${st.corn} of 3 corn left`);
+  $('score').textContent=st.score;$('corn').hidden=!st.lives||les!==null;$('corn').setAttribute('aria-label',`${st.corn} of 3 corn left`);
   if(!$('corn').firstChild)$('corn').innerHTML=icon('corn-i').repeat(3);
   [...$('corn').children].forEach((s,i)=>s.classList.toggle('lost',i>=st.corn));
   for(const[id,n]of[['hint',st.hints],['helper',st.helps]]){$(id).querySelector('b').textContent=n;$(id).className=n?'':'none'}
   $('auto').setAttribute('aria-checked',st.auto);$('lives').setAttribute('aria-checked',st.lives);
-  $('help').hidden=won||!!tip;$('apply').hidden=!tip;$('next').hidden=!won}
+  $('help').hidden=won||!!tip||!!q?.go;$('apply').hidden=!tip&&!q?.go;$('apply').textContent=q?.go||'Apply';$('next').hidden=!won;
+  document.body.classList.toggle('lesson',les!==null);for(const id of['undo','helper'])$(id).hidden=les!==null;$('skip').hidden=les===null;$('hint').hidden=!!q;$('hint').querySelector('b').hidden=les!==null;
+  const rules=document.querySelector('.rules');rules.classList.toggle('all',!q||!!q.go);[...rules.children].forEach((li,i)=>li.classList.toggle('on',q?.r===i));hand(q)}
 const push=()=>{undo.push(st.g.slice());if(undo.length>200)undo.shift()};
 const stuck=()=>won||tip||st.corn<1;
 // Only crows the player finds score points. Each one in a row is worth 80 more.
 function place(i,own){
-  if(!sol.has(i)){const near=info.hits[i].some(j=>st.g[j]===2);st.g[i]=3;st.miss++;st.run=0;if(st.lives)st.corn--;
+  if(!sol.has(i)){const near=info.hits[i].some(j=>st.g[j]===2);st.g[i]=3;st.miss++;st.run=0;if(st.lives&&les===null)st.corn--;
     say(near?'Not there. Another crow rules it out.':"Not there. That crow's home is somewhere else.");
     if(st.corn<1)setTimeout(()=>{if(st.corn<1&&!$('out').open)$('out').showModal()},1100)}
   else{st.g[i]=2;let pts=0;if(own){pts=600+80*st.run++;st.score+=pts}
     if(crows().length===info.n)win();
     else say(own?`${['Good','Nice','Lovely','Great','Perfect','Excellent','Amazing','Unbelievable'][Math.min(st.run,8)-1]}! +${pts}`:'One crow placed for you.')}
-  draw();save()}
-function win(){won=true;const got=[];
+  draw();save();advance()}
+function win(){won=true;const got=[];if(les!==null)return say('You know every rule! In a real level, a wrong crow costs 1 of your 3 corn.');
   if(!st.miss){st.hints++;got.push('1 hint')}
   if(!st.done.includes(st.lv)){st.done.push(st.lv);if(st.done.length%10===0){st.helps++;got.push('1 Crow helper')}}
   say((st.done.length===LEVELS.length?'You solved every level!':st.miss?`Solved with ${st.miss} mistake${st.miss>1?'s':''}.`:'Perfect! No mistakes.')+(got.length?` You earned ${got.join(' and ')}.`:''))}
 // The first tap acts at once. A quick second tap on the same square turns it into a crow.
-function tap(i){if(stuck()||st.g[i]>1)return;const now=performance.now();
-  if(last&&last.i===i&&now-last.t<400){last=null;st.g=undo.pop();place(i,true);return}
+function tap(i){if(stuck()||st.g[i]>1)return;const now=performance.now(),q=guide();
+  if(q){if(q.xs?.includes(i))st.g[i]=1;
+    else if(i===q.crow){if(last&&last.i===i&&now-last.t<400){last=null;return place(i,true)}last={i,t:now};setTimeout(()=>{if(guide()===q&&last?.t===now)say('Almost! Tap that square twice, quickly.')},450)}
+    draw();return advance()}
+  if(last&&last.i===i&&now-last.t<400){last=null;if(undo.length)st.g=undo.pop();place(i,true);return}
   last={i,t:now};push();st.g[i]=st.g[i]?0:1;draw();save()}
 let drag=null;
 const at=e=>{const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('#board button');return b?+b.dataset.i:-1};
 $('board').addEventListener('pointerdown',e=>{const i=at(e);if(i<0||stuck()||e.button||drag)return;drag={i,id:e.pointerId,on:st.g[i]===1?0:1,moved:false};try{$('board').setPointerCapture(e.pointerId)}catch{}});
 $('board').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const i=at(e);if(i<0||(i===drag.i&&!drag.moved))return;
   if(!drag.moved){drag.moved=true;last=null;push();paint(drag.i)}paint(i);draw()});
-const paint=i=>{if(st.g[i]<2)st.g[i]=drag.on};
-$('board').addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const q=drag;drag=null;q.moved?save():tap(q.i)});
-$('board').addEventListener('pointercancel',()=>{drag=null;save()});
+const paint=i=>{const q=guide();if(q){if(q.xs?.includes(i))st.g[i]=1}else if(st.g[i]<2)st.g[i]=drag.on};
+$('board').addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const q=drag;drag=null;if(q.moved){save();advance()}else tap(q.i)});
+$('board').addEventListener('pointercancel',()=>{drag=null;save();advance()});
 $('board').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)tap(+b.dataset.i)});
 $('board').addEventListener('keydown',e=>{const m={ArrowLeft:-1,ArrowRight:1,ArrowUp:-info.n,ArrowDown:info.n}[e.key];if(m){e.preventDefault();cells[cells.indexOf(document.activeElement)+m]?.focus()}});
 // Undo changes X marks only. Crows, right or wrong, stay.
 $('undo').onclick=()=>{if(stuck())return;last=null;while(undo.length){const g=undo.pop().map((v,i)=>st.g[i]>1?st.g[i]:v);if(g.some((v,i)=>v!==st.g[i])){st.g=g;draw();save();return}}};
-$('clear').onclick=()=>{$('set').close();load(st.lv)};
+$('clear').onclick=()=>{$('set').close();les===null?load(st.lv):learn()};
+$('learn').onclick=()=>{$('set').close();learn()};
+$('skip').onclick=leave;
 $('auto').onclick=()=>{st.auto=!st.auto;draw();save()};
 $('lives').onclick=()=>{st.lives=!st.lives;draw();save()};
 // Finds the next step a player could reason out from what is on the board
 function step(){const{n,u,hits}=info,slip=st.g.findIndex((v,i)=>v===1&&sol.has(i));
-  if(slip>=0)return{t:'This X is a mistake. Take it off.',lit:new Set([slip]),xs:[],off:slip};
+  if(slip>=0)return{t:'This X is a mistake. Take it off.',lit:[slip],xs:[],off:slip};
   const c=crows(),no=new Set(c.flatMap(i=>[i,...hits[i]])),can=i=>!st.g[i]&&!no.has(i);let best;
   for(const k of[...u.keys()].reverse()){if(u[k].some(i=>st.g[i]===2))continue;const open=u[k].filter(can),of=k<2*n?unit(k):`The ${unit(k).toLowerCase()} area`;
-    if(open.length===1)return{t:`${of} has only one spot left. A crow goes here.`,lit:new Set(u[k]),xs:u[k].filter(i=>i!==open[0]),crow:open[0]};
+    if(open.length===1)return{t:`${of} has only one spot left. A crow goes here.`,lit:u[k],xs:u[k].filter(i=>i!==open[0]),crow:open[0]};
     const xs=hits[open[0]].filter(i=>can(i)&&open.every(o=>hits[o].includes(i)));
-    if(xs.length&&(!best||open.length<best.n))best={n:open.length,t:`${of} needs a crow in a bright empty square. That rules out each X.`,lit:new Set([...open,...xs]),xs}}
+    if(xs.length&&(!best||open.length<best.n))best={n:open.length,t:`${of} needs a crow in a bright empty square. That rules out each X.`,lit:[...open,...xs],xs}}
   return best}
-$('hint').onclick=()=>{if(stuck())return;if(!st.hints)return say('No hints left. Win a level with no mistakes to earn one.');
-  last=null;tip=step();st.hints--;say(tip.t);draw();save()};
-$('apply').onclick=()=>{if(!tip)return;const q=tip;tip=null;
+$('hint').onclick=()=>{if(stuck())return;if(!st.hints&&les===null)return say('No hints left. Win a level with no mistakes to earn one.');
+  last=null;tip=step();if(les===null)st.hints--;say(tip.t);draw();save()};
+$('apply').onclick=()=>{if(!tip)return advance();const q=tip;tip=null;
   if(q.crow!==undefined)return place(q.crow);
   push();if(q.off!==undefined)st.g[q.off]=0;q.xs.forEach(i=>st.g[i]=1);say(RULES);draw();save()};
 $('helper').onclick=()=>{if(stuck())return;if(!st.helps)return say('No Crow helpers left. Solve 10 new levels to earn one.');
   last=null;st.helps--;place(logic(info,crows())[0][0])};
 $('again').onclick=()=>$('out').close();
 $('out').onclose=()=>load(st.lv);
-$('next').onclick=()=>{let i=st.lv;do i=(i+1)%LEVELS.length;while(st.done.includes(i)&&i!==st.lv);load(i===st.lv?(i+1)%LEVELS.length:i)};
-$('pick').onclick=()=>{$('levels').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-label="Level ${i+1}${st.done.includes(i)?', solved':''}" class="${st.done.includes(i)?'done':''} ${i===st.lv?'now':''}">${i+1}</button>`).join('');$('dlg').showModal();$('levels').querySelector('.now').scrollIntoView({block:'center'})};
-$('levels').onclick=e=>{const b=e.target.closest('button');if(b){$('dlg').close();if(+b.dataset.l!==st.lv||won)load(+b.dataset.l)}};
+$('next').onclick=()=>{if(les!==null)return leave();let i=st.lv;do i=(i+1)%LEVELS.length;while(st.done.includes(i)&&i!==st.lv);load(i===st.lv?(i+1)%LEVELS.length:i)};
+$('pick').onclick=()=>{$('levels').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-label="Level ${i+1}${st.done.includes(i)?', solved':''}" class="${st.done.includes(i)?'done':''} ${i===st.lv?'now':''}">${i+1}</button>`).join('');$('dlg').showModal();$('levels').querySelector('.now')?.scrollIntoView({block:'center'})};
+$('levels').onclick=e=>{const b=e.target.closest('button');if(b){$('dlg').close();if(les!==null)leave();if(+b.dataset.l!==st.lv||won)load(+b.dataset.l)}};
 $('close').onclick=()=>$('dlg').close();
 $('gear').onclick=()=>$('set').showModal();
 $('set-close').onclick=()=>$('set').close();
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&LEVELS[s.lv]&&Array.isArray(s.done))st={...st,helps:2+Math.floor(s.done.length/10),...s}}catch{}
-const hot=window.claude?.hot,start=x=>{if(x?.st&&LEVELS[x.st.lv])st={...st,...x.st};load(st.lv,true)};
-hot?.snapshot?.(()=>({st}));
+const hot=window.claude?.hot,start=x=>{if(x?.st&&LEVELS[x.st.lv])st={...st,...x.st};load(st.lv,true);if(!st.taught&&!st.done.length&&!st.g.some(Boolean))learn()};
+hot?.snapshot?.(()=>({st:home||st}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
