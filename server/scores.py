@@ -179,6 +179,15 @@ def join(db, data, who):
     return {'name': name}
 
 
+def rename(db, data, who, code):
+    me, name = player(db, code), clean_name(text_field(data, 'name'))
+    try:
+        db.execute('UPDATE player SET name=?, name_key=? WHERE id=?', (name, name.casefold(), me['id']))
+    except sqlite3.IntegrityError:
+        raise Problem(409, 'That name is taken. Pick another one.') from None
+    return {'name': name}
+
+
 def whole(value, low, high):
     return type(value) is int and low <= value <= high
 
@@ -353,6 +362,8 @@ class Handler(BaseHTTPRequestHandler):
                 return join(db, data, who)
             if self.path == '/api/sync':
                 return sync(db, data, who, code)
+            if self.path == '/api/rename':
+                return rename(db, data, who, code)
             if self.path == '/api/restore':
                 return restore(db, data, who, code)
             if self.path == '/api/board':

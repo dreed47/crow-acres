@@ -116,6 +116,21 @@ class Server(unittest.TestCase):
         self.assertEqual(len(self.rows()), 2)
         self.assertEqual(self.post('restore', {}, B)[1], {'name': 'Sam', 'save': {'lv': 2}})
 
+    def test_rename(self):
+        self.join()
+        self.join('Sam', B)
+        self.post('sync', {'results': [self.result()], 'save': {'lv': 1}}, A)
+        self.assertEqual(self.post('rename', {'name': ' David  R '}, A), (200, {'name': 'David R'}))
+        self.assertEqual(self.post('rename', {'name': 'david r'}, A), (200, {'name': 'david r'}))
+        self.assertEqual(self.post('restore', {}, A)[1], {'name': 'david r', 'save': {'lv': 1}})
+        self.assertEqual(len(self.rows()), 1)
+        self.assertEqual(self.post('rename', {'name': 'SAM'}, A)[0], 409)
+        for bad in ('', '<b>', 'x' * 15, None):
+            self.assertEqual(self.post('rename', {'name': bad}, A)[0], 400, bad)
+        self.assertEqual(self.post('rename', {'name': 'Eve'}, C)[0], 401)
+        self.assertEqual(self.post('sync', {}, A)[1]['name'], 'david r')
+        self.assertEqual(self.post('rename', {'name': 'Dave'}, B)[0], 200)  # the old name is free again
+
     def test_restore(self):
         self.join()
         self.assertEqual(self.post('restore', {}, A), (200, {'name': 'Dave', 'save': None}))

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Crow Acres</title>
-<meta name="claude:search" content="Crow Acres is a logic puzzle game on a grid of bright colored squares. The player places one crow in every row, column and color, with no two crows touching, and marks ruled-out squares with an X. It has 120 levels, a daily puzzle, holiday puzzles with crow outfits to win, three lives, a score, earned hints, undo and saved progress.">
+<meta name="claude:search" content="Crow Acres is a logic puzzle game on a grid of bright colored squares. The player places one crow in every row, column and color, with no two crows touching, and marks ruled-out squares with an X. It has 500 levels, a daily puzzle, holiday puzzles with crow outfits to win, three lives, a score, earned hints, undo and saved progress.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -93,6 +93,7 @@ dialog::backdrop{background:#1a1020aa}
 dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18px;font-weight:800;margin:18px 0 4px}dialog ul{margin:0 0 18px;padding-left:20px}dialog li{margin:5px 0}
 #levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
 #levels button{padding:0}#levels .done{background:#2c7d3b;color:#fff}#levels .now{outline:3px solid var(--ink)}
+#inst{text-align:center}#inst p{margin:0 0 12px;text-wrap:balance}#inst>img{display:block;width:72px;height:72px;margin:0 auto 10px;border-radius:17px}#inst ol{list-style:none;margin:0 0 14px;padding:0;text-align:left}#inst li{display:flex;align-items:center;gap:12px;margin:7px 0;padding:9px 12px;border-radius:14px;background:var(--soft);font-size:17px;line-height:1.25}#inst li svg{flex:none;width:30px;height:30px}#inst small{display:block;font-size:15px;margin-top:2px}#inst-t:empty,#inst ol:empty{display:none}#inst button+button{margin-top:10px}#inst-n{font-size:16px}
 .wide{display:block;width:100%;margin-bottom:10px;text-align:left}.close{width:100%;background:var(--go);color:#fff}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px}.sw small{display:block;font-size:15px;font-weight:600}.sw i{flex:none;width:52px;height:30px;border-radius:15px;background:#86747a;padding:3px}.sw i::before{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.sw[aria-checked=true] i{background:#2c7d3b}.sw[aria-checked=true] i::before{transform:translateX(22px)}
 @media (max-height:700px){.pill{margin:4px 0;height:38px}.rules{padding:5px}.rules li{padding:4px}.rules svg{width:26px;height:26px;margin-bottom:2px}#board{margin-top:8px;width:min(100%,max(280px,100dvh - 372px - var(--who,0px)))}#msg{margin:4px 0}.kin{--who:0px}.kin #who{height:16px;margin:0 0 -4px;line-height:16px}.kin .pill{margin:2px 0}.kin #msg{margin:0}}
@@ -141,6 +142,9 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <symbol id="r1" viewBox="0 0 34 34"><rect x="1" y="1" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="1" width="10" height="10" rx="2" fill="var(--off)"/><rect x="23" y="1" width="10" height="10" rx="2" fill="var(--off)"/><rect x="1" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="12" width="10" height="10" rx="2" fill="var(--off)"/><rect x="1" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="23" width="10" height="10" rx="2" fill="var(--off)"/><circle cx="6" cy="17" r="3.6" fill="#2d2942"/><path d="M4.6 17.2h2.8l-1.4 2.2z" fill="#ffb02e"/></symbol>
 <symbol id="r2" viewBox="0 0 34 34"><rect x="1" y="1" width="10" height="10" rx="2" fill="var(--off)"/><rect x="12" y="1" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="1" width="10" height="10" rx="2" fill="var(--off)"/><rect x="1" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="1" y="23" width="10" height="10" rx="2" fill="var(--off)"/><rect x="12" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="23" width="10" height="10" rx="2" fill="var(--off)"/><circle cx="17" cy="17" r="3.6" fill="#2d2942"/><path d="M15.6 17.2h2.8l-1.4 2.2z" fill="#ffb02e"/></symbol>
 <symbol id="r3" viewBox="0 0 34 34"><rect x="1" y="1" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="1" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="1" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="1" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="12" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="1" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="12" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><rect x="23" y="23" width="10" height="10" rx="2" fill="#fb9db5"/><circle cx="17" cy="17" r="3.6" fill="#2d2942"/><path d="M15.6 17.2h2.8l-1.4 2.2z" fill="#ffb02e"/><path d="M4 4l4 4m0-4-4 4M26 4l4 4m0-4-4 4M4 26l4 4m0-4-4 4M26 26l4 4m0-4-4 4M15 4l4 4m0-4-4 4M15 26l4 4m0-4-4 4M4 15l4 4m0-4-4 4M26 15l4 4m0-4-4 4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="share-i" viewBox="0 0 32 32"><path d="M11 12H7v17h18V12h-4M16 20V3m-5 5 5-5 5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="plus-i" viewBox="0 0 32 32"><path d="M9 4h14a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5zM16 10v12M10 16h12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="dots-i" viewBox="0 0 32 32"><g fill="currentColor"><circle cx="16" cy="6" r="3"/><circle cx="16" cy="16" r="3"/><circle cx="16" cy="26" r="3"/></g></symbol>
 </defs></svg>
 <main>
 <div class="top"><button class="rb" id="pick" aria-label="Pick a level"><svg aria-hidden="true"><use href="#back"/></svg></button><h1><span id="title">Level 1</span><small>Score <span id="score">0</span></small></h1><div><button class="rb" id="fun"><svg aria-hidden="true"><use/></svg></button><button class="rb" id="gear" aria-label="Settings and help"><svg aria-hidden="true"><use href="#gear-i"/></svg></button></div></div>
@@ -162,6 +166,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <button class="wide sw" id="sound" role="switch" aria-checked="true"><span>Sound<small>Soft taps and tunes</small></span><i></i></button>
 <button class="wide" id="ranks">Family scores</button>
 <button class="wide" id="fam">Play with family</button>
+<button class="wide" id="get" hidden>Put on home screen</button>
 <button class="wide" id="dress">Crow outfits</button>
 <button class="wide" id="learn">Play the lesson</button>
 <button class="wide" id="clear">Start this level over</button>
@@ -174,9 +179,11 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <button class="close" id="set-close">Close</button></dialog>
 <dialog id="kin" aria-labelledby="kin-h"><h2 id="kin-h"></h2><p id="kin-p"></p>
 <form id="kin-join"><label>Your name<input id="kin-name" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" required></label><label>Family code<input id="kin-fam" maxlength="60" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" required></label><button class="close">Join</button></form>
+<form id="kin-new"><label>New name<input id="kin-nn" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" required></label><button class="close">Save name</button></form>
 <form id="kin-find"><label>Private code<input id="kin-code" maxlength="30" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" required></label><button class="close">Find my game</button></form>
 <b id="kin-show"></b><button class="close" id="kin-copy">Copy code</button><button class="close" id="kin-yes">Yes, use it</button>
 <p id="kin-t" role="status"></p><div class="foot"><button id="kin-swap"></button><button id="kin-close">Close</button></div></dialog>
+<dialog id="inst" aria-labelledby="inst-h"><img src="icons/icon-192.png" alt=""><h2 id="inst-h"></h2><p id="inst-p"></p><button class="close" id="inst-go"></button><ol id="inst-l"></ol><p id="inst-n"></p><p id="inst-t" role="status"></p><button class="wide" id="inst-no" style="text-align:center;margin-bottom:0"></button></dialog>
 <dialog id="day" aria-labelledby="day-h"><h2 id="day-h">Daily puzzle</h2><p id="day-d"></p><p id="day-n"></p><ul id="week"></ul><p id="day-t"></p><button class="close" id="day-go"></button><button id="day-top"></button><button id="day-back">Back to levels</button><button id="day-close">Close</button></dialog>
 <dialog id="top" aria-labelledby="top-h"><h2 id="top-h">Family scores</h2><div id="top-k"><button data-k="today">Today</button><button data-k="week">This week</button><button data-k="all">All time</button></div><p id="top-n"></p><p id="top-p"></p><ol id="top-l"></ol><p id="top-w"></p><p id="top-t" role="status"></p><div class="foot"><button class="close" id="top-close">Close</button></div></dialog>
 <dialog id="cup" aria-labelledby="cup-h"><svg aria-hidden="true"><use href="#cup-i"/></svg><h2 id="cup-h"></h2><p id="cup-p"></p><p id="cup-n"></p><button class="close" id="cup-ok">Thank you!</button><div class="foot"><button id="cup-top">Family scores</button></div></dialog>
@@ -570,15 +577,15 @@ $('win-top').onclick=()=>showTop();
 const pretty=c=>c.match(/.{4}/g).join('-');
 let view,found;
 function kin(v,text=''){const g=real(),me=g.me;view=v??(me&&!me.off?'me':'join');const is=(...a)=>a.includes(view);
-  $('kin-h').textContent=is('me')?`Hello, ${me.name}!`:is('find')?'Get my game back':is('sure')?`Welcome back, ${found.name}!`:'Play with family';
+  $('kin-h').textContent=is('me')?`Hello, ${me.name}!`:is('name')?'Change your name':is('find')?'Get my game back':is('sure')?`Welcome back, ${found.name}!`:'Play with family';
   const n=found?.save?.done.length||0,lv=k=>k===1?'1 level':k+' levels';
-  $('kin-p').textContent=is('me')?'This is your private code. Keep it safe and secret. On a new phone, it brings back your name, levels and outfits.'
+  $('kin-p').textContent=is('name')?'Your scores and levels stay the same.':is('me')?'This is your private code. Keep it safe and secret. On a new phone, it brings back your name, levels and outfits.'
     :is('find')?'Type the private code from your old phone.'
     :is('sure')?`Your game has ${lv(n)} solved. It takes the place of the game on this phone, which has ${lv(g.done.length)} solved.`
     :me?.off?'The server no longer knows this phone. Join again to keep sharing your scores.':'Pick a name and type the family code. No email, no password.';
-  $('kin-join').hidden=!is('join');$('kin-find').hidden=!is('find');$('kin-show').hidden=$('kin-copy').hidden=!is('me');$('kin-yes').hidden=!is('sure');
+  $('kin-join').hidden=!is('join');$('kin-new').hidden=!is('name');$('kin-find').hidden=!is('find');$('kin-show').hidden=$('kin-copy').hidden=!is('me');$('kin-yes').hidden=!is('sure');
   $('kin-show').textContent=is('me')?pretty(me.code):'';$('kin-copy').textContent='Copy code';
-  $('kin-swap').hidden=is('me');$('kin-swap').textContent=is('join')?'I have a private code':'Back';
+  $('kin-swap').textContent=is('me')?'Change name':is('join')?'I have a private code':'Back';
   $('kin-t').textContent=text||(is('me')?g.q.length?`${g.q.length===1?'1 score':g.q.length+' scores'} waiting for internet.`:'Your scores are saved.':'');
   if(!$('kin').open)$('kin').showModal()}
 // Runs a request with the form's button switched off, and shows what went wrong
@@ -590,16 +597,44 @@ $('kin-join').onsubmit=e=>{e.preventDefault();ask(e.target,async()=>{const code=
 $('kin-find').onsubmit=e=>{e.preventDefault();ask(e.target,async()=>{const code=$('kin-code').value.toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1'),d=await api('restore',{},code);
   if(d.save&&!(LEVELS[d.save.lv]&&Array.isArray(d.save.done)))throw Error("This game can't be read. Update the app and try again.");found={...d,code};if(view==='find')kin('sure')})};
 $('kin-yes').onclick=()=>{const{name,save:s,code}=found;st={...blank(),set:1,...s,taught:true,me:{name,code},q:[]};les=home=found=null;sent='';$('kin-code').value='';$('kin').close();resume();say(`Welcome back, ${name}!`)};
-$('kin-swap').onclick=()=>kin(view==='join'?'find':view==='sure'?'find':'join');
+$('kin-swap').onclick=()=>{if(view==='me')$('kin-nn').value=real().me.name;kin({me:'name',name:'me',join:'find',sure:'find',find:'join'}[view])};
+$('kin-new').onsubmit=e=>{e.preventDefault();ask(e.target,async()=>{const me=real().me,{name}=await api('rename',{name:$('kin-nn').value},me.code);
+  me.name=name;sent='';save();badge();if(view==='name')kin('me');sync()})};
 $('kin-copy').onclick=async()=>{try{await navigator.clipboard.writeText(pretty(real().me.code));$('kin-copy').textContent='Copied!'}catch{$('kin-t').textContent='Copying is blocked here. Write the code down.'}};
 $('kin-close').onclick=()=>$('kin').close();
 $('fam').onclick=()=>{$('set').close();$('kin-name').value||=real().me?.name||'';kin();sync()};
-$('gear').onclick=()=>{$('ranks').hidden=!joined();$('set').showModal()};
+$('gear').onclick=()=>{$('get').hidden=!offer();$('ranks').hidden=!joined();$('set').showModal()};
 $('set-close').onclick=()=>$('set').close();
+// Install card. It shows once by itself in a phone's browser, then waits in Settings. The installed game never shows it.
+// On iPhone the installed game has its own storage, so it can't see a game that was started in Safari.
+const UA=navigator.userAgent,ios=/iP(hone|ad|od)/.test(UA)||/Mac/.test(UA)&&navigator.maxTouchPoints>1,droid=/Android/.test(UA);
+const inApp=ios?!/Safari\//.test(UA)||/FBA[NV]|Instagram/.test(UA):/; wv\)|FBA[NV]|Instagram/.test(UA); // a browser inside another app can't install
+const installed=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const offer=()=>(ios||droid)&&!installed()&&top===window;
+let ask1=null,done1=false; // ask1 opens Android's own install window
+addEventListener('beforeinstallprompt',e=>{if(!offer())return;e.preventDefault();ask1=e;if($('inst').open)drawInst()});
+addEventListener('appinstalled',()=>{ask1=null;done1=true;if(!offer())return;if($('inst').open)drawInst()});
+function drawInst(){const g=real(),me=joined()&&g.me,n=g.done.length,li=(i,t,x)=>`<li>${icon(i)}<span>${t}${x?`<small>${x}</small>`:''}</span></li>`,way=done1?'done':inApp?'app':ios?'ios':ask1?'ask':'menu';
+  $('inst-h').textContent=done1?'Crow Acres is on its way!':'Put Crow Acres on your phone';
+  $('inst-p').textContent={done:'Look for the crow on your home screen in a moment. Play from there.',app:`This page is open inside another app. Open it in ${ios?'Safari':'Chrome'} first.`}[way]||'It opens like any app and works without internet. Free, no ads.';
+  $('inst-l').innerHTML={app:li('crow',`Then open ${ios?'Safari':'Chrome'} and paste the link at the top`),
+    ios:li('share-i','Tap the Share button',"Can't see it? Tap the three dots first.")+li('plus-i','Tap <b>Add to Home Screen</b>, then <b>Add</b>','You may have to scroll down.')+li('crow','Open Crow Acres from your home screen')+(me||n?'':li('cup-i','Tap the trophy there to join the family')),
+    menu:li('dots-i',"Tap your browser's menu button",'Often three dots in a corner.')+li('plus-i','Tap <b>Add to Home screen</b> or <b>Install</b>')+li('crow','Open Crow Acres from your home screen')}[way]||'';
+  $('inst-go').hidden=!(way==='app'||way==='ask'||way==='ios'&&me);$('inst-go').textContent={app:'Copy link',ask:'Install'}[way]||'Copy my private code';$('inst-go').dataset.way=way;
+  $('inst-n').textContent=way!=='ios'?'':me?'Your game doesn\'t move by itself. Copy your private code first. In the new app, tap the trophy, then "I have a private code".':n?'The new app starts fresh. To bring your levels along, join the family here first. Then come back to this card in Settings.':'';
+  $('inst-t').textContent='';$('inst-no').textContent=way==='done'?'Close':'Not now'}
+function showInst(){if(!offer())return;drawInst();$('inst').showModal()}
+$('inst-go').onclick=async e=>{const way=e.currentTarget.dataset.way;
+  if(way==='ask'){const p=ask1;ask1=null;try{await p.prompt();const{outcome}=await p.userChoice;if(outcome==='accepted')done1=true}catch{}return drawInst()} // Android's window opens only once
+  const text=way==='app'?location.origin+'/':pretty(real().me.code);
+  try{await navigator.clipboard.writeText(text);$('inst-t').textContent='Copied!'}catch{$('inst-t').textContent=(way==='app'?'Type this link: ':'Write this down: ')+text}};
+$('inst-no').onclick=()=>$('inst').close();
+$('get').onclick=()=>{$('set').close();showInst()};
+function firstVisit(){if(!offer())return;try{if(localStorage.getItem('crow-acres-install'))return;localStorage.setItem('crow-acres-install','1')}catch{return}showInst()}
 try{const s=JSON.parse(wrote=localStorage.getItem(KEY));if(s&&LEVELS[s.lv]&&Array.isArray(s.done))st={...st,helps:2+Math.floor(s.done.length/10),set:1,...s}}catch{}
 function resume(){if(st.set!==2){if(st.lv>3){if(atLevel())st.g=null;delete st.level}st.set=2} // levels 5 and up got new boards: a half-done old one starts fresh
   if(st.hol&&!event(st.hol.id))st.hol=null;wear();load(st.lv,true);newDay()}
-const hot=window.claude?.hot,start=x=>{if(x?.st&&LEVELS[x.st.lv])st={...st,...x.st};resume();if(!st.taught&&!st.done.length&&!st.g.some(Boolean))learn();sync()};
+const hot=window.claude?.hot,start=x=>{if(x?.st&&LEVELS[x.st.lv])st={...st,...x.st};resume();if(!st.taught&&!st.done.length&&!st.g.some(Boolean))learn();sync();firstVisit()};
 hot?.snapshot?.(()=>({st:home||st}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
