@@ -164,6 +164,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <button class="wide sw" id="lives" role="switch" aria-checked="true"><span>Corn<small>Three wrong crows end the level</small></span><i></i></button>
 <button class="wide sw" id="auto" role="switch" aria-checked="false"><span>Assist<small>Fades an X onto squares your crows rule out</small></span><i></i></button>
 <button class="wide sw" id="sound" role="switch" aria-checked="true"><span>Sound<small>Soft taps and tunes</small></span><i></i></button>
+<button class="wide sw" id="buzz" role="switch" aria-checked="true" hidden><span>Vibration<small>Buzzes as you play</small></span><i></i></button>
 <button class="wide" id="ranks">Family scores</button>
 <button class="wide" id="fam">Play with family</button>
 <button class="wide" id="get" hidden>Put on home screen</button>
@@ -256,13 +257,13 @@ function hand(q){$('board').querySelector('.hand')?.remove();if(!q||q.go)return;
 // ms is the time spent on the board. had holds the crows found before a daily or holiday puzzle was started over.
 // set is the version of the level boards that the saved board belongs to.
 // me is the family player, q holds results the score server has not seen yet.
-const blank=()=>({lv:0,done:[],auto:false,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2,sound:true,day:null,streak:{last:0,n:0},hol:null,hols:{},fits:[],wins:[],hat:null,neck:null,ms:0,had:[],set:2,me:null,q:[]});
+const blank=()=>({lv:0,done:[],auto:false,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2,sound:true,buzz:true,day:null,streak:{last:0,n:0},hol:null,hols:{},fits:[],wins:[],hat:null,neck:null,ms:0,had:[],set:2,me:null,q:[]});
 let st=blank(),info,sol,undo=[],won=false,cells=[],tip=null,last=null;
 let wrote=null;
 const save=()=>{const s=JSON.stringify(home?{...home,...opts()}:st);try{localStorage.setItem(KEY,s);wrote=s}catch{}};
 // False when the game was played in another tab since: this tab must not write its older game over it
 const mine=()=>{try{return localStorage.getItem(KEY)===wrote}catch{return true}};
-const opts=()=>({auto:st.auto,lives:st.lives,sound:st.sound}); // switches also change during the lesson
+const opts=()=>({auto:st.auto,lives:st.lives,sound:st.sound,buzz:st.buzz}); // switches also change during the lesson
 const crows=()=>st.g.flatMap((v,i)=>v===2?[i]:[]);
 const say=t=>$('msg').textContent=t;
 const RULES='Tap for an X. Double-tap for a crow.';
@@ -296,7 +297,11 @@ const TUNES={mark:()=>tone(620,0,.07,.07,430),wipe:()=>tone(430,0,.07,.06,620),
   bad:()=>{tone(230,0,.18,.16,150,'triangle');tone(170,.17,.3,.16,95,'triangle')},hint:()=>{tone(784,0,.2,.08);tone(1047,.1,.3,.08)},
   out:()=>[330,294,262,196].forEach((f,i)=>tone(f,i*.2,i>2?.6:.22,.1,f,'triangle')),
   win:()=>[[392,0,.13],[523,.14,.13],[659,.28,.13],[784,.42,.26],[659,.7,.13],[784,.84,.75]].forEach(([f,t,d])=>{tone(f,t,d,.075,f,'sawtooth');tone(f/2,t,d,.05,f/2,'triangle')})};
-function play(n,k=0){if(!st.sound)return;try{ac??=new AudioContext();if(ac.state==='running')TUNES[n](k);else ac.resume().then(()=>n!=='mark'&&TUNES[n](k)).catch(()=>{})}catch{}}
+// Android phones can also vibrate. iPhones and iPads don't let web apps do it, so the switch stays hidden there.
+const BUZZ={mark:8,wipe:8,hint:15,crow:30,bad:[70,50,70],win:[30,60,30,60,90],out:[120,80,120]};
+const buzzes=()=>!!navigator.vibrate&&matchMedia('(pointer:coarse)').matches;
+const buzz=n=>{if(st.buzz&&BUZZ[n]&&buzzes())try{navigator.vibrate(BUZZ[n])}catch{}};
+function play(n,k=0){buzz(n);if(!st.sound)return;try{ac??=new AudioContext();if(ac.state==='running')TUNES[n](k);else ac.resume().then(()=>n!=='mark'&&TUNES[n](k)).catch(()=>{})}catch{}}
 document.addEventListener('pointerup',()=>{if(st.sound)try{ac??=new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}); // phones allow sound only after a touch
 const unit=k=>{const n=info.n;return k<n?'Row '+(k+1):k<2*n?'Column '+(k-n+1):FIELDS[k-2*n][0].replace(/^./,c=>c.toUpperCase())};
 $('win').addEventListener('close',()=>$('conf').replaceChildren());
@@ -404,7 +409,7 @@ function draw(){badge();const fresh=st.streak.last<today(),s=season();$('fun').h
   if(!$('corn').firstChild)$('corn').innerHTML=icon('corn-i').repeat(3);
   [...$('corn').children].forEach((s,i)=>s.classList.toggle('lost',i>=st.corn));
   for(const[id,n]of[['hint',st.hints],['helper',st.helps]]){$(id).querySelector('b').textContent=n;$(id).className=n?'':'none'}
-  $('auto').setAttribute('aria-checked',st.auto);$('lives').setAttribute('aria-checked',st.lives);$('sound').setAttribute('aria-checked',st.sound);
+  $('auto').setAttribute('aria-checked',st.auto);$('lives').setAttribute('aria-checked',st.lives);$('sound').setAttribute('aria-checked',st.sound);$('buzz').setAttribute('aria-checked',st.buzz);$('buzz').hidden=!buzzes();
   $('help').hidden=won||!!tip||!!q?.go;$('apply').hidden=!tip&&!q?.go;$('apply').textContent=q?.go||'Apply';$('next').hidden=!won;
   document.body.classList.toggle('lesson',les!==null);for(const id of['undo','helper'])$(id).hidden=les!==null;$('skip').hidden=les===null;$('hint').hidden=!!q;$('hint').querySelector('b').hidden=les!==null;
   const rules=document.querySelector('.rules');rules.classList.toggle('all',!q||!!q.go);[...rules.children].forEach((li,i)=>li.classList.toggle('on',q?.r===i));hand(q)}
@@ -467,6 +472,7 @@ $('learn').onclick=()=>{$('set').close();learn()};
 $('skip').onclick=leave;
 $('auto').onclick=()=>{st.auto=!st.auto;draw();save()};
 $('sound').onclick=()=>{st.sound=!st.sound;draw();save();play('crow')};
+$('buzz').onclick=()=>{st.buzz=!st.buzz;draw();save();buzz('crow')};
 $('lives').onclick=()=>{st.lives=!st.lives;draw();save()};
 // Finds the next step a player could reason out from what is on the board
 function step(){const{n,u,hits}=info,slip=st.g.findIndex((v,i)=>v===1&&sol.has(i));
