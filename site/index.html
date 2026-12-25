@@ -27,11 +27,11 @@ main>*{width:100%;max-width:480px}
 .top{display:grid;grid-template-columns:minmax(48px,1fr) auto minmax(100px,1fr);align-items:center}.top div{display:flex;justify-content:flex-end;gap:4px}#fun{position:relative}#fun svg{width:32px;height:32px}
 symbol,.pill svg,.help svg,#board svg,#out svg{overflow:visible;min-width:0;min-height:0}
 h1{font-size:24px;font-weight:800;line-height:1.1;margin:0;text-align:center}h1 small{display:block;font-size:15px;margin-top:3px}
-.pills{display:flex;justify-content:center;gap:8px}#corn{gap:5px}#corn svg{width:22px;height:28px;transition:.4s}#corn .lost{filter:grayscale(1);opacity:.3;transform:scale(.8)}
+.kin{--who:20px}#who{height:20px;margin:3px 0 -3px;font-size:15px;line-height:20px;text-align:center;white-space:nowrap}.pills{display:flex;justify-content:center;gap:6px}#corn{gap:5px}#corn svg{width:22px;height:28px;transition:.4s}#corn .lost{filter:grayscale(1);opacity:.3;transform:scale(.8)}
 .rb{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;padding:0}.rb svg{width:25px;height:25px}
 .pill{width:auto;height:42px;margin:10px 0;padding:0 13px;border-radius:21px;background:var(--card);display:flex;align-items:center;gap:7px;font-size:21px;font-weight:800}.pill svg{width:34px;height:34px}.pill b{font-weight:800;color:var(--green)}
 .rules{list-style:none;margin:0;background:var(--card);border-radius:16px;padding:7px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.rules li{background:var(--soft);border-radius:10px;padding:7px 4px;text-align:center;font-size:14px;line-height:1.15}.rules svg{width:34px;height:34px;margin:0 auto 5px}
-#board{position:relative;width:min(100%,max(290px,100dvh - 432px));background:var(--card);border-radius:14px;padding:6px;display:grid;gap:4px;margin-top:14px;touch-action:none;box-shadow:0 3px 14px var(--shadow)}
+#board{position:relative;width:min(100%,max(290px,100dvh - 432px - var(--who,0px)));background:var(--card);border-radius:14px;padding:6px;display:grid;gap:4px;margin-top:14px;touch-action:none;box-shadow:0 3px 14px var(--shadow)}
 #board button{all:unset;box-sizing:border-box;aspect-ratio:1;border-radius:14%;display:grid;place-items:center;cursor:pointer;background:var(--c);-webkit-tap-highlight-color:transparent}
 #board button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 #board svg{width:62%;height:62%;pointer-events:none}
@@ -51,7 +51,7 @@ h1{font-size:24px;font-weight:800;line-height:1.1;margin:0;text-align:center}h1 
 @keyframes swipe{0%,12%{left:var(--x);top:var(--y);opacity:1}72%,85%{left:var(--x2);top:var(--y2);opacity:1}100%{left:var(--x2);top:var(--y2);opacity:0}}
 @keyframes wrong{0%,60%{background:#d62f2f}15%,45%{transform:translateX(-7%)}30%,60%{transform:translateX(7%)}}
 @keyframes hop{50%{transform:translateY(-14%)}}
-#daily{position:relative;font-size:17px;padding:0 13px;min-height:0}#daily::before{content:"";position:absolute;inset:-6px 0}#daily svg{width:26px;height:26px}.new::after{content:"";position:absolute;top:-3px;right:-1px;width:14px;height:14px;border-radius:50%;background:#cf2f36;border:2px solid var(--bg)}
+#daily,#place{position:relative;font-size:16px;min-height:0}#daily::before,#place::before{content:"";position:absolute;inset:-6px 0}#daily svg,#place svg{flex:none;width:24px;height:24px}.pills .pill{flex:none;padding:0 9px;gap:5px}#count svg{width:30px;height:30px}.new::after{content:"";position:absolute;top:-3px;right:-1px;width:14px;height:14px;border-radius:50%;background:#cf2f36;border:2px solid var(--bg)}
 #day{text-align:center}#day p{margin:0 0 6px;text-wrap:balance}#day-n{font-size:21px;font-weight:800}
 #week{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#week li{margin:0;padding:7px 0 5px;border-radius:12px;background:var(--soft);font-size:15px;font-weight:800}#week svg{display:block;width:30px;height:30px;margin:0 auto 3px}#week li:not(.on) .crow{filter:grayscale(1);opacity:.25}#week .on{background:#2c7d3b;color:#fff}#week .now{outline:3px solid var(--go)}
 #kin{text-align:center}#kin p{margin:0 0 12px;text-wrap:balance}#kin-t{font-weight:800}#kin-t:empty{display:none!important}#kin label{display:block;text-align:left;margin-bottom:12px}#kin form,#kin-copy,#kin-yes{margin-bottom:12px}
@@ -67,20 +67,19 @@ input{display:block;width:100%;min-height:52px;margin-top:4px;padding:0 14px;bor
 #prize{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}#prize div,#fit-l button{background:var(--soft);border-radius:14px;padding:16px 6px 8px;font-size:16px;line-height:1.2}#prize svg{width:72px;height:72px;margin:0 auto 8px;overflow:visible}#prize small,#fit-l small{display:block;font-size:14px;font-weight:600;margin-top:2px}#prize .won{background:#2c7d3b;color:#fff}
 #fits{text-align:center;padding-bottom:0}#fits .foot{position:sticky;bottom:0;background:var(--card);padding-bottom:16px}#fits>svg{width:104px;height:104px;margin:14px auto 10px;overflow:visible}#fit-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}#fit-l svg{width:52px;height:52px;margin:0 auto 6px;overflow:visible}#fit-l button{padding:14px 2px 7px;font-size:15px}#fit-l .no svg{filter:grayscale(1);opacity:.4}#fit-l [aria-pressed=true]{background:#2c7d3b;color:#fff}
 body[data-hol=winter]{--hill1:light-dark(#dcebf5,#5b7186);--hill2:light-dark(#fff,#74899c)}body[data-hol=valentine]{--hill1:light-dark(#fbc3d2,#7a4256);--hill2:light-dark(#f59fb6,#643447)}body[data-hol=easter]{--hill1:light-dark(#d3e88f,#5b7044);--hill2:light-dark(#b4d873,#495c37)}body[data-hol=july4]{--hill1:light-dark(#9dbbea,#3d5583);--hill2:light-dark(#7d9fdb,#31466f)}body[data-hol=halloween]{--hill1:light-dark(#c3a8e0,#54406e);--hill2:light-dark(#f4a556,#8a5220)}body[data-hol=harvest]{--hill1:light-dark(#f0c47a,#7d5a31);--hill2:light-dark(#dc9a4c,#684521)}
-@media (max-height:740px){#win:has(#win-top:not([hidden])){padding-bottom:max(14px,env(safe-area-inset-bottom))}#win:has(#win-top:not([hidden])) .show{width:min(78vw,300px,24dvh);margin:12px 0}#win-b{margin-top:6px!important}}
-@media (max-width:359px){#daily span{display:none}}
+@media (max-width:389px){#daily span{display:none}}@media (max-width:409px){.pills .pill{padding:0 7px;gap:4px}}@media (max-width:350px){.pills{gap:4px}.pills .pill{gap:3px;padding:0 6px}.pills #count{font-size:18px}#count svg{width:26px}#corn svg{width:20px}#place{font-size:14px}}
 #fx{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}#fx *{position:absolute;left:0;top:0;opacity:0}#fx b{font-size:27px;font-weight:800;color:#fff;-webkit-text-stroke:6px #2d2942;paint-order:stroke fill;white-space:nowrap}#fx svg{width:18px;height:18px}
 #out svg{width:120px;height:120px;margin:0 auto 8px}#out h2,#out p{text-align:center}
 #win{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;margin:0;padding:max(20px,env(safe-area-inset-top)) 20px max(34px,env(safe-area-inset-bottom));background:#33213f;color:#fff;overflow:hidden;text-align:center}
 #win[open]{display:flex;flex-direction:column;align-items:center;animation:fade .3s}
-#win>*{position:relative}#win h2{font-size:44px;line-height:1.1;margin:auto 0 0;color:#ffd257;animation:land .5s ease-out backwards .1s}
+#win>*{position:relative}#win h2{text-wrap:balance;font-size:44px;line-height:1.1;margin:auto 0 0;color:#ffd257;animation:land .5s ease-out backwards .1s}
 .show{position:relative;width:min(78vw,300px,38dvh);aspect-ratio:1.1;margin:22px 0}.show svg{position:relative;width:100%;height:100%;overflow:visible;transform-origin:35% 100%;animation:toot .55s ease-in-out infinite alternate}
 .rays{position:absolute;left:50%;top:50%;width:210%;aspect-ratio:1;margin:-105% 0 0 -105%;border-radius:50%;background:repeating-conic-gradient(#ffd25766 0 12deg,#0000 12deg 30deg);-webkit-mask:radial-gradient(#000 20%,#0000 68%);mask:radial-gradient(#000 20%,#0000 68%);animation:spin 24s linear infinite}
 .glow{position:absolute;inset:-4%;border-radius:50%;background:radial-gradient(#ffe9a8 30%,#ffd25700 70%)}
 #win p{margin:0;font-size:20px;text-wrap:balance;max-width:340px}#win-s{font-size:26px!important;font-weight:800;margin-bottom:6px!important}
 #got{display:flex;gap:10px;margin-top:14px;min-height:48px}#got span{display:flex;align-items:center;gap:8px;background:#fff;color:#4a2f2a;border-radius:24px;padding:6px 18px 6px 12px;font-weight:800;font-size:18px;animation:land .5s ease-out backwards .7s}#got svg{width:32px;height:32px}
 #win-go{width:min(100%,300px);min-height:60px;border-radius:30px;font-size:22px;background:var(--go);color:#fff;margin:auto 0 0}#win-top{width:min(100%,300px);margin-top:10px;border-radius:26px;background:#fff2;color:#fff}#win-b{color:#ffd257;font-weight:800;min-height:1.4em;margin-top:12px!important}
-#win #conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}#conf i{position:absolute;left:0;top:0;width:10px;height:15px;border-radius:3px;opacity:0}
+#win-l{list-style:none;width:min(100%,340px);margin:4px 0 12px;padding:0}#win-l:empty{display:none}#win-l li{display:flex;gap:10px;margin:4px 0;padding:4px 14px;border-radius:12px;background:#fff2;font-size:17px;font-weight:800;text-align:left}#win-l i{min-width:20px;font-style:normal;color:#ffd257}#win-l span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#win-l .me{background:#fff;color:#4a2f2a}#win-l .me i{color:inherit}#win:has(#win-l li) .show{width:min(70vw,26dvh);margin:14px 0}#win #conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}#conf i{position:absolute;left:0;top:0;width:10px;height:15px;border-radius:3px;opacity:0}
 @keyframes fade{from{opacity:0}}@keyframes spin{to{transform:rotate(1turn)}}@keyframes toot{from{transform:rotate(-3deg) scale(1.02,.97)}to{transform:rotate(3deg) scale(.98,1.03)}}
 #msg{text-wrap:balance;min-height:44px;margin:10px 0;text-align:center;display:grid;place-items:center}
 .help{margin-top:auto;display:flex;justify-content:center;gap:26px;min-height:92px}
@@ -96,7 +95,8 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 #levels button{padding:0}#levels .done{background:#2c7d3b;color:#fff}#levels .now{outline:3px solid var(--ink)}
 .wide{display:block;width:100%;margin-bottom:10px;text-align:left}.close{width:100%;background:var(--go);color:#fff}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px}.sw small{display:block;font-size:15px;font-weight:600}.sw i{flex:none;width:52px;height:30px;border-radius:15px;background:#86747a;padding:3px}.sw i::before{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.sw[aria-checked=true] i{background:#2c7d3b}.sw[aria-checked=true] i::before{transform:translateX(22px)}
-@media (max-height:700px){.pill{margin:4px 0;height:38px}.rules{padding:5px}.rules li{padding:4px}.rules svg{width:26px;height:26px;margin-bottom:2px}#board{margin-top:8px;width:min(100%,max(280px,100dvh - 372px))}#msg{margin:4px 0}}
+@media (max-height:700px){.pill{margin:4px 0;height:38px}.rules{padding:5px}.rules li{padding:4px}.rules svg{width:26px;height:26px;margin-bottom:2px}#board{margin-top:8px;width:min(100%,max(280px,100dvh - 372px - var(--who,0px)))}#msg{margin:4px 0}.kin{--who:0px}.kin #who{height:16px;margin:0 0 -4px;line-height:16px}.kin .pill{margin:2px 0}.kin #msg{margin:0}}
+@media (max-height:740px){#win:has(#win-top:not([hidden])){padding-bottom:max(14px,env(safe-area-inset-bottom))}#win:has(#win-top:not([hidden])) .show{width:min(78vw,300px,24dvh);margin:12px 0}#win-b{margin-top:6px!important}#win:has(#win-l li){.show{width:14dvh;margin:6px 0}h2{font-size:32px}p{font-size:17px}#win-s{font-size:22px!important;margin-bottom:2px!important}#win-l{margin:2px 0 8px}li{margin:3px 0;padding:2px 14px}#win-go{min-height:52px}#win-top{min-height:44px;margin-top:8px}}}@media (max-height:600px){#win:has(#win-l li){padding-top:12px;padding-bottom:8px;.show{width:9dvh;margin:2px 0}#win-go{min-height:48px}#win-top{min-height:40px}}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -144,7 +144,8 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 </defs></svg>
 <main>
 <div class="top"><button class="rb" id="pick" aria-label="Pick a level"><svg aria-hidden="true"><use href="#back"/></svg></button><h1><span id="title">Level 1</span><small>Score <span id="score">0</span></small></h1><div><button class="rb" id="fun"><svg aria-hidden="true"><use/></svg></button><button class="rb" id="gear" aria-label="Settings and help"><svg aria-hidden="true"><use href="#gear-i"/></svg></button></div></div>
-<div class="pills"><div class="pill" id="count" role="img"><svg aria-hidden="true"><use href="#crow"/></svg><span><b id="have">0</b>/<span id="need">5</span></span></div><div class="pill" id="corn" role="img"></div><button class="pill" id="daily"><svg aria-hidden="true"><use href="#cal"/></svg><span>Daily</span></button></div>
+<div id="who" hidden></div>
+<div class="pills"><div class="pill" id="count" role="img"><svg aria-hidden="true"><use href="#crow"/></svg><span><b id="have">0</b>/<span id="need">5</span></span></div><div class="pill" id="corn" role="img"></div><button class="pill" id="daily"><svg aria-hidden="true"><use href="#cal"/></svg><span>Daily</span></button><button class="pill" id="place"><svg aria-hidden="true"><use href="#cup-i"/></svg><span></span></button></div>
 <ul class="rules"><li><svg aria-hidden="true"><use href="#r1"/></svg>1 crow per color</li><li><svg aria-hidden="true"><use href="#r2"/></svg>1 crow per row and column</li><li><svg aria-hidden="true"><use href="#r3"/></svg>Crows can't touch</li></ul>
 <div id="board" role="group" aria-label="Puzzle board"></div>
 <div id="msg" role="status"></div>
@@ -168,7 +169,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <h3>Helpers</h3><ul><li><b>Hint</b> shows your next step and why. Win a level with no mistakes to earn one.</li><li><b>Crow</b> places a crow for you. Solve 10 new levels to earn one, or win some in the weekly challenge.</li></ul>
 <h3>Daily puzzle</h3><ul><li>A new puzzle every day. Monday is small, Sunday is big.</li><li>Solve it 7 days in a row to earn 3 hints.</li></ul>
 <h3>Holiday puzzles</h3><ul><li>5 special puzzles, 6 times a year. A holiday button shows up next to Settings.</li><li>Solve 3 to win an outfit for your crows. Solve all 5 to win another.</li></ul>
-<h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can play without internet. Scores go out later.</li><li><b>Family scores</b> shows who leads today, this week and of all time. On equal scores, the faster player goes first.</li></ul>
+<h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can play without internet. Scores go out later.</li><li>The trophy button shows your place this week. Tap it to see everyone.</li><li><b>Family scores</b> shows who leads today, this week and of all time. On equal scores, the faster player goes first.</li></ul>
 <h3>Weekly challenge</h3><ul><li>Solve the daily puzzles from Monday to Sunday. Your scores add up, so every day helps.</li><li>First place wins 3 Crow helpers, second 2, third 1. At least 2 players have to play.</li><li>Prizes come by Tuesday, so late scores still count.</li></ul>
 <button class="close" id="set-close">Close</button></dialog>
 <dialog id="kin" aria-labelledby="kin-h"><h2 id="kin-h"></h2><p id="kin-p"></p>
@@ -186,7 +187,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <div class="show" aria-hidden="true"><div class="rays"></div><div class="glow"></div><svg class="happy" viewBox="0 0 220 200"><svg x="6" y="56" width="136" height="136" viewBox="0 0 100 100"><use href="#crow-b"/><use href="#wear-n"/><g class="look"><use href="#crow-p"/></g><g class="lid"><use href="#crow-l"/></g><g class="brow"><use href="#crow-s"/></g><use href="#crow-k"/><use href="#wear-h"/></svg>
 <g transform="translate(76 143) rotate(-22)"><path d="M0 0h66M24 0h26a9 9 0 0 1 0 19H24a9 9 0 0 1 0-19z" stroke="#c97a10" stroke-width="11" fill="none"/><path d="M0 0h66M24 0h26a9 9 0 0 1 0 19H24a9 9 0 0 1 0-19z" stroke="#ffc72e" stroke-width="6.500" fill="none"/><path d="M28-3v-12M37-3v-12M46-3v-12" stroke="#c97a10" stroke-width="5" stroke-linecap="round"/><path d="M60-5c22-1 34-9 46-25v60C94 14 82 6 60 5z" fill="#ffc72e" stroke="#c97a10" stroke-width="2.500"/><ellipse cx="106" cy="0" rx="7" ry="30" fill="#e8930f" stroke="#c97a10" stroke-width="2.500"/><path d="M8 34c2-16 12-26 24-25 9 1 10 9 3 13-8 4-13 9-18 18z" fill="#2d2942" stroke="#5b5480" stroke-width="2.500"/></g>
 <g fill="#fff"><path d="M188 38v-24l20-5v23a7 5 0 1 1-4-4v-13l-12 3v20a7 5 0 1 1-4-4z"/><path d="M150 46v-26c2 7 11 8 9 17-1-5-3-6-5-7v18a7 5 0 1 1-4-2z"/></g></svg></div>
-<p id="win-s"></p><p id="win-t"></p><div id="got"></div><p id="win-b" role="status"></p><button id="win-go"></button><button id="win-top">Family scores</button></dialog>
+<p id="win-s"></p><p id="win-t"></p><div id="got"></div><p id="win-b" role="status"></p><ol id="win-l" aria-label="Your place today"></ol><button id="win-go"></button><button id="win-top">Family scores</button></dialog>
 <script>
 {
 // Rows of field numbers. A number after a dot is a crow that is already home when the level starts.
@@ -363,11 +364,12 @@ $('hol-fits').onclick=()=>{$('hol').close();showFits()};
 $('dress').onclick=()=>{$('set').close();showFits()};
 $('fun').onclick=showHol;
 $('daily').onclick=showDay;
+$('place').onclick=()=>showTop('week');
 $('day-go').onclick=()=>{$('day').close();toDaily()};
 $('day-back').onclick=()=>{$('day').close();toLevel()};
 $('day-top').onclick=()=>{$('day').close();showTop()};
 $('day-close').onclick=()=>$('day').close();
-function draw(){const fresh=st.streak.last<today(),s=season();$('fun').hidden=les!==null;$('fun').querySelector('use').setAttribute('href',s?'#e-'+s.e.id:'#hat-i');$('fun').setAttribute('aria-label',s?s.e.name+' puzzles':'Crow outfits');$('fun').classList.toggle('new',!!s&&st.seen!==s.e.id+s.y);document.body.dataset.hol=st.hol?.id||'';$('daily').hidden=les!==null;$('daily').classList.toggle('new',fresh);$('daily').setAttribute('aria-label','Daily puzzle'+(fresh?', not solved yet':', solved'));const q=guide(),show=tip||q,c=crows(),blocked=new Set(c.flatMap(i=>info.hits[i]));
+function draw(){badge();const fresh=st.streak.last<today(),s=season();$('fun').hidden=les!==null;$('fun').querySelector('use').setAttribute('href',s?'#e-'+s.e.id:'#hat-i');$('fun').setAttribute('aria-label',s?s.e.name+' puzzles':'Crow outfits');$('fun').classList.toggle('new',!!s&&st.seen!==s.e.id+s.y);document.body.dataset.hol=st.hol?.id||'';$('daily').hidden=les!==null;$('daily').classList.toggle('new',fresh);$('daily').setAttribute('aria-label','Daily puzzle'+(fresh?', not solved yet':', solved'));const q=guide(),show=tip||q,c=crows(),blocked=new Set(c.flatMap(i=>info.hits[i]));
   cells.forEach((b,i)=>{const v=st.g[i],x=tip?.xs.includes(i),ghost=!v&&(x||st.auto&&les===null&&blocked.has(i));
     const cl=(v===2?'k':v===3?'w':tip?.crow===i?'k f':v===1?'s':ghost?'s f':'')+(show?.lit?.includes(i)?' lit':'');
     if(b.cl!==cl){const was=b.cl?.[0];b.className=b.cl=cl;if(was!==cl[0])b.innerHTML={k:BIRD,w:icon('bad'),s:icon('x')}[cl[0]]||''}
@@ -396,7 +398,7 @@ function place(i,own){const bad=!sol.has(i);let pts=0;
     const n=info.n;birds().forEach(b=>{const j=+b.dataset.i;if(j!==i){const x=i%n-j%n,y=(i/n|0)-(j/n|0),d=Math.hypot(x,y);look(b,x/d*5,y/d*5)}})}advance()}
 const following=()=>{let i=st.lv;do i=(i+1)%LEVELS.length;while(st.done.includes(i)&&i!==st.lv);return i===st.lv?(i+1)%LEVELS.length:i};
 // Lets the crows hop first, then opens the win screen
-function celebrate(title,text,got=[]){$('next').textContent=nextText();$('win-h').textContent=title;$('win-t').textContent=text;$('win-b').textContent='';$('win-b').hidden=$('win-top').hidden=st.day==null||!joined();$('win-s').textContent=les===null?'Score '+st.score:'';
+function celebrate(title,text,got=[]){$('next').textContent=nextText();$('win-h').textContent=title;$('win-t').textContent=text;$('win-b').textContent='';$('win-l').replaceChildren();$('win-b').hidden=$('win-top').hidden=st.day==null||!joined();$('win-s').textContent=les===null?'Score '+st.score:'';
   $('got').innerHTML=got.map(g=>/^\d/.test(g)?`<span>${icon(/hint/.test(g)?'bulb':'crow')}+${g}</span>`:`<span>${g}</span>`).join('');$('win-go').textContent=les===null&&atLevel()?'Level '+(following()+1):$('next').textContent;
   party=setTimeout(()=>{party=0;if(!won||document.querySelector('dialog[open]'))return;$('win').showModal();confetti();play('win')},1300)}
 function win(){won=true;const got=[];if(les!==null){celebrate('You did it!','You know every rule! In a real level, a wrong crow costs 1 of your 3 corn.');return say('You know every rule! In a real level, a wrong crow costs 1 of your 3 corn.')}
@@ -476,13 +478,13 @@ async function api(path,body,code){let r;
   try{r=await fetch('api/'+path,{method:'POST',headers:{'content-type':'application/json',...code&&{authorization:'Bearer '+code}},body:JSON.stringify(body),keepalive:document.hidden,cache:'no-store',signal:AbortSignal.timeout?.(15000)})}catch{throw Error("Can't reach the server. Check your internet and try again.")}
   const d=await r.json().catch(()=>null);if(r.ok&&d)return d;
   throw Object.assign(Error(d?.error||'The server is busy. Try again later.'),{status:d?r.status:0})}
-let busy=false,again=false,sent='';
-async function sync(){const g=real(),me=g.me;if(!me||me.off||navigator.onLine===false||!mine())return;if(busy){again=true;return}
-  const{me:_,q,pend,...copy}=g,part=q.slice(0,100),now=today()+JSON.stringify(copy);if(!part.length&&now===sent)return;busy=true;again=false;let ok=false;
-  try{const d=await api('sync',{results:part,save:copy},me.code),h=real();if(h.me===me){ok=true;sent=now;me.name=d.name;h.q=h.q.filter(x=>!part.includes(x));claim(h,d.prizes)}}
-  catch(e){if(e.status===401&&real().me===me)me.off=true}
-  busy=false;if(!mine())return;if($('kin').open&&view==='me')kin();if(cup)draw();save();showCup();if(ok&&(again||real().q.length))return sync();
-  if(ok&&brag!=null)boast();if(ok&&$('top').open)loadTop()}
+let busy=false,again=false,sent='',lost=''; // lost says why the last try failed
+async function sync(){const g=real(),me=g.me;if(!me||me.off||navigator.onLine===false||!mine())return badge();if(busy){again=true;return}
+  const{me:_,q,pend,...copy}=g,part=q.slice(0,100),now=today()+JSON.stringify(copy);if(!part.length&&now===sent)return brag!=null?boast():$('top').open||document.hidden||peek();busy=true;again=false;let ok=false;
+  try{const d=await api('sync',{results:part,save:copy},me.code),h=real();if(h.me===me){ok=true;lost='';sent=now;me.name=d.name;h.q=h.q.filter(x=>!part.includes(x));claim(h,d.prizes)}}
+  catch(e){lost=e.status===undefined?'Offline, scores saved':'Scores saved, not sent yet';if(e.status===401&&real().me===me)me.off=true}
+  busy=false;if(!mine())return;if($('kin').open&&view==='me')kin();if(cup)draw();save();badge();showCup();if(ok&&(again||real().q.length))return sync();
+  if(!ok)return;const b=brag!=null;if(b)boast();if($('top').open)loadTop();else if(!b)peek()}
 // Weekly challenge. The server picks the winners. wins holds the Mondays of the prizes this game already has.
 let cup=null,wait;
 function claim(g,list){for(const p of Array.isArray(list)?list:[])if(!g.wins.includes(p.week)){g.wins.push(p.week);g.helps+=p.helps;cup={...p,all:(cup?.all||0)+p.helps};again=true}}
@@ -493,19 +495,34 @@ function showCup(){clearTimeout(wait);if(!cup)return;if(party||drag||les!==null|
   $('cup-n').innerHTML=icon('crow')+`<span>+${p.all} Crow helper${p.all>1?'s':''}</span>`;$('cup').showModal();play('win')}
 $('cup-ok').onclick=()=>$('cup').close();
 $('cup-top').onclick=()=>{$('cup').close();showTop('week')};
-addEventListener('online',()=>sync());
+addEventListener('online',()=>sync());addEventListener('offline',()=>badge());
 // Family scores. The server ranks the players. ranks holds its last answer, for the player and day it was made for.
 const joined=()=>{const me=real().me;return!!me&&!me.off};
 let ranks=null,tab='today',brag=null; // brag is the daily that was just solved
 function placing(list){const me=list.find(r=>r.me),rest=list.length-1,beat=me&&list.filter(r=>r.rank>me.rank).length;
   return!me?'':!rest?'':me.rank===1?beat<rest?'You share first place!':rest>1?`First place! You beat all ${rest}.`:'First place!':beat?`You beat ${beat} of ${rest} players!`:`You're number ${me.rank}. Keep going!`}
-async function getTop(day){const me=real().me;try{return{code:me.code,day,...await api('board',{day},me.code)}}catch(e){if(e.status===401&&real().me===me){me.off=true;save()}throw e}}
+const monday=d=>d-(d+3)%7,nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+// me.pos is the last known place this week, so the trophy button also works without internet
+async function getTop(day){const me=real().me;
+  try{const d={code:me.code,day,...await api('board',{day},me.code)};if(real().me===me&&day===today()&&mine()){me.pos={week:monday(day),rank:d.week.find(r=>r.me)?.rank};save();badge()}return d}
+  catch(e){if(e.status===401&&real().me===me&&mine()){me.off=true;save();badge()}throw e}}
+const peek=async()=>{if(joined()&&navigator.onLine!==false&&mine())try{const d=await getTop(today());if(d.code===real().me?.code)ranks=d}catch{}};
+// The trophy button and the name line
+function badge(){const me=real().me,on=joined(),rank=on&&me.pos?.week===monday(today())?me.pos.rank:0;
+  $('place').hidden=les!==null;$('place').querySelector('span').textContent=rank?nth(rank):'Family';
+  $('place').setAttribute('aria-label',rank?`Family scores. You are ${nth(rank)} this week`:on?'Family scores':'Play with family');
+  $('who').hidden=!on||les!==null;document.body.classList.toggle('kin',on&&les===null);
+  if(on)$('who').textContent=`${me.name} · ${real().q.length&&(navigator.onLine===false?'Offline, scores saved':lost)||'Family'}`}
+// Your row on the win screen, with the players next to you
+function near(list){const i=list.findIndex(r=>r.me),a=Math.max(0,Math.min(i-1,list.length-3));if(i<0||list.length<2)return[];
+  return list.slice(a,a+3).map(r=>{const li=document.createElement('li');li.className=r.me?'me':'';li.innerHTML='<i></i><span></span><b></b>';
+    const[n,s,b]=li.children;n.textContent=r.rank;s.textContent=r.me?'You':r.name;b.textContent=r.score.toLocaleString('en-US');return li})}
 async function boast(){const day=brag;brag=null;if(!joined())return;
-  try{const{today:list}=await getTop(day);if(won&&st.day===day&&les===null)$('win-b').textContent=placing(list)||(list.length===1&&list[0].me?"You're the first today!":'')}catch{}} // the win screen does fine without it
-function drawTop(text=''){const list=ranks?.[tab],me=list?.some(r=>r.me),week=tab==='week',left=6-(today()+3)%7,before=ranks?.last||[];
+  try{const{today:list}=await getTop(day);if(won&&st.day===day&&les===null){$('win-b').textContent=placing(list)||(list.length===1&&list[0].me?"You're the first today!":'');$('win-l').replaceChildren(...near(list))}}catch{}} // the win screen does fine without it
+function drawTop(text=''){const list=ranks?.[tab],me=list?.some(r=>r.me),week=tab==='week',left=monday(today())+6-today(),before=ranks?.last||[];
   for(const b of $('top-k').children)b.setAttribute('aria-pressed',b.dataset.k===tab);
   $('top-n').textContent=!list?'':me?placing(list)||{today:"You're the first today!",week:"You're the first this week!",all:"You're the first!"}[tab]:{today:"Solve today's puzzle to join in!",week:'Solve a daily puzzle to join in!',all:'Solve a puzzle to join in!'}[tab];
-  $('top-p').textContent={today:"Scores for today's daily puzzle",week:`Daily puzzles added up. ${left?left===1?'1 day left after today.':left+' days left after today.':'Last day!'}`,all:'Best scores of all puzzles added up'}[tab];
+  $('top-p').textContent={today:"Scores for today's daily puzzle",week:`Only daily puzzles count. ${left?left===1?'1 day left after today.':left+' days left after today.':'Last day!'}`,all:'Best scores of all puzzles added up'}[tab];
   $('top-l').replaceChildren(...(list||[]).map(r=>{const li=document.createElement('li');li.className=`r${r.rank}${r.me?' me':''}`;li.innerHTML='<i></i><span></span><b></b>';
     const[i,s,b]=li.children;i.textContent=r.rank;s.textContent=r.name+(r.me?' (you)':'');b.textContent=r.score.toLocaleString('en-US');
     if(tab!=='today'){const n=document.createElement('small');n.textContent=r.n===1?'1 puzzle':r.n+' puzzles';s.append(n)}

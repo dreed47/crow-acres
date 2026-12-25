@@ -1,6 +1,6 @@
 // Change VERSION whenever any file in site/ changes. Installed copies then
 // download everything again and use it from the next launch.
-const VERSION = '11';
+const VERSION = '12';
 const PREFIX = 'crow-acres-cache-';
 const CACHE = PREFIX + VERSION;
 const FILES = [
