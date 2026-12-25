@@ -169,7 +169,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <h3>Helpers</h3><ul><li><b>Hint</b> shows your next step and why. Win a level with no mistakes to earn one.</li><li><b>Crow</b> places a crow for you. Solve 10 new levels to earn one, or win some in the weekly challenge.</li></ul>
 <h3>Daily puzzle</h3><ul><li>A new puzzle every day. Monday is small, Sunday is big.</li><li>Solve it 7 days in a row to earn 3 hints.</li></ul>
 <h3>Holiday puzzles</h3><ul><li>5 special puzzles, 6 times a year. A holiday button shows up next to Settings.</li><li>Solve 3 to win an outfit for your crows. Solve all 5 to win another.</li></ul>
-<h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can play without internet. Scores go out later.</li><li>The trophy button shows your place this week. Tap it to see everyone.</li><li><b>Family scores</b> shows who leads today, this week and of all time. On equal scores, the faster player goes first.</li></ul>
+<h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can play without internet. Scores go out later.</li><li>The trophy button shows your place this week. Tap it to see everyone. A red dot means someone passed you.</li><li><b>Family scores</b> shows who leads today, this week and of all time. On equal scores, the faster player goes first.</li></ul>
 <h3>Weekly challenge</h3><ul><li>Solve the daily puzzles from Monday to Sunday. Your scores add up, so every day helps.</li><li>First place wins 3 Crow helpers, second 2, third 1. At least 2 players have to play.</li><li>Prizes come by Tuesday, so late scores still count.</li></ul>
 <button class="close" id="set-close">Close</button></dialog>
 <dialog id="kin" aria-labelledby="kin-h"><h2 id="kin-h"></h2><p id="kin-p"></p>
@@ -498,19 +498,25 @@ $('cup-top').onclick=()=>{$('cup').close();showTop('week')};
 addEventListener('online',()=>sync());addEventListener('offline',()=>badge());
 // Family scores. The server ranks the players. ranks holds its last answer, for the player and day it was made for.
 const joined=()=>{const me=real().me;return!!me&&!me.off};
-let ranks=null,tab='today',brag=null; // brag is the daily that was just solved
+let ranks=null,tab='today',brag=null,passed=''; // brag is the daily that was just solved, passed the news in the open score list
 function placing(list){const me=list.find(r=>r.me),rest=list.length-1,beat=me&&list.filter(r=>r.rank>me.rank).length;
   return!me?'':!rest?'':me.rank===1?beat<rest?'You share first place!':rest>1?`First place! You beat all ${rest}.`:'First place!':beat?`You beat ${beat} of ${rest} players!`:`You're number ${me.rank}. Keep going!`}
 const monday=d=>d-(d+3)%7,nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
-// me.pos is the last known place this week, so the trophy button also works without internet
+// me.pos is the last known place this week, so the trophy button also works without internet.
+// up holds the players above you now, seen the ones you already know about. Anyone else passed you.
+function setPlace(list){const me=real().me,week=monday(today()),i=list.findIndex(r=>r.me),rank=list[i]?.rank,up=list.filter(r=>r.rank<rank).map(r=>r.name),old=me.pos;
+  me.pos={week,rank,up,seen:old?.week===week&&old.rank&&old.seen?old.seen.filter(n=>up.includes(n)):up};save();badge()}
+const passers=()=>{const p=joined()&&real().me.pos;return p&&p.week===monday(today())&&p.seen?p.up.filter(n=>!p.seen.includes(n)):[]};
+const news=by=>!by.length?'':by.length>1?`${by.length} players passed you!`:by[0]+' passed you!';
 async function getTop(day){const me=real().me;
-  try{const d={code:me.code,day,...await api('board',{day},me.code)};if(real().me===me&&day===today()&&mine()){me.pos={week:monday(day),rank:d.week.find(r=>r.me)?.rank};save();badge()}return d}
+  try{const d={code:me.code,day,...await api('board',{day},me.code)};if(real().me===me&&day===today()&&mine()){ranks=d;setPlace(d.week)}return d}
   catch(e){if(e.status===401&&real().me===me&&mine()){me.off=true;save();badge()}throw e}}
-const peek=async()=>{if(joined()&&navigator.onLine!==false&&mine())try{const d=await getTop(today());if(d.code===real().me?.code)ranks=d}catch{}};
+const peek=async()=>{if(joined()&&navigator.onLine!==false&&mine())try{await getTop(today())}catch{}};
 // The trophy button and the name line
-function badge(){const me=real().me,on=joined(),rank=on&&me.pos?.week===monday(today())?me.pos.rank:0;
+function badge(){const me=real().me,on=joined(),rank=on&&me.pos?.week===monday(today())?me.pos.rank:0,by=news(passers());
+  $('place').classList.toggle('new',!!by);
   $('place').hidden=les!==null;$('place').querySelector('span').textContent=rank?nth(rank):'Family';
-  $('place').setAttribute('aria-label',rank?`Family scores. You are ${nth(rank)} this week`:on?'Family scores':'Play with family');
+  $('place').setAttribute('aria-label',rank?`Family scores. You are ${nth(rank)} this week${by&&'. '+by}`:on?'Family scores':'Play with family');
   $('who').hidden=!on||les!==null;document.body.classList.toggle('kin',on&&les===null);
   if(on)$('who').textContent=`${me.name} · ${real().q.length&&(navigator.onLine===false?'Offline, scores saved':lost)||'Family'}`}
 // Your row on the win screen, with the players next to you
@@ -520,8 +526,9 @@ function near(list){const i=list.findIndex(r=>r.me),a=Math.max(0,Math.min(i-1,li
 async function boast(){const day=brag;brag=null;if(!joined())return;
   try{const{today:list}=await getTop(day);if(won&&st.day===day&&les===null){$('win-b').textContent=placing(list)||(list.length===1&&list[0].me?"You're the first today!":'');$('win-l').replaceChildren(...near(list))}}catch{}} // the win screen does fine without it
 function drawTop(text=''){const list=ranks?.[tab],me=list?.some(r=>r.me),week=tab==='week',left=monday(today())+6-today(),before=ranks?.last||[];
+  if(week&&me&&$('top').open&&mine()){const by=news(passers());if(by){passed=by;real().me.pos.seen=real().me.pos.up;save();badge()}}
   for(const b of $('top-k').children)b.setAttribute('aria-pressed',b.dataset.k===tab);
-  $('top-n').textContent=!list?'':me?placing(list)||{today:"You're the first today!",week:"You're the first this week!",all:"You're the first!"}[tab]:{today:"Solve today's puzzle to join in!",week:'Solve a daily puzzle to join in!',all:'Solve a puzzle to join in!'}[tab];
+  $('top-n').textContent=!list?'':me?week&&passed||placing(list)||{today:"You're the first today!",week:"You're the first this week!",all:"You're the first!"}[tab]:{today:"Solve today's puzzle to join in!",week:'Solve a daily puzzle to join in!',all:'Solve a puzzle to join in!'}[tab];
   $('top-p').textContent={today:"Scores for today's daily puzzle",week:`Only daily puzzles count. ${left?left===1?'1 day left after today.':left+' days left after today.':'Last day!'}`,all:'Best scores of all puzzles added up'}[tab];
   $('top-l').replaceChildren(...(list||[]).map(r=>{const li=document.createElement('li');li.className=`r${r.rank}${r.me?' me':''}`;li.innerHTML='<i></i><span></span><b></b>';
     const[i,s,b]=li.children;i.textContent=r.rank;s.textContent=r.name+(r.me?' (you)':'');b.textContent=r.score.toLocaleString('en-US');
@@ -533,7 +540,7 @@ function drawTop(text=''){const list=ranks?.[tab],me=list?.some(r=>r.me),week=ta
 async function loadTop(){const day=today(),code=real().me?.code;if(ranks&&(ranks.code!==code||ranks.day!==day))ranks=null;drawTop(ranks?'':'One moment...');
   try{const d=await getTop(day);if(d.code===real().me?.code){ranks=d;drawTop()}}
   catch(e){if($('top').open&&!joined()){$('top').close();kin()}else drawTop(ranks?'These scores may be old. '+e.message:e.message)}}
-function showTop(k='today'){if(!joined()){$('kin-name').value||=real().me?.name||'';return kin()}tab=k;$('top').showModal();loadTop();sync()}
+function showTop(k='today'){if(!joined()){$('kin-name').value||=real().me?.name||'';return kin()}tab=k;passed='';$('top').showModal();loadTop();sync()}
 $('top-k').onclick=e=>{const k=e.target.dataset.k;if(k){tab=k;drawTop($('top-t').textContent.replace('No scores yet.',''))}};
 $('top-close').onclick=()=>$('top').close();
 $('ranks').onclick=()=>{$('set').close();showTop()};
