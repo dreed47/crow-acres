@@ -1,0 +1,353 @@
+"""Crow Acres score server. Standard library only.
+
+Run without arguments to serve. For housekeeping, run inside the container:
+  scores.py family             show the family code
+  scores.py family CODE        change the family code
+  scores.py players            list players
+  scores.py newcode NAME       give a player a new private code
+  scores.py remove NAME        delete a player and all of their scores
+"""
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import sqlite3
+import sys
+import threading
+import time
+import unicodedata
+from contextlib import closing
+from datetime import date, timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+DATA = Path(os.environ.get('CROW_DATA', '/data'))
+DB = DATA / 'scores.db'
+BACKUPS = DATA / 'backups'
+KEEP_BACKUPS = 14
+MAX_BODY = 64 * 1024
+MAX_PLAYERS = 40
+MAX_RESULTS = 100  # in one request
+MAX_SCORE = 20000
+ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'  # no I, L, O or U
+WORDS = ('apple barn berry bird blue brook carrot cedar clover corn creek daisy farm fence field fox garden gate '
+         'goose grass green hay hill honey kite lake lamb leaf maple meadow melon mill moon nest oak orchard owl '
+         'pasture peach pear pine plum pond pony pumpkin rain red robin rose seed silo sky spring star straw stream '
+         'sun tractor tulip turnip wheat willow wind yellow').split()
+EPOCH = date(1970, 1, 1)
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS setting(name TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS player(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE,
+  code_hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, seen INTEGER NOT NULL, save TEXT);
+CREATE TABLE IF NOT EXISTS result(
+  player INTEGER NOT NULL REFERENCES player(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL, puzzle TEXT NOT NULL,
+  score INTEGER NOT NULL, miss INTEGER NOT NULL, ms INTEGER NOT NULL,
+  day INTEGER NOT NULL,       -- the player's own calendar day of the first solve, in days since 1970
+  received INTEGER NOT NULL,
+  PRIMARY KEY(player, kind, puzzle)) WITHOUT ROWID;
+"""
+
+
+class Problem(Exception):
+    """An error the player can read."""
+
+    def __init__(self, status, text):
+        super().__init__(text)
+        self.status = status
+
+
+def connect():
+    db = sqlite3.connect(DB, timeout=10, isolation_level=None)
+    db.row_factory = sqlite3.Row
+    db.execute('PRAGMA foreign_keys=ON')
+    return db
+
+
+def setup():
+    os.umask(0o077)
+    BACKUPS.mkdir(parents=True, exist_ok=True)
+    with closing(connect()) as db:
+        db.execute('PRAGMA journal_mode=WAL')
+        db.executescript(SCHEMA)
+        code = f'{secrets.choice(WORDS)}-{secrets.choice(WORDS)}-{secrets.randbelow(900) + 100}'
+        db.execute("INSERT OR IGNORE INTO setting VALUES('family', ?)", (code,))
+
+
+def plain(text):
+    """A family code without case, spaces or dashes."""
+    return re.sub(r'[^a-z0-9]', '', text.lower())
+
+
+def private(text):
+    """A private code as printed on the phone, with look-alike letters fixed, or None."""
+    code = re.sub(r'[\s-]', '', text).upper().translate(str.maketrans('OIL', '011'))
+    return code if len(code) == 12 and all(c in ALPHABET for c in code) else None
+
+
+def hashed(code):
+    # The codes are 60 random bits, so a plain fast hash is enough.
+    return hashlib.sha256(code.encode()).hexdigest()
+
+
+def clean_name(text):
+    name = ' '.join(unicodedata.normalize('NFC', text).split())
+    if not 1 <= len(name) <= 14:
+        raise Problem(400, 'Use a name with 1 to 14 letters.')
+    if not all(c.isalnum() or unicodedata.category(c) == 'Mn' or c in " .'’-" for c in name) or not name[0].isalnum():
+        raise Problem(400, 'Use only letters and numbers in the name.')
+    return name
+
+
+def text_field(data, key):
+    value = data.get(key)
+    if not isinstance(value, str) or len(value) > 100:
+        raise Problem(400, 'Something is missing. Try again.')
+    return value
+
+
+class Tries:
+    """Counts wrong family codes, for each address and in total."""
+
+    def __init__(self, each=10, total=200, window=900):
+        self.each, self.total, self.window = each, total, window
+        self.log, self.lock = [], threading.Lock()
+
+    def check(self, who):
+        with self.lock:
+            since = time.monotonic() - self.window
+            self.log = [x for x in self.log if x[0] > since]
+            if len(self.log) >= self.total or sum(w == who for _, w in self.log) >= self.each:
+                raise Problem(429, 'Too many tries. Wait 15 minutes.')
+
+    def wrong(self, who):
+        with self.lock:
+            self.log.append((time.monotonic(), who))
+
+
+tries = Tries()
+
+
+def join(db, data, who):
+    tries.check(who)
+    family = db.execute("SELECT value FROM setting WHERE name='family'").fetchone()[0]
+    if not hmac.compare_digest(plain(text_field(data, 'family')), plain(family)):
+        tries.wrong(who)
+        raise Problem(403, "That family code isn't right.")
+    name, code, now = clean_name(text_field(data, 'name')), private(text_field(data, 'code')), int(time.time())
+    if not code:
+        raise Problem(400, 'Something is missing. Try again.')
+    # The phone makes the private code, so a join that is sent twice still gives one player.
+    row = db.execute('SELECT id FROM player WHERE code_hash=?', (hashed(code),)).fetchone()
+    try:
+        if row:
+            db.execute('UPDATE player SET name=?, name_key=? WHERE id=?', (name, name.casefold(), row['id']))
+        elif db.execute('SELECT count(*) FROM player').fetchone()[0] >= MAX_PLAYERS:
+            raise Problem(403, 'The family is full.')
+        else:
+            db.execute('INSERT INTO player(name, name_key, code_hash, created, seen) VALUES(?,?,?,?,?)',
+                       (name, name.casefold(), hashed(code), now, now))
+    except sqlite3.IntegrityError:
+        raise Problem(409, 'That name is taken. Pick another one.') from None
+    return {'name': name}
+
+
+def whole(value, low, high):
+    return type(value) is int and low <= value <= high
+
+
+def good_result(r, today):
+    """Checks one result. Returns a row to store, or None when it can't be real."""
+    if not isinstance(r, dict):
+        return None
+    kind, puzzle, day = r.get('kind'), r.get('puzzle'), r.get('day')
+    if not (isinstance(kind, str) and isinstance(puzzle, str) and whole(day, today - 400, today + 1)
+            and whole(r.get('score'), 0, MAX_SCORE) and whole(r.get('miss'), 0, 1000)):
+        return None
+    if kind == 'level':
+        ok = re.fullmatch(r'[0-9]{1,3}', puzzle)
+    elif kind == 'day':
+        ok = re.fullmatch(r'[0-9]{5}', puzzle) and int(puzzle) <= day <= int(puzzle) + 1
+    else:
+        ok = kind == 'hol' and re.fullmatch(r'(winter|valentine|easter|july4|halloween|harvest)20[0-9]{2}-[0-4]', puzzle)
+    ms = r.get('ms')
+    return (kind, puzzle, r['score'], r['miss'], ms if whole(ms, 0, 10 ** 9) else 10 ** 9, day) if ok else None
+
+
+def merged(old, new):
+    """Keeps everything a player has earned, even when an older phone saves last."""
+    if not isinstance(old, dict):
+        return new
+    out = dict(new)
+    for key in ('done', 'fits'):
+        a, b = old.get(key), new.get(key)
+        if isinstance(a, list) and isinstance(b, list):
+            out[key] = b + [x for x in a if x not in b]
+    a, b = old.get('hols'), new.get('hols')
+    if isinstance(a, dict) and isinstance(b, dict):
+        out['hols'] = {k: (b.get(k) or []) + [x for x in a.get(k) or [] if x not in (b.get(k) or [])] for k in {**a, **b}}
+    return out
+
+
+def player(db, code):
+    code = private(code or '')
+    row = code and db.execute('SELECT * FROM player WHERE code_hash=?', (hashed(code),)).fetchone()
+    if not row:
+        raise Problem(401, "That code isn't right. Check each letter.")
+    return row
+
+
+def sync(db, data, who, code):
+    results, save = data.get('results', []), data.get('save')
+    if not isinstance(results, list) or len(results) > MAX_RESULTS or not isinstance(save, (dict, type(None))):
+        raise Problem(400, 'Bad request.')
+    now = int(time.time())
+    rows = [r for r in (good_result(r, now // 86400) for r in results) if r]
+    db.execute('BEGIN IMMEDIATE')  # reading and writing the save must not mix with another request
+    try:
+        me = player(db, code)
+        for row in rows:
+            # Levels keep the best score. Daily and holiday puzzles count the first time only.
+            db.execute("""INSERT INTO result VALUES(?,?,?,?,?,?,?,?) ON CONFLICT DO UPDATE
+                SET score=excluded.score, miss=excluded.miss, ms=excluded.ms
+                WHERE kind='level' AND (excluded.score>score OR excluded.score=score AND excluded.ms<ms)""",
+                       (me['id'], *row, now))
+        if save:
+            save = json.dumps(merged(json.loads(me['save'] or 'null'), save), separators=(',', ':'))
+            if len(save) > MAX_BODY:
+                raise Problem(413, 'Too much to save.')
+        db.execute('UPDATE player SET seen=?, save=coalesce(?, save) WHERE id=?', (now, save or None, me['id']))
+        db.execute('COMMIT')
+    except BaseException:
+        db.execute('ROLLBACK')
+        raise
+    return {'name': me['name']}
+
+
+def restore(db, data, who, code):
+    me = player(db, code)
+    return {'name': me['name'], 'save': json.loads(me['save'] or 'null')}
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+    server_version, sys_version = 'crow', ''
+    timeout = 15
+
+    def do_GET(self):
+        self.reply(*((200, {'ok': True}) if self.path == '/api/health' else (404, {'error': 'Not found.'})))
+
+    def do_POST(self):
+        try:
+            self.reply(200, self.answer())
+        except Problem as e:
+            self.close_connection = True  # the body may be unread
+            self.reply(e.status, {'error': str(e)})
+        except (ConnectionError, TimeoutError):
+            self.close_connection = True
+        except Exception as e:  # keep player data out of the log
+            print('error', self.path, type(e).__name__, flush=True)
+            self.close_connection = True
+            self.reply(500, {'error': 'The server has a problem. Try again later.'})
+
+    def answer(self):
+        size = self.headers.get('Content-Length', '')
+        if not re.fullmatch(r'[0-9]{1,9}', size) or self.headers.get_content_type() != 'application/json':
+            raise Problem(400, 'Bad request.')
+        if int(size) > MAX_BODY:
+            raise Problem(413, 'Too much to save.')
+        body = self.rfile.read(int(size))
+        try:
+            data = json.loads(body)
+        except (ValueError, RecursionError):
+            data = None
+        if not isinstance(data, dict):
+            raise Problem(400, 'Bad request.')
+        who = self.headers.get('X-Real-IP', '')
+        code = self.headers.get('Authorization', '').removeprefix('Bearer ')
+        with closing(connect()) as db:
+            if self.path == '/api/join':
+                return join(db, data, who)
+            if self.path == '/api/sync':
+                return sync(db, data, who, code)
+            if self.path == '/api/restore':
+                return restore(db, data, who, code)
+        raise Problem(404, 'Not found.')
+
+    def reply(self, status, data):
+        body = json.dumps(data).encode()
+        self.send_response(status)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Content-Length', str(len(body)))
+        if self.close_connection:
+            self.send_header('Connection', 'close')
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+def backup(day=None):
+    """Writes today's copy, unless it exists, and drops the oldest copies."""
+    file = BACKUPS / f'scores-{day or date.today()}.db'
+    if not file.exists():
+        part = file.with_suffix('.part')
+        part.unlink(missing_ok=True)
+        with closing(connect()) as db, closing(sqlite3.connect(part)) as copy:
+            db.backup(copy)
+            if copy.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
+                raise RuntimeError('bad backup')
+        part.rename(file)
+    for old in sorted(BACKUPS.glob('scores-*.db'))[:-KEEP_BACKUPS]:
+        old.unlink()
+
+
+def backup_daily():
+    while True:
+        try:
+            backup()
+        except Exception as e:
+            print('backup failed', type(e).__name__, e, flush=True)
+        time.sleep(3600)
+
+
+def command(args):
+    with closing(connect()) as db:
+        if args[0] == 'family':
+            if len(args) == 2:
+                if len(plain(args[1])) < 8:
+                    sys.exit('Use at least 8 letters or numbers.')
+                db.execute("UPDATE setting SET value=? WHERE name='family'", (args[1],))
+            return print(db.execute("SELECT value FROM setting WHERE name='family'").fetchone()[0])
+        if args == ['players']:
+            for r in db.execute("""SELECT name, seen, (SELECT count(*) FROM result WHERE player=player.id) AS n
+                                   FROM player ORDER BY name_key"""):
+                print(f"{r['name']}: {r['n']} results, last seen {EPOCH + timedelta(seconds=r['seen'])}")
+            return None
+        if len(args) == 2 and args[0] in ('newcode', 'remove'):
+            key = clean_name(args[1]).casefold()
+            if args[0] == 'remove':
+                done = db.execute('DELETE FROM player WHERE name_key=?', (key,)).rowcount
+                text = 'Removed.'
+            else:
+                code = ''.join(secrets.choice(ALPHABET) for _ in range(12))
+                done = db.execute('UPDATE player SET code_hash=? WHERE name_key=?', (hashed(code), key)).rowcount
+                text = '-'.join(code[i:i + 4] for i in (0, 4, 8))
+            return print(text) if done else sys.exit('No player has that name.')
+    sys.exit(__doc__)
+
+
+if __name__ == '__main__':
+    if len(sys.argv) > 1:
+        command(sys.argv[1:])
+    else:
+        setup()
+        threading.Thread(target=backup_daily, daemon=True).start()
+        server = ThreadingHTTPServer(('', int(os.environ.get('PORT', 8000))), Handler)
+        server.daemon_threads = True
+        server.serve_forever()

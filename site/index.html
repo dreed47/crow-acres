@@ -54,6 +54,8 @@ h1{font-size:24px;font-weight:800;line-height:1.1;margin:0;text-align:center}h1 
 #daily{position:relative;font-size:17px;padding:0 13px;min-height:0}#daily::before{content:"";position:absolute;inset:-6px 0}#daily svg{width:26px;height:26px}.new::after{content:"";position:absolute;top:-3px;right:-1px;width:14px;height:14px;border-radius:50%;background:#cf2f36;border:2px solid var(--bg)}
 #day{text-align:center}#day p{margin:0 0 6px;text-wrap:balance}#day-n{font-size:21px;font-weight:800}
 #week{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#week li{margin:0;padding:7px 0 5px;border-radius:12px;background:var(--soft);font-size:15px;font-weight:800}#week svg{display:block;width:30px;height:30px;margin:0 auto 3px}#week li:not(.on) .crow{filter:grayscale(1);opacity:.25}#week .on{background:#2c7d3b;color:#fff}#week .now{outline:3px solid var(--go)}
+#kin{text-align:center}#kin p{margin:0 0 12px;text-wrap:balance}#kin-t{font-weight:800}#kin-t:empty{display:none!important}#kin label{display:block;text-align:left;margin-bottom:12px}#kin form,#kin-copy,#kin-yes{margin-bottom:12px}
+input{display:block;width:100%;min-height:52px;margin-top:4px;padding:0 14px;border:2px solid light-dark(#8d7268,#b39ca3);border-radius:14px;background:var(--soft);color:var(--ink);font:800 19px Nunito,system-ui,sans-serif;-webkit-user-select:text;user-select:text}#kin-show{display:block;margin:0 0 12px;padding:14px 4px;border-radius:14px;background:var(--soft);font-size:clamp(19px,6.4vw,25px);font-weight:800;white-space:nowrap;-webkit-user-select:text;user-select:text}
 #day button+button,.foot button{margin-top:10px}#day-close,#day-back,.foot button{width:100%}
 #hol{text-align:center}#hol p,#fits p{margin:0 0 6px;text-wrap:balance}#hol h2 svg{width:52px;height:52px;margin:0 auto 4px}
 #hol-n{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}#hol-n button{padding:5px 0 3px;font-size:18px}#hol-n svg{width:32px;height:32px;margin:0 auto 1px}#hol-n button:not(.done) svg{filter:grayscale(1);opacity:.4}#hol-n .done{background:#2c7d3b;color:#fff}#hol-n .now{outline:3px solid var(--go)}
@@ -150,6 +152,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <button class="wide sw" id="lives" role="switch" aria-checked="true"><span>Corn<small>Three wrong crows end the level</small></span><i></i></button>
 <button class="wide sw" id="auto" role="switch" aria-checked="false"><span>Assist<small>Fades an X onto squares your crows rule out</small></span><i></i></button>
 <button class="wide sw" id="sound" role="switch" aria-checked="true"><span>Sound<small>Soft taps and tunes</small></span><i></i></button>
+<button class="wide" id="fam">Play with family</button>
 <button class="wide" id="dress">Crow outfits</button>
 <button class="wide" id="learn">Play the lesson</button>
 <button class="wide" id="clear">Start this level over</button>
@@ -157,7 +160,13 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <h3>Helpers</h3><ul><li><b>Hint</b> shows your next step and why. Win a level with no mistakes to earn one.</li><li><b>Crow</b> places a crow for you. Solve 10 new levels to earn one.</li></ul>
 <h3>Daily puzzle</h3><ul><li>A new puzzle every day. Monday is small, Sunday is big.</li><li>Solve it 7 days in a row to earn 3 hints.</li></ul>
 <h3>Holiday puzzles</h3><ul><li>5 special puzzles, 6 times a year. A holiday button shows up next to Settings.</li><li>Solve 3 to win an outfit for your crows. Solve all 5 to win another.</li></ul>
+<h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can play without internet. Scores go out later.</li></ul>
 <button class="close" id="set-close">Close</button></dialog>
+<dialog id="kin" aria-labelledby="kin-h"><h2 id="kin-h"></h2><p id="kin-p"></p>
+<form id="kin-join"><label>Your name<input id="kin-name" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" required></label><label>Family code<input id="kin-fam" maxlength="60" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" required></label><button class="close">Join</button></form>
+<form id="kin-find"><label>Private code<input id="kin-code" maxlength="30" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" required></label><button class="close">Find my game</button></form>
+<b id="kin-show"></b><button class="close" id="kin-copy">Copy code</button><button class="close" id="kin-yes">Yes, use it</button>
+<p id="kin-t" role="status"></p><div class="foot"><button id="kin-swap"></button><button id="kin-close">Close</button></div></dialog>
 <dialog id="day" aria-labelledby="day-h"><h2 id="day-h">Daily puzzle</h2><p id="day-d"></p><p id="day-n"></p><ul id="week"></ul><p id="day-t"></p><button class="close" id="day-go"></button><button id="day-back">Back to levels</button><button id="day-close">Close</button></dialog>
 <dialog id="hol" aria-labelledby="hol-h"><h2><svg aria-hidden="true"><use/></svg><span id="hol-h"></span></h2><p id="hol-d"></p><div id="hol-n"></div><div id="prize"></div><button class="close" id="hol-go"></button><div class="foot"><button id="hol-fits">Crow outfits</button><button id="hol-back">Back to levels</button><button id="hol-close">Close</button></div></dialog>
 <dialog id="fits" aria-labelledby="fits-h"><h2 id="fits-h">Crow outfits</h2><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#crow"/></svg><p id="fit-t" role="status"></p><div id="fit-l"></div><div class="foot"><button class="close" id="fits-close">Close</button></div></dialog>
@@ -215,8 +224,13 @@ function hand(q){$('board').querySelector('.hand')?.remove();if(!q||q.go)return;
   const x=i=>(i%4+.5)*25+'%',y=i=>((i/4|0)+.55)*25+'%',a=left[0],b=left.at(-1);
   $('board').insertAdjacentHTML('beforeend',`<svg class="hand ${q.crow!==undefined?'twice':q.tap||a===b?'':'swipe'}" style="--x:${x(a)};--y:${y(a)};--x2:${x(b)};--y2:${y(b)}" aria-hidden="true"><use href="#hand-i"/></svg>`)}
 // g holds one number per square: 0 empty, 1 X, 2 crow, 3 wrong crow
-let st={lv:0,done:[],auto:false,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2,sound:true,day:null,streak:{last:0,n:0},hol:null,hols:{},fits:[],hat:null,neck:null},info,sol,undo=[],won=false,cells=[],tip=null,last=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(home?{...home,...opts()}:st))}catch{}};
+// ms is the time spent on the board. me is the family player, q holds results the score server has not seen yet.
+const blank=()=>({lv:0,done:[],auto:false,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2,sound:true,day:null,streak:{last:0,n:0},hol:null,hols:{},fits:[],hat:null,neck:null,ms:0,me:null,q:[]});
+let st=blank(),info,sol,undo=[],won=false,cells=[],tip=null,last=null;
+let wrote=null;
+const save=()=>{const s=JSON.stringify(home?{...home,...opts()}:st);try{localStorage.setItem(KEY,s);wrote=s}catch{}};
+// False when the game was played in another tab since: this tab must not write its older game over it
+const mine=()=>{try{return localStorage.getItem(KEY)===wrote}catch{return true}};
 const opts=()=>({auto:st.auto,lives:st.lives,sound:st.sound}); // switches also change during the lesson
 const crows=()=>st.g.flatMap((v,i)=>v===2?[i]:[]);
 const say=t=>$('msg').textContent=t;
@@ -257,7 +271,7 @@ const unit=k=>{const n=info.n;return k<n?'Row '+(k+1):k<2*n?'Column '+(k-n+1):FI
 $('win').addEventListener('close',()=>$('conf').replaceChildren());
 let party; // timer that opens the win screen
 function load(lv,keep){st.lv=lv;const daily=st.day!=null,hol=st.hol,[map,free]=(daily?DAILY[st.day%DAILY.length]:hol?holMap(hol):LEVELS[lv]??LESSON).split('.');info=makeInfo([...map].map(Number));sol=new Set(logic(info).map(x=>x[0]));const n=info.n;
-  if(!keep||!Array.isArray(st.g)||st.g.length!==n*n){st.g=Array(n*n).fill(0);st.corn=3;st.miss=st.run=st.score=0;if(free)st.g[free]=2}
+  if(!keep||!Array.isArray(st.g)||st.g.length!==n*n){st.g=Array(n*n).fill(0);st.corn=3;st.miss=st.run=st.score=st.ms=0;if(free)st.g[free]=2}
   st.g=st.g.map((v,i)=>v===2&&!sol.has(i)?1:v); // boards saved before corn could hold wrong crows
   undo=[];tip=last=null;won=crows().length===n;$('title').textContent=lv<0?'Lesson':daily?'Daily puzzle':hol?`${event(hol.id).tag} ${hol.k+1}`:'Level '+(lv+1);$('next').textContent=nextText();$('need').textContent=n;
   $('board').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;$('board').style.gap=n>6?'3px':'4px';
@@ -265,21 +279,21 @@ function load(lv,keep){st.lv=lv;const daily=st.day!=null,hol=st.hol,[map,free]=(
   cells=[...$('board').children];say(won?'Every crow has a home!':free&&crows().length===1?'One crow is already home. Find the rest.':RULES);draw();save();clearTimeout(party);$('win').close();$('fx').replaceChildren();$('conf').replaceChildren();wave();if(st.corn<1)$('out').showModal()}
 // Daily puzzle. st.day is the day being played, or null in a normal level. The other board waits in st.level or st.daily.
 const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
-const board=()=>({g:st.g,corn:st.corn,miss:st.miss,run:st.run,score:st.score});
+const board=()=>({g:st.g,corn:st.corn,miss:st.miss,run:st.run,score:st.score,ms:st.ms});
 const atLevel=()=>st.day==null&&!st.hol;
 const nextText=()=>st.lv<0?home.day!=null?'Play the daily':home.hol?'Keep playing':'Play level '+(home.lv+1):atLevel()?'Next level':st.hol&&nextHol(st.hol)>=0?'Next puzzle':'Back to levels';
 // Sets the current board aside before another one opens
 function park(){if(st.day!=null)st.daily={day:st.day,board:board()};else if(st.hol)st.holb={...st.hol,board:board()};else st.level=board()}
 const streak=()=>st.streak.last>=today()-1?st.streak.n:0;
 function toDaily(){const t=today();if(st.day===t)return;park();
-  Object.assign(st,{g:null},st.daily?.day===t?st.daily.board:{},{day:t,hol:null});load(st.lv,true)}
-function toLevel(){park();Object.assign(st,{g:null},st.level,{day:null,hol:null});load(st.lv,true)}
+  Object.assign(st,{g:null,ms:0},st.daily?.day===t?st.daily.board:{},{day:t,hol:null});load(st.lv,true)}
+function toLevel(){park();Object.assign(st,{g:null,ms:0},st.level,{day:null,hol:null});load(st.lv,true)}
 // A puzzle left half done just before midnight can still be finished. Otherwise a new day brings the new puzzle.
 function newDay(){if(st.streak.last>today()+1)st.streak={last:0,n:0}; // the phone's clock was wrong
   if(les===null&&st.day!=null&&(st.day>today()+1||st.day<today()&&(won||st.day<today()-1||!st.g.some(v=>v===1||v===3)&&!st.score)))toDaily();else draw();
   if($('day').open){$('day').close();showDay()}
   if($('hol').open){$('hol').close();if(season())showHol()}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)newDay()});
+document.addEventListener('visibilitychange',()=>{if(!mine())return document.hidden||location.reload();if(document.hidden)save();else newDay();sync()});
 // Returns true the first time a day is solved
 function solvedDay(){const s=st.streak;if(st.day<=s.last)return false;st.streak={last:st.day,n:st.day===s.last+1?s.n+1:1};return true}
 const days=n=>n===1?'1 day':n+' days';
@@ -312,7 +326,7 @@ const nextHol=h=>[1,2,3,4,5].map(j=>((h.k??-1)+j)%5).find(k=>!solvedHol(h).inclu
 function holMap({id,y,k}){let g=[...HOLIDAY[EVENTS.indexOf(event(id))*5+k]];const n=Math.sqrt(g.length);for(let q=y%4;q--;)g=g.map((_,i)=>g[(n-1-i%n)*n+(i/n|0)]);return g.join('')}
 const sameHol=(a,b)=>a&&b&&a.id===b.id&&a.y===b.y&&a.k===b.k;
 function toHol(h){if(sameHol(st.hol,h)){if(won)load(st.lv);return}
-  park();Object.assign(st,{g:null},sameHol(st.holb,h)&&!solvedHol(h).includes(h.k)?st.holb.board:{},{day:null,hol:h});load(st.lv,true)}
+  park();Object.assign(st,{g:null,ms:0},sameHol(st.holb,h)&&!solvedHol(h).includes(h.k)?st.holb.board:{},{day:null,hol:h});load(st.lv,true)}
 const model=f=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#crow-b"/>${slot(f)==='neck'?`<use href="#f-${f}"/>`:''}<use href="#crow-p"/><use href="#crow-k"/>${slot(f)==='hat'?`<use href="#f-${f}"/>`:''}</svg>`;
 function wear(){for(const[id,f]of[['wear-h',st.hat],['wear-n',st.neck]])$(id).innerHTML=f?`<use href="#f-${f}"/>`:''} // every crow on screen follows
 function showHol(){const s=season();if(!s)return showFits();const h={id:s.e.id,y:s.y},did=solvedHol(h),left=s.z-today(),k=st.hol?.id===h.id&&st.hol.y===h.y&&!won?st.hol.k:nextHol(h);
@@ -373,6 +387,7 @@ function celebrate(title,text,got=[]){$('next').textContent=nextText();$('win-h'
   $('got').innerHTML=got.map(g=>/^\d/.test(g)?`<span>${icon(/hint/.test(g)?'bulb':'crow')}+${g}</span>`:`<span>${g}</span>`).join('');$('win-go').textContent=les===null&&atLevel()?'Level '+(following()+1):$('next').textContent;
   party=setTimeout(()=>{if(!won||document.querySelector('dialog[open]'))return;$('win').showModal();confetti();play('win')},1300)}
 function win(){won=true;const got=[];if(les!==null){celebrate('You did it!','You know every rule! In a real level, a wrong crow costs 1 of your 3 corn.');return say('You know every rule! In a real level, a wrong crow costs 1 of your 3 corn.')}
+  record();
   if(st.day!=null){const first=solvedDay(),n=streak(),how=st.miss?`Solved with ${st.miss} mistake${st.miss>1?'s':''}.`:'No mistakes.';
     if(first&&!st.miss){st.hints++;got.push('1 hint')}
     if(first&&n&&n%7===0){st.hints+=3;got.push('3 hints')}
@@ -437,10 +452,56 @@ $('next').onclick=$('win-go').onclick=()=>{if(les!==null)leave();else if(atLevel
 $('pick').onclick=()=>{$('levels').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-label="Level ${i+1}${st.done.includes(i)?', solved':''}" class="${st.done.includes(i)?'done':''} ${i===st.lv&&atLevel()?'now':''}">${i+1}</button>`).join('');$('dlg').showModal();$('levels').querySelector(`[data-l="${Math.max(st.lv,0)}"]`).scrollIntoView({block:'center'})};
 $('levels').onclick=e=>{const b=e.target.closest('button');if(b){$('dlg').close();if(les!==null)leave();if(!atLevel())toLevel();if(+b.dataset.l!==st.lv||won)load(+b.dataset.l)}};
 $('close').onclick=()=>$('dlg').close();
+// Family play. The game never waits for the score server: results queue up in st.q and go out when they can.
+const real=()=>home||st; // the lesson sets the real game aside
+setInterval(()=>{if(!document.hidden&&!won&&les===null&&st.corn>0)st.ms+=1000},1000);
+function record(){const[kind,puzzle]=st.day!=null?['day',st.day]:st.hol?['hol',`${st.hol.id}${st.hol.y}-${st.hol.k}`]:['level',st.lv];
+  const x={kind,puzzle:''+puzzle,score:st.score,miss:st.miss,ms:st.ms,day:today()},old=st.q.find(o=>o.kind===kind&&o.puzzle===x.puzzle);
+  if(!old||kind==='level'&&x.score>old.score)st.q=[...st.q.filter(o=>o!==old),x].slice(-500);
+  setTimeout(sync)} // after place() has saved the board
+async function api(path,body,code){let r;
+  try{r=await fetch('api/'+path,{method:'POST',headers:{'content-type':'application/json',...code&&{authorization:'Bearer '+code}},body:JSON.stringify(body),keepalive:document.hidden,cache:'no-store',signal:AbortSignal.timeout?.(15000)})}catch{throw Error("Can't reach the server. Check your internet and try again.")}
+  const d=await r.json().catch(()=>null);if(r.ok&&d)return d;
+  throw Object.assign(Error(d?.error||'The server is busy. Try again later.'),{status:d?r.status:0})}
+let busy=false,again=false,sent='';
+async function sync(){const g=real(),me=g.me;if(!me||me.off||navigator.onLine===false||!mine())return;if(busy){again=true;return}
+  const{me:_,q,pend,...copy}=g,part=q.slice(0,100),now=JSON.stringify(copy);if(!part.length&&now===sent)return;busy=true;again=false;let ok=false;
+  try{const d=await api('sync',{results:part,save:copy},me.code),h=real();if(h.me===me){ok=true;sent=now;me.name=d.name;h.q=h.q.filter(x=>!part.includes(x))}}
+  catch(e){if(e.status===401&&real().me===me)me.off=true}
+  busy=false;if(!mine())return;if($('kin').open&&view==='me')kin();save();if(ok&&(again||real().q.length))sync()}
+addEventListener('online',()=>sync());
+const pretty=c=>c.match(/.{4}/g).join('-');
+let view,found;
+function kin(v,text=''){const g=real(),me=g.me;view=v??(me&&!me.off?'me':'join');const is=(...a)=>a.includes(view);
+  $('kin-h').textContent=is('me')?`Hello, ${me.name}!`:is('find')?'Get my game back':is('sure')?`Welcome back, ${found.name}!`:'Play with family';
+  const n=found?.save?.done.length||0,lv=k=>k===1?'1 level':k+' levels';
+  $('kin-p').textContent=is('me')?'This is your private code. Keep it safe and secret. On a new phone, it brings back your name, levels and outfits.'
+    :is('find')?'Type the private code from your old phone.'
+    :is('sure')?`Your game has ${lv(n)} solved. It takes the place of the game on this phone, which has ${lv(g.done.length)} solved.`
+    :me?.off?'The server no longer knows this phone. Join again to keep sharing your scores.':'Pick a name and type the family code. No email, no password.';
+  $('kin-join').hidden=!is('join');$('kin-find').hidden=!is('find');$('kin-show').hidden=$('kin-copy').hidden=!is('me');$('kin-yes').hidden=!is('sure');
+  $('kin-show').textContent=is('me')?pretty(me.code):'';$('kin-copy').textContent='Copy code';
+  $('kin-swap').hidden=is('me');$('kin-swap').textContent=is('join')?'I have a private code':'Back';
+  $('kin-t').textContent=text||(is('me')?g.q.length?`${g.q.length===1?'1 score':g.q.length+' scores'} waiting for internet.`:'Your scores are saved.':'');
+  if(!$('kin').open)$('kin').showModal()}
+// Runs a request with the form's button switched off, and shows what went wrong
+async function ask(form,job){const b=form.querySelector('button');if(b.disabled)return;b.disabled=true;$('kin-t').textContent='One moment...';
+  try{await job()}catch(e){$('kin-t').textContent=e.message}b.disabled=false}
+const makeCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'0123456789ABCDEFGHJKMNPQRSTVWXYZ'[b&31]).join('');
+$('kin-join').onsubmit=e=>{e.preventDefault();ask(e.target,async()=>{const code=real().me?.code||(real().pend??=makeCode());save(); // kept, so a second try is still the same player
+  const{name}=await api('join',{name:$('kin-name').value,family:$('kin-fam').value,code});const g=real();g.me={name,code};delete g.pend;sent='';save();$('kin-fam').value='';kin('me',`You're in!`);sync()})};
+$('kin-find').onsubmit=e=>{e.preventDefault();ask(e.target,async()=>{const code=$('kin-code').value.toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1'),d=await api('restore',{},code);
+  if(d.save&&!(LEVELS[d.save.lv]&&Array.isArray(d.save.done)))throw Error("This game can't be read. Update the app and try again.");found={...d,code};if(view==='find')kin('sure')})};
+$('kin-yes').onclick=()=>{const{name,save:s,code}=found;st={...blank(),...s,taught:true,me:{name,code},q:[]};les=home=found=null;sent='';$('kin-code').value='';$('kin').close();resume();say(`Welcome back, ${name}!`)};
+$('kin-swap').onclick=()=>kin(view==='join'?'find':view==='sure'?'find':'join');
+$('kin-copy').onclick=async()=>{try{await navigator.clipboard.writeText(pretty(real().me.code));$('kin-copy').textContent='Copied!'}catch{$('kin-t').textContent='Copying is blocked here. Write the code down.'}};
+$('kin-close').onclick=()=>$('kin').close();
+$('fam').onclick=()=>{$('set').close();$('kin-name').value||=real().me?.name||'';kin();sync()};
 $('gear').onclick=()=>$('set').showModal();
 $('set-close').onclick=()=>$('set').close();
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&LEVELS[s.lv]&&Array.isArray(s.done))st={...st,helps:2+Math.floor(s.done.length/10),...s}}catch{}
-const hot=window.claude?.hot,start=x=>{if(x?.st&&LEVELS[x.st.lv])st={...st,...x.st};if(st.hol&&!event(st.hol.id))st.hol=null;wear();load(st.lv,true);newDay();if(!st.taught&&!st.done.length&&!st.g.some(Boolean))learn()};
+try{const s=JSON.parse(wrote=localStorage.getItem(KEY));if(s&&LEVELS[s.lv]&&Array.isArray(s.done))st={...st,helps:2+Math.floor(s.done.length/10),...s}}catch{}
+function resume(){if(st.hol&&!event(st.hol.id))st.hol=null;wear();load(st.lv,true);newDay()}
+const hot=window.claude?.hot,start=x=>{if(x?.st&&LEVELS[x.st.lv])st={...st,...x.st};resume();if(!st.taught&&!st.done.length&&!st.g.some(Boolean))learn();sync()};
 hot?.snapshot?.(()=>({st:home||st}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }

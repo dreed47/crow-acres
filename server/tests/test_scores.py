@@ -1,0 +1,166 @@
+"""Runs the score server against a temporary folder. Run: python3 -m unittest discover -s server/tests"""
+import http.client
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+
+TEMP = tempfile.TemporaryDirectory()
+os.environ['CROW_DATA'] = TEMP.name
+sys.path.insert(0, str(Path(__file__).parent.parent))
+import scores  # noqa: E402
+
+A, B, C = 'AAAABBBBCCCC', 'DDDDEEEEFFFF', '000011112222'
+TODAY = int(time.time()) // 86400
+
+
+class Server(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        assert scores.DB.is_relative_to(TEMP.name) and scores.BACKUPS.is_relative_to(TEMP.name)
+        scores.setup()
+        cls.server = scores.ThreadingHTTPServer(('127.0.0.1', 0), scores.Handler)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+
+    def setUp(self):
+        with scores.closing(scores.connect()) as db:
+            db.execute('DELETE FROM player')
+            db.execute("UPDATE setting SET value='Barn-fox-123'")
+        scores.tries = scores.Tries()
+
+    def post(self, path, data, code='', ip='1.1.1.1', raw=None, **headers):
+        link = http.client.HTTPConnection('127.0.0.1', self.server.server_port, timeout=5)
+        link.request('POST', '/api/' + path, raw if raw is not None else json.dumps(data),
+                     {'Content-Type': 'application/json', 'X-Real-IP': ip, 'Authorization': 'Bearer ' + code, **headers})
+        r = link.getresponse()
+        out = r.status, json.loads(r.read())
+        link.close()
+        return out
+
+    def join(self, name='Dave', code=A, family='barn fox 123', **k):
+        return self.post('join', {'name': name, 'code': code, 'family': family}, **k)
+
+    def rows(self, what='kind, puzzle, score, miss, ms, day'):
+        with scores.closing(scores.connect()) as db:
+            return [tuple(r) for r in db.execute(f'SELECT {what} FROM result ORDER BY 1, 2')]
+
+    def result(self, **k):
+        return {'kind': 'level', 'puzzle': '4', 'score': 3000, 'miss': 0, 'ms': 5000, 'day': TODAY, **k}
+
+    def test_join(self):
+        self.assertEqual(self.join('  Dave   R '), (200, {'name': 'Dave R'}))
+        self.assertEqual(self.join('Dave R')[0], 200)  # sent twice
+        self.assertEqual(self.join('dave r', B)[0], 409)
+        self.assertEqual(self.join('Zoë', B)[0], 200)
+        self.assertEqual(self.join('Sam', C, 'barn-fox-124')[0], 403)
+        for bad in ('', ' ', 'x' * 15, '<b>', 'a\u202eb', '😀', 5, None):
+            self.assertEqual(self.join(bad, C)[0], 400, bad)
+        for bad in ('', 'short', 'U' * 12, None):
+            self.assertEqual(self.join('Sam', bad)[0], 400, bad)
+
+    def test_codes_are_not_stored(self):
+        self.join()
+        with scores.closing(scores.connect()) as db:
+            self.assertNotIn(A, str([tuple(r) for r in db.execute('SELECT * FROM player')]))
+
+    def test_wrong_family_code_limit(self):
+        for _ in range(10):
+            self.assertEqual(self.join(family='nope')[0], 403)
+        self.assertEqual(self.join()[0], 429)
+        self.assertEqual(self.join(ip='2.2.2.2')[0], 200)
+        self.assertEqual(self.post('sync', {}, A)[0], 200)  # players already in are not locked out
+
+    def test_full(self):
+        for i in range(scores.MAX_PLAYERS):
+            self.assertEqual(self.join(f'P{i}', f'{i:012d}')[0], 200)
+        self.assertEqual(self.join('Late', A)[0], 403)
+
+    def test_results(self):
+        self.join()
+        sync = lambda *r: self.assertEqual(self.post('sync', {'results': list(r)}, A)[0], 200)
+        day, hol = self.result(kind='day', puzzle=str(TODAY)), self.result(kind='hol', puzzle='winter2026-3')
+        sync(self.result(), day, hol)
+        sync(self.result(), day, hol)
+        self.assertEqual(len(self.rows()), 3)
+        sync(self.result(score=2000), self.result(score=4000, miss=1, day=TODAY + 1), {**day, 'score': 9000}, {**hol, 'score': 9000})
+        self.assertEqual({r[0]: r[2] for r in self.rows()}, {'level': 4000, 'day': 3000, 'hol': 3000})
+        self.assertEqual(self.rows()[-1][-1], TODAY)
+        sync(self.result(score=4000, ms=4000))
+        self.assertEqual(self.rows()[-1][4], 4000)
+
+    def test_bad_results_are_dropped(self):
+        self.join()
+        bad = [None, 5, {}, self.result(score=-1), self.result(score=10 ** 6), self.result(score='1'), self.result(score=True),
+               self.result(score=1.5), self.result(puzzle='x'), self.result(puzzle=4), self.result(kind='boss'), self.result(kind=[]),
+               self.result(day=TODAY + 2), self.result(day=1), self.result(kind='day', puzzle=str(TODAY - 5)),
+               self.result(kind='hol', puzzle='winter2026-5'), self.result(puzzle='4\n')]
+        self.assertEqual(self.post('sync', {'results': bad + [self.result(puzzle='7')]}, A)[0], 200)
+        self.assertEqual([r[1] for r in self.rows()], ['7'])
+
+    def test_players_are_separate(self):
+        self.join()
+        self.join('Sam', B)
+        self.post('sync', {'results': [self.result()], 'save': {'lv': 1}}, A)
+        self.post('sync', {'results': [self.result(score=10)], 'save': {'lv': 2}}, B)
+        self.assertEqual(len(self.rows()), 2)
+        self.assertEqual(self.post('restore', {}, B)[1], {'name': 'Sam', 'save': {'lv': 2}})
+
+    def test_restore(self):
+        self.join()
+        self.assertEqual(self.post('restore', {}, A), (200, {'name': 'Dave', 'save': None}))
+        self.post('sync', {'save': {'lv': 3, 'done': [0, 1, 2], 'fits': ['santa'], 'hols': {'winter2026': [0, 1]}}}, A)
+        self.post('sync', {'save': {'lv': 5, 'done': [0, 4], 'fits': [], 'hols': {'winter2026': [2], 'easter2027': [1]}}}, A)
+        self.post('sync', {}, A)
+        self.assertEqual(self.post('restore', {}, 'aaaa-bbbb cccc')[1]['save'], {
+            'lv': 5, 'done': [0, 4, 1, 2], 'fits': ['santa'], 'hols': {'winter2026': [2, 0, 1], 'easter2027': [1]}})
+        for bad in ('', B, 'x', 'AAAABBBBCCC'):
+            self.assertEqual(self.post('restore', {}, bad)[0], 401)
+            self.assertEqual(self.post('sync', {}, bad)[0], 401)
+
+    def test_look_alike_letters(self):
+        self.join(code=C)
+        self.assertEqual(self.post('restore', {}, 'oOoO-lIi1-2222')[0], 200)
+
+    def test_bad_requests(self):
+        self.join()
+        for raw in ('', '[]', '{', '[' * 60000, 'null', '\xff'):
+            self.assertEqual(self.post('sync', None, A, raw=raw)[0], 400, raw[:9])
+        self.assertEqual(self.post('sync', {'save': {'x': 'y' * 70000}}, A)[0], 413)
+        self.assertEqual(self.post('sync', {'results': [0] * 101}, A)[0], 400)
+        self.assertEqual(self.post('sync', {'save': []}, A)[0], 400)
+        self.assertEqual(self.post('sync', {}, A, **{'Content-Type': 'text/plain'})[0], 400)
+        self.assertEqual(self.post('nope', {}, A)[0], 404)
+
+    def test_many_at_once(self):
+        self.join()
+        out = []
+        work = lambda i: out.append(self.post('sync', {'results': [self.result(puzzle=str(i))], 'save': {'done': [i]}}, A)[0])
+        threads = [threading.Thread(target=work, args=(i,)) for i in range(30)]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+        self.assertEqual(out, [200] * 30)
+        self.assertEqual(len(self.rows()), 30)
+        self.assertEqual(sorted(self.post('restore', {}, A)[1]['save']['done']), list(range(30)))
+
+    def test_backup(self):
+        self.join()
+        for d in range(1, 21):
+            scores.backup(f'2026-01-{d:02d}')
+        files = sorted(scores.BACKUPS.glob('*'))
+        self.assertEqual([f.name for f in files], [f'scores-2026-01-{d:02d}.db' for d in range(7, 21)])
+        with scores.closing(sqlite3.connect(files[-1])) as db:
+            self.assertEqual(db.execute('SELECT name FROM player').fetchall(), [('Dave',)])
+
+
+if __name__ == '__main__':
+    unittest.main()
