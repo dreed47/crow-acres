@@ -330,7 +330,7 @@ function newDay(){if(st.streak.last>today()+1)st.streak={last:0,n:0}; // the pho
   if($('day').open){$('day').close();showDay()}
   if($('hol').open){$('hol').close();if(season())showHol()}
   if($('top').open)loadTop()}
-document.addEventListener('visibilitychange',()=>{if(!mine())return document.hidden||location.reload();if(document.hidden)save();else newDay();sync()});
+document.addEventListener('visibilitychange',()=>{if(!mine())return document.hidden||location.reload();if(document.hidden)save();else{newDay();sent='';touched=false}sync()});
 // Returns true the first time a day is solved
 function solvedDay(){const s=st.streak;if(st.day<=s.last)return false;st.streak={last:st.day,n:st.day===s.last+1?s.n+1:1};return true}
 const days=n=>n===1?'1 day':n+' days';
@@ -420,7 +420,7 @@ function place(i,own){const bad=!sol.has(i),old=own&&st.had?.includes(i);if(old)
     else say(own?`${['Good','Nice','Lovely','Great','Perfect','Excellent','Amazing','Unbelievable'][Math.min(st.run,8)-1]}! +${pts}`:old?'Right! No new points for this one.':'One crow placed for you.')}
   draw();save();if(bad)sad();else{burst(i,own?'+'+pts:'');move($('count').querySelector('svg'),[{transform:'none'},{transform:'scale(1.4)'},{transform:'none'}],350);
     const n=info.n;birds().forEach(b=>{const j=+b.dataset.i;if(j!==i){const x=i%n-j%n,y=(i/n|0)-(j/n|0),d=Math.hypot(x,y);look(b,x/d*5,y/d*5)}})}advance()}
-const following=()=>{let i=st.lv;do i=(i+1)%LEVELS.length;while(st.done.includes(i)&&i!==st.lv);return i===st.lv?(i+1)%LEVELS.length:i};
+const following=(g=st)=>{let i=g.lv;do i=(i+1)%LEVELS.length;while(g.done.includes(i)&&i!==g.lv);return i===g.lv?(i+1)%LEVELS.length:i};
 // Lets the crows hop first, then opens the win screen
 function celebrate(title,text,got=[]){$('next').textContent=nextText();$('win-h').textContent=title;$('win-t').textContent=text;$('win-b').textContent='';$('win-l').replaceChildren();$('win-b').hidden=$('win-top').hidden=st.day==null||!joined();$('win-s').textContent=les===null?'Score '+st.score:'';
   $('got').innerHTML=got.map(g=>/^\d/.test(g)?`<span>${icon(/hint/.test(g)?'bulb':'crow')}+${g}</span>`:`<span>${g}</span>`).join('');$('win-go').textContent=les===null&&atLevel()?'Level '+(following()+1):$('next').textContent;
@@ -506,9 +506,24 @@ async function api(path,body,code){let r;
   const d=await r.json().catch(()=>null);if(r.ok&&d)return d;
   throw Object.assign(Error(d?.error||'The server is busy. Try again later.'),{status:d?r.status:0})}
 let busy=false,again=false,sent='',lost=''; // lost says why the last try failed
+// One player can use many devices. The server joins what they did, and adopt() adds that to this game.
+// tally holds the hints and helpers that each device earned and used, so none are lost or counted twice.
+const total=(t,k)=>Object.entries(t).reduce((n,[d,r])=>n+(d==='base'?r[k]:r[k*2]-r[k*2+1]),0);
+function count(g){const id=g.me.dev??=makeCode(),t=g.tally??={base:[g.hints,g.helps]},r=t[id]??=[0,0,0,0];
+  [g.hints,g.helps].forEach((n,k)=>{const d=n-total(t,k);r[d>0?k*2:k*2+1]+=Math.abs(d)})}
+function counted(g){if(g.tally){g.hints=Math.max(0,total(g.tally,0));g.helps=Math.max(0,total(g.tally,1))}}
+let touched=false; // the board was played since the game came to the front
+for(const i of['board','undo','clear','hint','helper'])$(i).addEventListener('pointerdown',()=>touched=true);
+function adopt(g,s){if(!s)return;count(g);const join=(a,b)=>[...a,...(b||[]).filter(x=>!a.includes(x))],here=g.done.includes(g.lv);
+  g.done=join(g.done,s.done);g.fits=join(g.fits,s.fits);g.wins=join(g.wins,s.wins);for(const k in s.hols)g.hols[k]=join(g.hols[k]||[],s.hols[k]);
+  if(s.streak&&(s.streak.last>g.streak.last||s.streak.last===g.streak.last&&s.streak.n>g.streak.n))g.streak=s.streak;
+  for(const d in s.tally)g.tally[d]=s.tally[d].map((n,i)=>Math.max(n,g.tally[d]?.[i]??0));counted(g);
+  // Another device solved this level: go on to the next one, unless someone is busy with it
+  if(!here&&g.done.includes(g.lv)&&!(g===st&&(touched||won||st.corn<1))){const lv=following(g);if(g.day==null&&!g.hol){g.g=null;g.ms=0;g.had=[];if(g===st)return load(lv,true)}else delete g.level;g.lv=lv}
+  if(g===st)draw()}
 async function sync(){const g=real(),me=g.me;if(!me||me.off||navigator.onLine===false||!mine())return badge();if(busy){again=true;return}
-  const{me:_,q,pend,...copy}=g,part=q.slice(0,100),now=today()+JSON.stringify(copy);if(!part.length&&now===sent)return brag!=null?boast():$('top').open||document.hidden||peek();busy=true;again=false;let ok=false;
-  try{const d=await api('sync',{results:part,save:copy},me.code),h=real();if(h.me===me){ok=true;lost='';sent=now;me.name=d.name;h.q=h.q.filter(x=>!part.includes(x));claim(h,d.prizes)}}
+  count(g);const{me:_,q,pend,...copy}=g,part=q.slice(0,100),now=today()+JSON.stringify(copy);if(!part.length&&now===sent)return brag!=null?boast():$('top').open||document.hidden||peek();busy=true;again=false;let ok=false;
+  try{const d=await api('sync',{results:part,save:copy},me.code),h=real();if(h.me===me){ok=true;lost='';sent=now;me.name=d.name;h.q=h.q.filter(x=>!part.includes(x));adopt(h,d.save);claim(h,d.prizes)}}
   catch(e){lost=e.status===undefined?'Offline, scores saved':'Scores saved, not sent yet';if(e.status===401&&real().me===me)me.off=true}
   busy=false;if(!mine())return;if($('kin').open&&view==='me')kin();if(cup)draw();save();badge();showCup();if(ok&&(again||real().q.length))return sync();
   if(!ok)return;const b=brag!=null;if(b)boast();if($('top').open)loadTop();else if(!b)peek()}
@@ -579,8 +594,8 @@ let view,found;
 function kin(v,text=''){const g=real(),me=g.me;view=v??(me&&!me.off?'me':'join');const is=(...a)=>a.includes(view);
   $('kin-h').textContent=is('me')?`Hello, ${me.name}!`:is('name')?'Change your name':is('find')?'Get my game back':is('sure')?`Welcome back, ${found.name}!`:'Play with family';
   const n=found?.save?.done.length||0,lv=k=>k===1?'1 level':k+' levels';
-  $('kin-p').textContent=is('name')?'Your scores and levels stay the same.':is('me')?'This is your private code. Keep it safe and secret. On a new phone, it brings back your name, levels and outfits.'
-    :is('find')?'Type the private code from your old phone.'
+  $('kin-p').textContent=is('name')?'Your scores and levels stay the same.':is('me')?'This is your private code. Keep it safe and secret. Type it on another phone or tablet to play the same game there.'
+    :is('find')?'Type the private code from your other phone or tablet.'
     :is('sure')?`Your game has ${lv(n)} solved. It takes the place of the game on this phone, which has ${lv(g.done.length)} solved.`
     :me?.off?'The server no longer knows this phone. Join again to keep sharing your scores.':'Pick a name and type the family code. No email, no password.';
   $('kin-join').hidden=!is('join');$('kin-new').hidden=!is('name');$('kin-find').hidden=!is('find');$('kin-show').hidden=$('kin-copy').hidden=!is('me');$('kin-yes').hidden=!is('sure');
@@ -596,7 +611,7 @@ $('kin-join').onsubmit=e=>{e.preventDefault();ask(e.target,async()=>{const code=
   const{name}=await api('join',{name:$('kin-name').value,family:$('kin-fam').value,code});const g=real();g.me={name,code};delete g.pend;sent='';save();$('kin-fam').value='';kin('me',`You're in!`);sync()})};
 $('kin-find').onsubmit=e=>{e.preventDefault();ask(e.target,async()=>{const code=$('kin-code').value.toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1'),d=await api('restore',{},code);
   if(d.save&&!(LEVELS[d.save.lv]&&Array.isArray(d.save.done)))throw Error("This game can't be read. Update the app and try again.");found={...d,code};if(view==='find')kin('sure')})};
-$('kin-yes').onclick=()=>{const{name,save:s,code}=found;st={...blank(),set:1,...s,taught:true,me:{name,code},q:[]};les=home=found=null;sent='';$('kin-code').value='';$('kin').close();resume();say(`Welcome back, ${name}!`)};
+$('kin-yes').onclick=()=>{const{name,save:s,code}=found;st={...blank(),set:1,...s,taught:true,me:{name,code},q:[]};counted(st);les=home=found=null;sent='';$('kin-code').value='';$('kin').close();resume();say(`Welcome back, ${name}!`)};
 $('kin-swap').onclick=()=>{if(view==='me')$('kin-nn').value=real().me.name;kin({me:'name',name:'me',join:'find',sure:'find',find:'join'}[view])};
 $('kin-new').onsubmit=e=>{e.preventDefault();ask(e.target,async()=>{const me=real().me,{name}=await api('rename',{name:$('kin-nn').value},me.code);
   me.name=name;sent='';save();badge();if(view==='name')kin('me');sync()})};

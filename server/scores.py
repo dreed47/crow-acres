@@ -210,11 +210,41 @@ def good_result(r, today):
     return (kind, puzzle, r['score'], r['miss'], ms if whole(ms, 0, 10 ** 9) else 10 ** 9, day) if ok else None
 
 
-def merged(old, new):
+SHARED = 'done', 'fits', 'wins', 'hols', 'streak', 'tally'  # the parts of a save that all devices of a player have in common
+
+
+def joined_streak(old, new, today):
+    """The latest run of days. Runs that touch or overlap become one."""
+    runs = [s for s in (old, new) if isinstance(s, dict) and whole(s.get('last'), 0, today + 1)
+            and whole(s.get('n'), 0, s['last'] + 1)]
+    if len(runs) < 2:
+        return runs[0] if runs else {'last': 0, 'n': 0}
+    a, b = sorted(runs, key=lambda s: (s['last'], s['n']))
+    if a['n'] and b['n'] and a['last'] >= b['last'] - b['n']:
+        return {'last': b['last'], 'n': max(b['n'], b['last'] - a['last'] + a['n'])}
+    return {'last': b['last'], 'n': b['n']}
+
+
+def joined_tally(old, new):
+    """Hints and helpers: what each device earned and used. Every number only grows, so the highest one is the latest."""
+    out = {}
+    for tally in (old, new):
+        for device, row in tally.items() if isinstance(tally, dict) else ():
+            size = 2 if device == 'base' else 4
+            if isinstance(row, list) and len(row) == size and all(whole(x, 0, 10 ** 6) for x in row):
+                out[device] = [max(x) for x in zip(row, out.get(device, row))]
+    return out
+
+
+def merged(old, new, today):
     """Keeps everything a player has earned, even when an older phone saves last."""
     if not isinstance(old, dict):
-        return new
+        old = {}
     out = dict(new)
+    if 'streak' in old or 'streak' in new:
+        out['streak'] = joined_streak(old.get('streak'), new.get('streak'), today)
+    if tally := joined_tally(old.get('tally'), new.get('tally')):
+        out['tally'] = tally
     for key in ('done', 'fits', 'wins'):
         a, b = old.get(key), new.get(key, [])
         if isinstance(a, list) and isinstance(b, list):
@@ -250,7 +280,7 @@ def sync(db, data, who, code):
                 WHERE kind='level' AND (excluded.score>score OR excluded.score=score AND excluded.ms<ms)""",
                        (me['id'], *row, now))
         if save:
-            save = json.dumps(merged(json.loads(me['save'] or 'null'), save), separators=(',', ':'))
+            save = json.dumps(merged(json.loads(me['save'] or 'null'), save, now // 86400), separators=(',', ':'))
             if len(save) > MAX_BODY:
                 raise Problem(413, 'Too much to save.')
         db.execute('UPDATE player SET seen=?, save=coalesce(?, save) WHERE id=?', (now, save or None, me['id']))
@@ -260,7 +290,10 @@ def sync(db, data, who, code):
         raise
     # The phone adds each prize once, and notes the week in its save.
     prizes = db.execute('SELECT week, rank, helps FROM prize WHERE player=? ORDER BY week', (me['id'],))
-    return {'name': me['name'], 'prizes': [dict(r) for r in prizes]}
+    # What the player did on other devices. The phone adds it to its own game.
+    whole_save = json.loads(save or me['save'] or 'null') or {}
+    return {'name': me['name'], 'prizes': [dict(r) for r in prizes],
+            'save': {k: whole_save[k] for k in SHARED if k in whole_save}}
 
 
 def restore(db, data, who, code):

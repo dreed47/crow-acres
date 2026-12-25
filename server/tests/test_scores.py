@@ -143,6 +143,36 @@ class Server(unittest.TestCase):
             self.assertEqual(self.post('restore', {}, bad)[0], 401)
             self.assertEqual(self.post('sync', {}, bad)[0], 401)
 
+    def test_two_devices(self):
+        self.join()
+        sync = lambda **save: self.post('sync', {'save': save}, A)[1]['save']
+        first = sync(lv=3, done=[0, 1, 2], wins=[5], streak={'last': TODAY - 1, 'n': 4},
+                     tally={'base': [5, 2], 'P': [3, 1, 0, 0]})
+        self.assertEqual(first['done'], [0, 1, 2])
+        self.assertNotIn('lv', first)
+        # The second device played later days, and knows nothing about the first one
+        out = sync(lv=9, done=[3], wins=[], streak={'last': TODAY, 'n': 1}, tally={'base': [4, 3], 'T': [1, 0, 0, 1]})
+        self.assertEqual(sorted(out['done']), [0, 1, 2, 3])
+        self.assertEqual(out['wins'], [5])
+        self.assertEqual(out['streak'], {'last': TODAY, 'n': 5})
+        self.assertEqual(out['tally'], {'base': [5, 3], 'P': [3, 1, 0, 0], 'T': [1, 0, 0, 1]})
+        # An old save can't take anything back, and a sync without a save still gets the answer
+        self.assertEqual(sync(done=[0], streak={'last': 0, 'n': 0}, tally={'P': [2, 0, 0, 0]})['tally'], out['tally'])
+        self.assertEqual(self.post('sync', {}, A)[1]['save']['streak'], out['streak'])
+        for junk in ([], 'x', {'P': 'x'}, {'P': [1]}, {'P': [-1, 0, 0, 0]}, {'P': [True, 0, 0, 0]}):
+            self.assertEqual(sync(tally=junk)['tally'], out['tally'])
+        for junk in ([], {'last': TODAY + 9, 'n': 1}, {'last': 'x', 'n': 2}, {'last': 3, 'n': 99}):
+            self.assertEqual(sync(streak=junk)['streak'], out['streak'])
+
+    def test_streaks(self):
+        run = lambda last, n: {'last': last, 'n': n}
+        join = lambda a, b: scores.joined_streak(run(*a), run(*b), 100)
+        self.assertEqual(join((90, 5), (99, 2)), run(99, 2))  # a gap
+        self.assertEqual(join((97, 5), (99, 2)), run(99, 7))  # they touch
+        self.assertEqual(join((98, 5), (99, 3)), run(99, 6))  # they overlap
+        self.assertEqual(join((99, 3), (99, 6)), run(99, 6))
+        self.assertEqual(join((0, 0), (99, 2)), run(99, 2))
+
     def put(self, name, *results):
         """Stores results directly, so that any day can be tested."""
         with scores.closing(scores.connect()) as db:
