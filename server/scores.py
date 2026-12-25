@@ -233,6 +233,32 @@ def restore(db, data, who, code):
     return {'name': me['name'], 'save': json.loads(me['save'] or 'null')}
 
 
+def ranked(rows, me):
+    """Best score first. The faster player wins a tie. The times themselves stay on the server."""
+    out = []
+    for i, r in enumerate(rows):
+        same = i and (r['score'], r['ms']) == (rows[i - 1]['score'], rows[i - 1]['ms'])
+        out.append({'rank': out[-1]['rank'] if same else i + 1, 'name': r['name'], 'score': r['score'], 'n': r['n'],
+                    'me': r['id'] == me['id']})
+    return out
+
+
+def board(db, data, who, code):
+    me, day = player(db, code), data.get('day')
+    now = int(time.time()) // 86400
+    if not whole(day, now - 1, now + 1):  # the player's own calendar day
+        raise Problem(400, 'Check the date on this phone.')
+    monday = day - (day + 3) % 7
+
+    def top(where='1', *args):
+        return ranked(db.execute(f"""SELECT player.id, name, sum(score) AS score, sum(ms) AS ms, count(*) AS n
+            FROM result JOIN player ON player.id=result.player WHERE {where}
+            GROUP BY player.id ORDER BY score DESC, ms, name_key""", args).fetchall(), me)
+
+    daily = "kind='day' AND CAST(puzzle AS INTEGER) BETWEEN ? AND ?"
+    return {'today': top(daily, day, day), 'week': top(daily, monday, monday + 6), 'all': top()}
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     server_version, sys_version = 'crow', ''
@@ -276,6 +302,8 @@ class Handler(BaseHTTPRequestHandler):
                 return sync(db, data, who, code)
             if self.path == '/api/restore':
                 return restore(db, data, who, code)
+            if self.path == '/api/board':
+                return board(db, data, who, code)
         raise Problem(404, 'Not found.')
 
     def reply(self, status, data):
@@ -290,6 +318,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, *args):
         pass
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 128  # the default of 5 drops connections when many phones call at once
 
 
 def backup(day=None):
@@ -348,6 +381,4 @@ if __name__ == '__main__':
     else:
         setup()
         threading.Thread(target=backup_daily, daemon=True).start()
-        server = ThreadingHTTPServer(('', int(os.environ.get('PORT', 8000))), Handler)
-        server.daemon_threads = True
-        server.serve_forever()
+        Server(('', int(os.environ.get('PORT', 8000))), Handler).serve_forever()

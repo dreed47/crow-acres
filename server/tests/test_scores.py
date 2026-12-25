@@ -24,7 +24,7 @@ class Server(unittest.TestCase):
     def setUpClass(cls):
         assert scores.DB.is_relative_to(TEMP.name) and scores.BACKUPS.is_relative_to(TEMP.name)
         scores.setup()
-        cls.server = scores.ThreadingHTTPServer(('127.0.0.1', 0), scores.Handler)
+        cls.server = scores.Server(('127.0.0.1', 0), scores.Handler)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
 
     @classmethod
@@ -126,6 +126,54 @@ class Server(unittest.TestCase):
         for bad in ('', B, 'x', 'AAAABBBBCCC'):
             self.assertEqual(self.post('restore', {}, bad)[0], 401)
             self.assertEqual(self.post('sync', {}, bad)[0], 401)
+
+    def put(self, name, *results):
+        """Stores results directly, so that any day can be tested."""
+        with scores.closing(scores.connect()) as db:
+            who = db.execute('SELECT id FROM player WHERE name=?', (name,)).fetchone()[0]
+            for kind, puzzle, score, ms in results:
+                db.execute('INSERT INTO result VALUES(?,?,?,?,0,?,?,0)', (who, kind, str(puzzle), score, ms, TODAY))
+
+    def board(self, code=A, day=TODAY):
+        status, out = self.post('board', {'day': day}, code)
+        self.assertEqual(status, 200)
+        return {k: [(r['rank'], r['name'], r['score'], r['n']) for r in v] for k, v in out.items()}
+
+    def test_board(self):
+        for name, code in (('Dave', A), ('Zoë', B), ('Ann', C), ('Lurker', '3' * 12)):
+            self.join(name, code)
+        self.assertEqual(self.board(), {'today': [], 'week': [], 'all': []})
+        self.put('Dave', ('day', TODAY, 3000, 9000), ('level', 1, 100, 1), ('hol', 'winter2026-1', 50, 1))
+        self.put('Zoë', ('day', TODAY, 3000, 8000))
+        self.put('Ann', ('day', TODAY, 3000, 8000), ('level', 1, 5, 1))
+        out = self.board()
+        self.assertEqual(out['today'], [(1, 'Ann', 3000, 1), (1, 'Zoë', 3000, 1), (3, 'Dave', 3000, 1)])
+        self.assertEqual(out['week'], out['today'])
+        self.assertEqual(out['all'], [(1, 'Dave', 3150, 3), (2, 'Ann', 3005, 2), (3, 'Zoë', 3000, 1)])
+        raw = self.post('board', {'day': TODAY}, A)[1]
+        self.assertEqual([r['name'] for r in raw['today'] if r['me']], ['Dave'])
+        self.assertEqual(set(raw['today'][0]), {'rank', 'name', 'score', 'n', 'me'})  # no times, ids or codes
+
+    def test_board_week(self):
+        self.join()
+        monday = 20444  # 2025-12-22
+        self.assertEqual((scores.EPOCH + scores.timedelta(days=monday)).weekday(), 0)
+        self.put('Dave', *(('day', monday + i, 10 ** (i + 1), 1) for i in range(-1, 8)))
+        clock = scores.time.time
+        try:
+            for i in range(7):
+                scores.time.time = lambda: (monday + i) * 86400
+                out = self.board(day=monday + i)
+                self.assertEqual(out['week'], [(1, 'Dave', 11111110, 7)])
+                self.assertEqual(out['today'], [(1, 'Dave', 10 ** (i + 1), 1)])
+        finally:
+            scores.time.time = clock
+
+    def test_board_refuses(self):
+        self.join()
+        for bad in (TODAY - 2, TODAY + 2, str(TODAY), None, True, 1.5):
+            self.assertEqual(self.post('board', {'day': bad}, A)[0], 400, bad)
+        self.assertEqual(self.post('board', {'day': TODAY}, B)[0], 401)
 
     def test_look_alike_letters(self):
         self.join(code=C)
