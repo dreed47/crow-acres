@@ -201,7 +201,26 @@ class Server(unittest.TestCase):
         self.assertEqual(out['all'], [(1, 'Dave', 3150, 3), (2, 'Ann', 3005, 2), (3, 'Zoë', 3000, 1)])
         raw = self.post('board', {'day': TODAY}, A)[1]
         self.assertEqual([r['name'] for r in raw['today'] if r['me']], ['Dave'])
-        self.assertEqual(set(raw['today'][0]), {'rank', 'name', 'score', 'n', 'me'})  # no times, ids or codes
+        self.assertEqual(set(raw['today'][0]), {'rank', 'name', 'score', 'n', 'gold', 'me'})  # no times, ids or codes
+
+    def test_golden_corn(self):
+        self.join()
+        self.join('Ann', B)
+        self.put('Dave', ('level', 1, 100, 1))
+        self.put('Ann', ('level', 1, 50, 1))
+        count = lambda: [r['gold'] for r in self.post('board', {'day': TODAY}, A)[1]['all']]
+        self.assertEqual(count(), [0, 0])
+        self.post('sync', {'save': {'lv': 3, 'done': [0], 'gold': [0, 2]}}, A)
+        out = self.post('sync', {'save': {'lv': 3, 'done': [0], 'gold': [1, 2]}}, A)[1]['save']
+        self.assertEqual(sorted(out['gold']), [0, 1, 2])
+        self.post('sync', {'save': {'lv': 3, 'done': [0]}}, A)  # a game from before Golden Corn takes nothing away
+        self.assertEqual(count(), [3, 0])
+        # It's never a score
+        self.assertEqual(self.post('board', {'day': TODAY}, A)[1]['all'][0]['score'], 100)
+        for junk, n in (('x', 0), (7, 0), ({'a': 1}, 0), ([1, 1, 1.5, -1, 80, 99, True, None, 'x', [], {}, 79], 2)):
+            with scores.closing(scores.connect()) as db:
+                db.execute('UPDATE player SET save=? WHERE name=?', (scores.json.dumps({'gold': junk}), 'Ann'))
+            self.assertEqual(count(), [3, n])
 
     def test_board_week(self):
         self.join()
