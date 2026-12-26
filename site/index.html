@@ -70,7 +70,8 @@ input{display:block;width:100%;min-height:52px;margin-top:4px;padding:0 14px;bor
 body[data-hol=gold]{--hill1:light-dark(#f7d774,#7a6227);--hill2:light-dark(#eebb3c,#62491a)}body[data-hol=winter]{--hill1:light-dark(#dcebf5,#5b7186);--hill2:light-dark(#fff,#74899c)}body[data-hol=valentine]{--hill1:light-dark(#fbc3d2,#7a4256);--hill2:light-dark(#f59fb6,#643447)}body[data-hol=easter]{--hill1:light-dark(#d3e88f,#5b7044);--hill2:light-dark(#b4d873,#495c37)}body[data-hol=july4]{--hill1:light-dark(#9dbbea,#3d5583);--hill2:light-dark(#7d9fdb,#31466f)}body[data-hol=halloween]{--hill1:light-dark(#c3a8e0,#54406e);--hill2:light-dark(#f4a556,#8a5220)}body[data-hol=harvest]{--hill1:light-dark(#f0c47a,#7d5a31);--hill2:light-dark(#dc9a4c,#684521)}
 @media (max-width:389px){#daily span{display:none}}@media (max-width:409px){.pills .pill{padding:0 7px;gap:4px}}@media (max-width:350px){.pills{gap:4px}.pills .pill{gap:3px;padding:0 6px}.pills #count{font-size:18px}#count svg{width:26px}#corn svg{width:20px}#place{font-size:14px}}
 #fx{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}#fx *{position:absolute;left:0;top:0;opacity:0}#fx b{font-size:27px;font-weight:800;color:#fff;-webkit-text-stroke:6px #2d2942;paint-order:stroke fill;white-space:nowrap}#fx svg{width:18px;height:18px}
-#out svg{width:120px;height:120px;margin:0 auto 8px}#out h2,#out p{text-align:center}
+#out>svg{width:84px;height:84px;margin:0 auto 6px}#out h2,#out p{text-align:center;text-wrap:balance}#out h2{margin-bottom:8px}#out p{margin:0 0 10px}#out-w{font-size:18px;font-weight:800}#out-w:empty,#out-m:empty{display:none}#out-a{width:100%;margin-top:10px}
+#out-m{display:grid;grid-auto-rows:minmax(0,1fr);gap:2px;width:min(170px,23dvh);aspect-ratio:1;margin:0 auto 10px}#out-m i{display:grid;grid-template:100%/100%;place-items:center;min-height:0;border-radius:4px;background:var(--c);opacity:.3}#out-m .lit{opacity:1}#out-m svg{width:94%;height:94%;overflow:visible}@media (max-height:700px){#out:has(#out-m i)>svg{display:none}}@media (max-height:600px){#out{max-height:94dvh}#out h2{font-size:20px}}
 #win{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;margin:0;padding:max(20px,env(safe-area-inset-top)) 20px max(34px,env(safe-area-inset-bottom));background:#33213f;color:#fff;overflow:hidden;text-align:center}
 #win[open]{display:flex;flex-direction:column;align-items:center;animation:fade .3s}
 #win>*{position:relative}#win h2{text-wrap:balance;font-size:44px;line-height:1.1;margin:auto 0 0;color:#ffd257;animation:land .5s ease-out backwards .1s}
@@ -196,7 +197,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <dialog id="cup" aria-labelledby="cup-h"><svg aria-hidden="true"><use href="#cup-i"/></svg><h2 id="cup-h"></h2><p id="cup-p"></p><p id="cup-n"></p><button class="close" id="cup-ok">Thank you!</button><div class="foot"><button id="cup-top">Family scores</button></div></dialog>
 <dialog id="hol" aria-labelledby="hol-h"><h2><svg aria-hidden="true"><use/></svg><span id="hol-h"></span></h2><p id="hol-d"></p><div id="hol-n"></div><div id="prize"></div><button class="close" id="hol-go"></button><div class="foot"><button id="hol-fits">Crow outfits</button><button id="hol-back">Back to levels</button><button id="hol-close">Close</button></div></dialog>
 <dialog id="fits" aria-labelledby="fits-h"><h2 id="fits-h">Crow outfits</h2><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#crow"/></svg><p id="fit-t" role="status"></p><div id="fit-l"></div><div class="foot"><button class="close" id="fits-close">Close</button></div></dialog>
-<dialog id="out" aria-labelledby="out-h"><svg class="sad" viewBox="0 0 100 100" aria-hidden="true"><use href="#crow-b"/><use href="#wear-n"/><g class="look"><use href="#crow-p"/></g><g class="lid"><use href="#crow-l"/></g><g class="brow"><use href="#crow-s"/></g><use href="#crow-k"/><use href="#wear-h"/><path d="M24 63c5 7 6 10 6 13a6 6 0 0 1-12 0c0-3 1-6 6-13z" fill="#7cc4f5"/></svg><h2 id="out-h">Out of corn</h2><p id="out-p"></p><p id="out-tip">Want to play without running out? Turn off <b>Corn</b> in Settings.</p><button class="close" id="again">Try again</button><div class="foot"><button id="out-lv" hidden>Back to levels</button></div></dialog>
+<dialog id="out" aria-labelledby="out-h"><svg class="sad" viewBox="0 0 100 100" aria-hidden="true"><use href="#crow-b"/><use href="#wear-n"/><g class="look"><use href="#crow-p"/></g><g class="lid"><use href="#crow-l"/></g><g class="brow"><use href="#crow-s"/></g><use href="#crow-k"/><use href="#wear-h"/><path d="M24 63c5 7 6 10 6 13a6 6 0 0 1-12 0c0-3 1-6 6-13z" fill="#7cc4f5"/></svg><h2 id="out-h">Out of corn</h2><div id="out-m" aria-hidden="true"></div><p id="out-w"></p><p id="out-p"></p><p id="out-tip">Want to play without running out? Turn off <b>Corn</b> in Settings.</p><button class="close" id="again">Try again</button><button id="out-a">Try again with Assist</button><div class="foot"><button id="out-lv" hidden>Back to levels</button></div></dialog>
 <dialog id="gold" aria-labelledby="gold-h"><svg aria-hidden="true"><use href="#gold-i"/></svg><h2 id="gold-h">Golden Corn</h2><p id="gold-p"></p><p id="gold-n"></p><button class="close" id="gold-go">Play</button><div class="foot"><button id="gold-no">Skip</button></div></dialog>
 <dialog id="win" aria-labelledby="win-h"><div id="conf" aria-hidden="true"></div><h2 id="win-h"></h2>
 <div class="show" aria-hidden="true"><div class="rays"></div><div class="glow"></div><svg class="happy" viewBox="0 0 220 200"><svg x="6" y="56" width="136" height="136" viewBox="0 0 100 100"><use href="#crow-b"/><use href="#wear-n"/><g class="look"><use href="#crow-p"/></g><g class="lid"><use href="#crow-l"/></g><g class="brow"><use href="#crow-s"/></g><use href="#crow-k"/><use href="#wear-h"/></svg>
@@ -265,7 +266,7 @@ function hand(q){$('board').querySelector('.hand')?.remove();if(!q||q.go)return;
 // ms is the time spent on the board. had holds the crows found before a daily or holiday puzzle was started over.
 // set is the version of the level boards that the saved board belongs to.
 // me is the family player, q holds results the score server has not seen yet.
-const blank=()=>({lv:0,done:[],auto:false,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2,sound:true,buzz:true,day:null,streak:{last:0,n:0},hol:null,hols:{},fits:[],wins:[],gc:null,gold:[],goldb:null,hat:null,neck:null,ms:0,had:[],set:2,me:null,q:[]});
+const blank=()=>({lv:0,done:[],auto:false,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2,sound:true,buzz:true,day:null,streak:{last:0,n:0},hol:null,hols:{},fits:[],wins:[],gc:null,gold:[],goldb:null,hat:null,neck:null,ms:0,had:[],set:2,oops:null,me:null,q:[]});
 let st=blank(),info,sol,undo=[],won=false,cells=[],tip=null,last=null;
 let wrote=null;
 const save=()=>{const s=JSON.stringify(home?{...home,...opts()}:st);try{localStorage.setItem(KEY,s);wrote=s}catch{}};
@@ -324,8 +325,24 @@ function load(lv,keep){let more=false;st.lv=lv;const daily=st.day!=null,hol=st.h
   undo=[];playing=false;tip=last=null;won=crows().length===n;$('title').textContent=lv<0?'Lesson':daily?'Daily puzzle':hol?`${event(hol.id).tag} ${hol.k+1}`:gc?'Golden Corn':'Level '+(lv+1);$('next').textContent=nextText();$('need').textContent=n;
   $('board').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;$('board').style.gap=n>6?'3px':'4px';
   $('board').innerHTML=info.r.map((f,i)=>`<button data-i="${i}" style="--c:${FIELDS[f][1]}"></button>`).join('');
-  cells=[...$('board').children];$('out-h').textContent=gc?'The golden corn is gone!':'Out of corn';$('out-tip').hidden=gc;$('out-lv').hidden=!gc;$('out-p').textContent=gc?'That was a wrong crow. You lost nothing. Try again as often as you like.':'That was your third wrong crow. '+(daily||hol?'Try again! Your score, mistakes and time carry on.':'Give this level another go.');
-  say(won?'Every crow has a home!':more?'Fresh start! Your score, mistakes and time carry on.':free&&crows().length===1?'One crow is already home. Find the rest.':RULES);draw();save();clearTimeout(party);party=0;$('win').close();$('fx').replaceChildren();$('conf').replaceChildren();wave();if(st.corn<1)$('out').showModal()}
+  cells=[...$('board').children];
+  say(won?'Every crow has a home!':more?'Fresh start! Your score, mistakes and time carry on.':free&&crows().length===1?'One crow is already home. Find the rest.':RULES);draw();save();clearTimeout(party);party=0;$('win').close();$('fx').replaceChildren();$('conf').replaceChildren();wave();if(st.corn<1)fell()}
+// Why a crow can't be in square i, and the squares that show it. It never tells where the crow belongs.
+function why(i){const{n,u,r,hits}=info,c=crows(),pair=k=>({t:`Two crows ${k<n?'in row '+(k+1)+'. Each row':k<2*n?'in column '+(k-n+1)+'. Each column':'on '+FIELDS[k-2*n][0]+'. Each color'} gets only one.`,lit:u[k]});
+  for(const k of[2*n+r[i],i/n|0,n+i%n])if(c.some(j=>u[k].includes(j)))return pair(k);
+  const j=c.find(j=>hits[i].includes(j));if(j!==undefined)return{t:"Two crows touched. Crows can't touch, even at corners.",lit:[i,j]};
+  // No rule is broken yet. Look for a color, row or column that this crow would leave with no free square.
+  const no=new Set(c.flatMap(j=>[j,...hits[j]])),k=[...u.keys()].reverse().find(k=>!u[k].includes(i)&&!u[k].some(j=>c.includes(j))&&u[k].every(j=>no.has(j)||hits[i].includes(j)));
+  if(k!==undefined)return{t:`A crow there leaves no room for a crow ${k<n?'in row '+(k+1):k<2*n?'in column '+(k-n+1):'on '+FIELDS[k-2*n][0]}.`,lit:[i,...u[k]]};
+  return{t:'A crow there looks fine now, but it blocks another crow later.',lit:[i]}}
+// The screen for a lost board. st.oops is the last wrong crow; boards lost before version 22 don't have it.
+function fell(){const gc=golden(),i=st.oops,w=st.g[i]===3?why(i):null;
+  $('out-h').textContent=gc?'The golden corn is gone!':'Out of corn';$('out-w').textContent=w?w.t:'';$('out-lv').hidden=!gc;
+  $('out-p').textContent=gc?'You lost nothing. Try again as often as you like.':st.day!=null||st.hol?'Your score, mistakes and time carry on.':'Give this level another go.';
+  $('out-a').hidden=st.auto;$('out-tip').hidden=gc||!st.auto;
+  $('out-m').style.gridTemplateColumns=`repeat(${info.n},minmax(0,1fr))`;
+  $('out-m').innerHTML=w?info.r.map((f,j)=>`<i style="--c:${FIELDS[f][1]}"${w.lit.includes(j)?' class="lit"':''}>${j===i?icon('bad'):st.g[j]===2?BIRD:''}</i>`).join(''):'';
+  $('out').showModal()}
 // Daily puzzle. st.day is the day being played, or null in a normal level. The other board waits in st.level or st.daily.
 const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
 const board=()=>({g:st.g,corn:st.corn,miss:st.miss,run:st.run,score:st.score,ms:st.ms,had:st.had});
@@ -443,9 +460,9 @@ const limited=()=>les===null&&(st.lives||golden()); // the golden corn counts ev
 const stuck=()=>won||tip||st.corn<1;
 // Only crows the player finds score points. Each one in a row is worth 80 more.
 function place(i,own){const bad=!sol.has(i),old=own&&st.had?.includes(i);if(old)own=false;let pts=0;
-  if(bad){const near=info.hits[i].some(j=>st.g[j]===2);st.g[i]=3;st.miss++;st.run=0;if(limited()){st.corn--;move($('corn').children[st.corn],[{transform:'scale(1)',filter:'none',opacity:1},{transform:'scale(1.5) rotate(-12deg)',filter:'none',opacity:1,offset:.25},{transform:'translateY(46px) rotate(50deg)',filter:'none',opacity:0,offset:.75},{transform:'scale(.8)',opacity:0,offset:.76},{transform:'scale(.8)',opacity:.3}],900)}play('bad');
+  if(bad){const near=info.hits[i].some(j=>st.g[j]===2);st.g[i]=3;st.oops=i;st.miss++;st.run=0;if(limited()){st.corn--;move($('corn').children[st.corn],[{transform:'scale(1)',filter:'none',opacity:1},{transform:'scale(1.5) rotate(-12deg)',filter:'none',opacity:1,offset:.25},{transform:'translateY(46px) rotate(50deg)',filter:'none',opacity:0,offset:.75},{transform:'scale(.8)',opacity:0,offset:.76},{transform:'scale(.8)',opacity:.3}],900)}play('bad');
     say(near?'Not there. Another crow rules it out.':"Not there. That crow's home is somewhere else.");
-    if(st.corn<1)setTimeout(()=>{if(st.corn<1&&!$('out').open){$('out').showModal();play('out')}},1100)}
+    if(st.corn<1)setTimeout(()=>{if(st.corn<1&&!$('out').open){fell();play('out')}},1100)}
   else{st.g[i]=2;play('crow',own?st.run:0);if(own){pts=600+80*st.run++;if(golden())pts=0;st.score+=pts}
     if(crows().length===info.n)win();
     else say(own?`${['Good','Nice','Lovely','Great','Perfect','Excellent','Amazing','Unbelievable'][Math.min(st.run,8)-1]}!${pts?' +'+pts:''}`:old?'Right! No new points for this one.':'One crow placed for you.')}
@@ -529,6 +546,7 @@ $('helper').onclick=()=>{if(stuck())return;if(!st.helps)return say('No Crow help
   last=null;st.helps--;place(logic(info,crows())[0][0])};
 const retry=()=>{if(st.corn<1)load(st.lv)};
 $('again').onclick=()=>{$('out').close();retry()}; // restart at once: the close event comes a moment later
+$('out-a').onclick=()=>{st.auto=true;$('out').close();retry();say('Assist is on. It puts an X on squares your crows rule out.')};
 $('out').onclose=retry;
 const onward=()=>goldDue()?showGold(true):load(following());
 $('out-lv').onclick=()=>{$('out').close();toLevel();if(won)onward()};
