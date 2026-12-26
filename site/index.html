@@ -58,7 +58,7 @@ h1{font-size:24px;font-weight:800;line-height:1.1;margin:0;text-align:center}h1 
 #week{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#week li{margin:0;padding:7px 0 5px;border-radius:12px;background:var(--soft);font-size:15px;font-weight:800}#week svg{display:block;width:30px;height:30px;margin:0 auto 3px}#week li:not(.on) .crow{filter:grayscale(1);opacity:.25}#week .on{background:#2c7d3b;color:#fff}#week .now{outline:3px solid var(--go)}
 #kin{text-align:center}#kin p{margin:0 0 12px;text-wrap:balance}#kin-t,#kin-in{font-weight:800}#kin-t{scroll-margin:16px}#kin-t:empty{display:none!important}#kin label{display:block;text-align:left;margin-bottom:12px}#kin .tip{font-size:16px;text-align:left;margin:-6px 0 12px}#kin form,#kin-copy,#kin-yes{margin-bottom:12px}#kin-l{list-style:none;padding:0;margin:0 0 16px}#kin-l li{margin:6px 0}#kin-l button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:58px;padding:6px 14px;font-size:18px;text-align:left;overflow-wrap:anywhere}#kin-l small{display:block;font-size:14px;font-weight:600}#kin-l b{flex:none}#kin-l [aria-current]{background:#2c7d3b;color:#fff}
 input:where(:not([type=checkbox])){display:block;width:100%;min-height:52px;margin-top:4px;padding:0 14px;border:2px solid light-dark(#8d7268,#b39ca3);border-radius:14px;background:var(--soft);color:var(--ink);font:800 19px Nunito,system-ui,sans-serif;-webkit-user-select:text;user-select:text}#kin-show{display:block;margin:0 0 12px;padding:14px 4px;border-radius:14px;background:var(--soft);font-size:clamp(19px,6.4vw,25px);font-weight:800;white-space:nowrap;-webkit-user-select:text;user-select:text}
-#top{text-align:center;padding-bottom:0}#top p{margin:0 0 10px;text-wrap:balance}#top .foot{position:sticky;bottom:0;background:var(--card);padding-bottom:16px}#top-n{font-size:21px;font-weight:800}#top-n:empty,#top-t:empty{display:none}
+#top{text-align:center}#top p{margin:0 0 10px;text-wrap:balance}#top-n{font-size:21px;font-weight:800}#top-n:empty,#top-t:empty{display:none}
 #top-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}#top-k button{padding:0 2px;font-size:16px}#top-k [aria-pressed=true]{background:#2c7d3b;color:#fff}
 #top-l{list-style:none;padding:0;margin:0 0 6px}#top-l:empty{display:none}#top-l li{display:flex;align-items:center;gap:10px;margin:6px 0;padding:6px 14px 6px 8px;border-radius:14px;background:var(--soft);font-size:18px;font-weight:800;text-align:left}#top-l i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:var(--card)}#top-l .r1 i{background:#ffd257;color:#4a2f2a}#top-l .r2 i{background:#d5dae3;color:#2f3440}#top-l .r3 i{background:#e3a06a;color:#40210c}#top-l span{flex:1;min-width:0;overflow-wrap:anywhere}#top-l small{display:block;font-size:14px;font-weight:600}#top-l .me{background:#2c7d3b;color:#fff}#top-l .me:not(.r1,.r2,.r3) i{color:var(--ink)}#top-l b{text-align:right}#top-l em{display:flex;align-items:center;justify-content:flex-end;gap:3px;font-style:normal;font-size:15px;white-space:nowrap}#top-l em svg{width:22px;height:22px}
 #top-w{margin:0 0 10px;padding:10px 12px;border-radius:14px;border:2px solid var(--soft);text-wrap:balance;overflow-wrap:anywhere}#top-w:empty{display:none}#top-w b{display:block}
@@ -69,7 +69,7 @@ input:where(:not([type=checkbox])){display:block;width:100%;min-height:52px;marg
 #hol-n{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}#hol-n button{padding:5px 0 3px;font-size:18px}#hol-n svg{width:32px;height:32px;margin:0 auto 1px}#hol-n button:not(.done) svg{filter:grayscale(1);opacity:.4}#hol-n .done{background:#2c7d3b;color:#fff}#hol-n .now{outline:3px solid var(--go)}
 #prize{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}#prize div,#fit-l button{background:var(--soft);border-radius:14px;padding:16px 6px 8px;font-size:16px;line-height:1.2}#prize svg{width:72px;height:72px;margin:0 auto 8px;overflow:visible}#prize small,#fit-l small{display:block;font-size:14px;font-weight:600;margin-top:2px}#prize .won{background:#2c7d3b;color:#fff}
 #stats-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}#stats-l div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 6px 12px;border-radius:16px;background:color-mix(in srgb,var(--ink) 7%,var(--card))}#stats-l svg{width:40px;height:40px;margin-bottom:6px;overflow:visible}#stats-l dt{order:1;font-weight:800;font-size:16px}#stats-l b{font-size:28px;line-height:1.1}#stats-l dd{margin:0}#stats h3{margin-top:4px}#stats p{margin:0 0 10px;text-wrap:balance}.shelf{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px}.shelf li{margin:0;text-align:center;font-size:14px;font-weight:800;line-height:1.2}#shelf-s{grid-template-columns:repeat(3,minmax(0,1fr))}.shelf svg{display:block;width:100%;max-width:56px;aspect-ratio:1;margin:0 auto 3px}#shelf-s svg{max-width:68px}.shelf .no{font-weight:600}.shelf .no span{opacity:.75}.bdg-no{opacity:.4}#stats-close{position:sticky;bottom:0;box-shadow:0 0 0 10px var(--card),0 24px 0 10px var(--card)}#stats-l small{order:2;font-size:14px;opacity:.8}#stats-l div:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template:auto auto/auto auto auto;justify-content:center;align-items:center;column-gap:14px;text-align:left;padding:8px}#stats-l div:last-child:nth-child(odd)>:is(svg,dd){grid-row:1/3;margin:0}#stats-l div:last-child:nth-child(odd)>svg{grid-column:1}#stats-l div:last-child:nth-child(odd)>dd{grid-column:2}#stats-l div:last-child:nth-child(odd)>dt{grid-column:3;align-self:end}#stats-l div:last-child:nth-child(odd)>small{grid-column:3;grid-row:2;align-self:start}@media (max-height:600px){#stats-l{gap:6px;margin-bottom:8px;line-height:1.2}#stats-l div{padding:7px 4px}#stats-l svg{width:30px;height:30px;margin-bottom:3px}#stats-l b{font-size:24px}}
-#fits{text-align:center;padding-bottom:0}#fits .foot{position:sticky;bottom:0;background:var(--card);padding-bottom:16px}#fits>svg{width:104px;height:104px;margin:14px auto 10px;overflow:visible}#fit-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}#fit-l svg{width:52px;height:52px;margin:0 auto 6px;overflow:visible}#fit-l button{padding:14px 2px 7px;font-size:15px}#fit-l .no svg{filter:grayscale(1);opacity:.4}#fit-l [aria-pressed=true]{background:#2c7d3b;color:#fff}
+#fits{text-align:center}#fits>svg{width:104px;height:104px;margin:14px auto 10px;overflow:visible}#fit-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}#fit-l svg{width:52px;height:52px;margin:0 auto 6px;overflow:visible}#fit-l button{padding:14px 2px 7px;font-size:15px}#fit-l .no svg{filter:grayscale(1);opacity:.4}#fit-l [aria-pressed=true]{background:#2c7d3b;color:#fff}
 body[data-hol=gold]{--hill1:light-dark(#f7d774,#7a6227);--hill2:light-dark(#eebb3c,#62491a)}body[data-hol=winter]{--hill1:light-dark(#dcebf5,#5b7186);--hill2:light-dark(#fff,#74899c)}body[data-hol=valentine]{--hill1:light-dark(#fbc3d2,#7a4256);--hill2:light-dark(#f59fb6,#643447)}body[data-hol=easter]{--hill1:light-dark(#d3e88f,#5b7044);--hill2:light-dark(#b4d873,#495c37)}body[data-hol=july4]{--hill1:light-dark(#9dbbea,#3d5583);--hill2:light-dark(#7d9fdb,#31466f)}body[data-hol=halloween]{--hill1:light-dark(#c3a8e0,#54406e);--hill2:light-dark(#f4a556,#8a5220)}body[data-hol=harvest]{--hill1:light-dark(#f0c47a,#7d5a31);--hill2:light-dark(#dc9a4c,#684521)}
 @media (max-width:389px){#daily span{display:none}}@media (max-width:409px){.pills .pill{padding:0 7px;gap:4px}}@media (max-width:350px){.pills{gap:4px}.pills .pill{gap:3px;padding:0 6px}.pills #count{font-size:18px}#count svg{width:26px}#corn svg{width:20px}#place{font-size:14px}}
 #fx{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}#fx *{position:absolute;left:0;top:0;opacity:0}#fx b{font-size:27px;font-weight:800;color:#fff;-webkit-text-stroke:6px #2d2942;paint-order:stroke fill;white-space:nowrap}#fx svg{width:18px;height:18px}
@@ -97,6 +97,11 @@ body[data-hol=gold]{--hill1:light-dark(#f7d774,#7a6227);--hill2:light-dark(#eebb
 .hill{position:absolute;z-index:-1;left:0;bottom:0;max-width:none;height:calc(76px + env(safe-area-inset-bottom))}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);width:min(92vw,440px);max-height:82dvh;padding:18px}
 dialog::backdrop{background:#1a1020aa}
+.tap.tap{padding-bottom:0}
+/* Close stays in view at the bottom while the window scrolls */
+.tap>.end.end{display:block;position:sticky;bottom:0;width:calc(100% + 36px);min-height:48px;margin:6px -18px 0;padding:8px 18px 10px;border:0;border-radius:0;background:var(--card);color:var(--ink);text-align:center;font-size:17px;font-weight:800}.tap>.end:focus-visible{outline-offset:-5px}
+/* For screen readers and keyboards only: a new name saves when the window closes */
+.veil:not(:focus-visible){position:absolute!important;width:1px!important;height:1px;min-height:0;margin:0!important;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.veil:focus-visible{width:100%}
 dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18px;font-weight:800;margin:18px 0 4px}dialog ul{margin:0 0 18px;padding-left:20px}dialog li{margin:5px 0}
 #levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
 #levels-p{position:sticky;top:-18px;z-index:1;display:grid;grid-template-columns:56px 1fr 56px;gap:8px;margin-bottom:4px;padding:8px 0;background:var(--card)}#levels-p select{font:800 18px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--soft);border:0;border-radius:14px;min-height:48px;min-width:0;text-align:center;text-align-last:center}#levels-p button{padding:0 0 6px;font-size:38px;line-height:1}#levels-p button:disabled{opacity:.35}
@@ -195,8 +200,8 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <svg class="hill" viewBox="0 0 390 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34Q195-14 390 34V70H0Z" fill="var(--hill1)"/><path d="M0 56Q140 22 390 50V70H0Z" fill="var(--hill2)"/></svg>
 </main>
 <div id="fx" aria-hidden="true"></div>
-<dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h">Pick a level</h2><div id="levels-p"><button id="lv-back" aria-label="Earlier levels">‹</button><select id="lv-pg" aria-label="Levels to show"></select><button id="lv-more" aria-label="Later levels">›</button></div><div id="levels"></div><button class="close" id="close">Close</button></dialog>
-<dialog id="set" aria-labelledby="set-h"><h2 id="set-h">Settings</h2>
+<dialog id="dlg" class="tap" aria-labelledby="dlg-h"><h2 id="dlg-h">Pick a level</h2><div id="levels-p"><button id="lv-back" aria-label="Earlier levels">‹</button><select id="lv-pg" aria-label="Levels to show"></select><button id="lv-more" aria-label="Later levels">›</button></div><div id="levels"></div><button class="end" id="close">Close</button></dialog>
+<dialog id="set" class="tap" aria-labelledby="set-h"><h2 id="set-h">Settings</h2>
 <button class="wide sw" id="lives" role="switch" aria-checked="true"><span>Corn<small>Three wrong crows end the level</small></span><i></i></button>
 <button class="wide sw" id="auto" role="switch" aria-checked="false"><span>Assist<small>Fades an X onto squares your crows rule out</small></span><i></i></button>
 <button class="wide sw" id="sound" role="switch" aria-checked="true"><span>Sound<small>Soft taps and tunes</small></span><i></i></button>
@@ -219,21 +224,21 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <h3>Owl visits</h3><ul><li>An owl visits now and then, and you never know what it's up to. Crows don't like owls!</li><li>Tap the owl before it's gone, and it drops a feather. It's just for fun. <b>My stats</b> counts your feathers.</li><li>To turn them off, go to Settings and tap <b>Owl visits</b>.</li></ul>
 <h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can belong to more than one family. Tap <b>Play with family</b> to see them with your scores, and tap one to play with it. New scores go to the family you play with.</li><li>You can use another name in each family, such as Dad in one and David in another.</li><li>You can play without internet. Scores go out later.</li><li>The trophy button shows your place this week. It starts over every Monday. Tap it to see everyone. A red dot means someone passed you, this week or of all time.</li><li><b>Family scores</b> shows who leads today, this week and of all time. On equal scores, the faster player goes first.</li></ul>
 <h3>Weekly challenge</h3><ul><li>Solve the daily puzzles from Monday to Sunday. Your scores add up, so every day helps.</li><li>First place wins 3 Crow helpers, second 2, third 1. At least 2 players have to play.</li><li>Prizes come by Tuesday, so late scores still count.</li></ul>
-<button class="close" id="set-close">Close</button></dialog>
-<dialog id="kin" aria-labelledby="kin-h"><h2 id="kin-h"></h2><p id="kin-in"></p><ul id="kin-l"></ul><p id="kin-p"></p>
+<button class="end" id="set-close">Close</button></dialog>
+<dialog id="kin" class="tap" aria-labelledby="kin-h"><h2 id="kin-h"></h2><p id="kin-in"></p><ul id="kin-l"></ul><p id="kin-p"></p>
 <form id="kin-join"><label><span id="kin-nl">Your name</span><input id="kin-name" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" required></label><label>Family code<input id="kin-fam" aria-describedby="kin-fam-n" maxlength="60" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" required></label><p class="tip" id="kin-fam-n">Capitals and dashes don't matter.</p><button class="close">Join</button></form>
-<form id="kin-new"><label>New name<input id="kin-nn" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" required></label><button class="close">Save name</button></form>
+<form id="kin-new"><label>New name<input id="kin-nn" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" required></label><button class="veil">Save name</button></form>
 <form id="kin-find"><label>Private code<input id="kin-code" aria-describedby="kin-code-n" maxlength="30" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" required></label><p class="tip" id="kin-code-n">Capitals and dashes don't matter.</p><button class="close">Find my game</button></form>
 <b id="kin-show"></b><button class="close" id="kin-copy">Copy code</button><button class="close" id="kin-yes">Yes, use it</button>
-<p id="kin-t" role="status"></p><div class="foot"><button id="kin-more">Join another family</button><button id="kin-leave"></button><button id="kin-swap"></button><button id="kin-close">Close</button></div></dialog>
-<dialog id="inst" aria-labelledby="inst-h"><img src="icons/icon-192.png" alt=""><h2 id="inst-h"></h2><p id="inst-p"></p><button class="close" id="inst-go"></button><ol id="inst-l"></ol><p id="inst-n"></p><p id="inst-t" role="status"></p><button class="wide" id="inst-no" style="text-align:center;margin-bottom:0"></button></dialog>
+<p id="kin-t" role="status"></p><div class="foot"><button id="kin-more">Join another family</button><button id="kin-leave"></button><button id="kin-swap"></button></div><button class="end" id="kin-close">Close</button></dialog>
+<dialog id="inst" class="tap" aria-labelledby="inst-h"><img src="icons/icon-192.png" alt=""><h2 id="inst-h"></h2><p id="inst-p"></p><button class="close" id="inst-go"></button><ol id="inst-l"></ol><p id="inst-n"></p><p id="inst-t" role="status"></p><button class="end" id="inst-no">Close</button></dialog>
 <dialog id="news" aria-labelledby="news-h"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#crow"/></svg><h2 id="news-h"></h2><ul id="news-l"></ul><p id="news-p"></p><button class="close" id="news-go"></button><button class="wide" id="news-no" style="text-align:center;margin:10px 0 0">Later</button></dialog>
-<dialog id="day" aria-labelledby="day-h"><h2 id="day-h">Daily puzzle</h2><p id="day-d"></p><p id="day-n"></p><ul id="week"></ul><p id="day-t"></p><p id="day-s"></p><button class="close" id="day-go"></button><button id="day-top"></button><button id="day-back">Back to levels</button><button id="day-close">Close</button></dialog>
-<dialog id="top" aria-labelledby="top-h"><h2 id="top-h">Family scores</h2><div id="top-k"><button data-k="today">Today</button><button data-k="week">This week</button><button data-k="all">All time</button></div><p id="top-n"></p><p id="top-p"></p><ol id="top-l"></ol><p id="top-w"></p><p id="top-t" role="status"></p><div class="foot"><button class="close" id="top-close">Close</button></div></dialog>
+<dialog id="day" class="tap" aria-labelledby="day-h"><h2 id="day-h">Daily puzzle</h2><p id="day-d"></p><p id="day-n"></p><ul id="week"></ul><p id="day-t"></p><p id="day-s"></p><button class="close" id="day-go"></button><button id="day-top"></button><button id="day-back">Back to levels</button><button class="end" id="day-close">Close</button></dialog>
+<dialog id="top" class="tap" aria-labelledby="top-h"><h2 id="top-h">Family scores</h2><div id="top-k"><button data-k="today">Today</button><button data-k="week">This week</button><button data-k="all">All time</button></div><p id="top-n"></p><p id="top-p"></p><ol id="top-l"></ol><p id="top-w"></p><p id="top-t" role="status"></p><button class="end" id="top-close">Close</button></dialog>
 <dialog id="cup" aria-labelledby="cup-h"><svg aria-hidden="true"><use href="#cup-i"/></svg><h2 id="cup-h"></h2><p id="cup-p"></p><p id="cup-n"></p><button class="close" id="cup-ok">Thank you!</button><div class="foot"><button id="cup-top">Family scores</button></div></dialog>
-<dialog id="hol" aria-labelledby="hol-h"><h2><svg aria-hidden="true"><use/></svg><span id="hol-h"></span></h2><p id="hol-d"></p><div id="hol-n"></div><div id="prize"></div><button class="close" id="hol-go"></button><div class="foot"><button id="hol-fits">Crow outfits</button><button id="hol-back">Back to levels</button><button id="hol-close">Close</button></div></dialog>
-<dialog id="stats" aria-labelledby="stats-h"><h2 id="stats-h">My stats</h2><dl id="stats-l"></dl><h3>Badges</h3><p id="shelf-t"></p><ul class="shelf" id="shelf-s" aria-label="Special badges"></ul><h3>Levels solved</h3><ul class="shelf" id="shelf-l" aria-label="Level badges"></ul><button class="close" id="stats-close">Close</button></dialog>
-<dialog id="fits" aria-labelledby="fits-h"><h2 id="fits-h">Crow outfits</h2><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#crow"/></svg><p id="fit-t" role="status"></p><div id="fit-l"></div><div class="foot"><button class="close" id="fits-close">Close</button></div></dialog>
+<dialog id="hol" class="tap" aria-labelledby="hol-h"><h2><svg aria-hidden="true"><use/></svg><span id="hol-h"></span></h2><p id="hol-d"></p><div id="hol-n"></div><div id="prize"></div><button class="close" id="hol-go"></button><div class="foot"><button id="hol-fits">Crow outfits</button><button id="hol-back">Back to levels</button></div><button class="end" id="hol-close">Close</button></dialog>
+<dialog id="stats" class="tap" aria-labelledby="stats-h"><h2 id="stats-h">My stats</h2><dl id="stats-l"></dl><h3>Badges</h3><p id="shelf-t"></p><ul class="shelf" id="shelf-s" aria-label="Special badges"></ul><h3>Levels solved</h3><ul class="shelf" id="shelf-l" aria-label="Level badges"></ul><button class="end" id="stats-close">Close</button></dialog>
+<dialog id="fits" class="tap" aria-labelledby="fits-h"><h2 id="fits-h">Crow outfits</h2><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#crow"/></svg><p id="fit-t" role="status"></p><div id="fit-l"></div><button class="end" id="fits-close">Close</button></dialog>
 <dialog id="out" aria-labelledby="out-h"><svg class="sad" viewBox="0 0 100 100" aria-hidden="true"><use href="#crow-b"/><use href="#wear-n"/><g class="look"><use href="#crow-p"/></g><g class="lid"><use href="#crow-l"/></g><g class="brow"><use href="#crow-s"/></g><use href="#crow-k"/><use href="#wear-h"/><path d="M24 63c5 7 6 10 6 13a6 6 0 0 1-12 0c0-3 1-6 6-13z" fill="#7cc4f5"/></svg><h2 id="out-h">Out of corn</h2><div id="out-m" aria-hidden="true"></div><p id="out-w"></p><p id="out-p"></p><p id="out-tip">Want to play without running out? Turn off <b>Corn</b> in Settings.</p><button class="close" id="again">Try again</button><button id="out-a">Try again with Assist</button><div class="foot"><button id="out-lv" hidden>Back to levels</button></div></dialog>
 <dialog id="gold" aria-labelledby="gold-h"><svg aria-hidden="true"><use href="#gold-i"/></svg><h2 id="gold-h">Golden Corn</h2><p id="gold-p"></p><p id="gold-n"></p><button class="close" id="gold-go">Play</button><div class="foot"><button id="gold-no">Skip</button></div></dialog>
 <dialog id="win" aria-labelledby="win-h" aria-describedby="win-t win-g"><div id="conf" aria-hidden="true"></div><h2 id="win-h"></h2>
@@ -571,14 +576,14 @@ const playHol=k=>{const s=season();$('hol').close();if(s)toHol({id:s.e.id,y:s.y,
 $('hol-n').onclick=e=>{const b=e.target.closest('button');if(b)playHol(b.dataset.k)};
 $('hol-go').onclick=()=>playHol($('hol-go').dataset.k);
 $('hol-back').onclick=()=>{$('hol').close();toLevel()};
-$('hol-close').onclick=()=>$('hol').close();
+$('hol-close').onclick=()=>shut('hol');
 function drawFits(t){const own=st.fits;$('fit-t').textContent=t||(own.length?'Tap one to put it on or take it off.':'Win outfits in the holiday puzzles.');
   $('fit-l').innerHTML=[0,1].flatMap(j=>EVENTS.map(e=>[e.fits[j],e])).map(([f,e])=>{const has=own.includes(f);return`<button data-f="${f}" class="${has?'':'no'}" aria-pressed="${st[slot(f)]===f}">${model(f)}${FITS[f]}<small>${has?st[slot(f)]===f?'Wearing':'Yours':e.name}</small></button>`}).join('')}
 function showFits(){drawFits();$('fits').showModal()}
 $('fit-l').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f,ev=EVENTS.find(e=>e.fits.includes(f)),top=$('fits').scrollTop;
   if(!st.fits.includes(f)){const s=dates().find(s=>s.e===ev&&s.z>=today());return drawFits(`Win the ${FITS[f]} in the ${ev.name} puzzles${s.a<=today()?', open now!':`. They start ${date(s.a)}.`}`)}
   const w=slot(f);st[w]=st[w]===f?null:f;wear();drawFits();$('fits').scrollTop=top;$('fit-l').querySelector(`[data-f="${f}"]`).focus({preventScroll:true});save()};
-$('fits-close').onclick=()=>$('fits').close();
+$('fits-close').onclick=()=>shut('fits');
 $('hol-fits').onclick=()=>{$('hol').close();showFits()};
 $('dress').onclick=()=>{$('set').close();showFits()};
 $('fun').onclick=showHol;
@@ -587,7 +592,7 @@ $('place').onclick=()=>showTop(!passers('week').length&&passers('all').length?'a
 $('day-go').onclick=()=>{$('day').close();toDaily()};
 $('day-back').onclick=()=>{$('day').close();toLevel()};
 $('day-top').onclick=()=>{$('day').close();showTop()};
-$('day-close').onclick=()=>$('day').close();
+$('day-close').onclick=()=>shut('day');
 function draw(){badge();const fresh=st.streak.last<today(),s=season();$('fun').hidden=les!==null;$('fun').querySelector('use').setAttribute('href',s?'#e-'+s.e.id:'#hat-i');$('fun').setAttribute('aria-label',s?s.e.name+' puzzles':'Crow outfits');$('fun').classList.toggle('new',!!s&&st.seen!==s.e.id+s.y);document.body.dataset.hol=golden()?'gold':st.hol?.id||'';$('daily').hidden=les!==null;$('daily').classList.toggle('new',fresh);$('daily').setAttribute('aria-label','Daily puzzle'+(fresh?', not solved yet':', solved'));const q=guide(),show=tip||q,c=crows(),blocked=new Set(c.flatMap(i=>info.hits[i]));
   cells.forEach((b,i)=>{const v=st.g[i],x=tip?.xs.includes(i),ghost=!v&&(x||st.auto&&les===null&&blocked.has(i));
     const cl=(v===2?'k':v===3?'w':tip?.crow===i?'k f':v===1?'s':ghost?'s f':'')+(show?.lit?.includes(i)?' lit':'');
@@ -710,7 +715,7 @@ function drawStats(){const g=real(),now=streak(),tile=(i,n,t,x)=>`<div>${icon(i)
     +tile('cal',g.best,'Best streak',now?now===g.best?'Still going!':`${days(now)} now`:'Days in a row')+tile('gold-i',g.gold.length,'Golden corns','One-corn wins')
     +tile('feather',g.feathers.length,'Owl feathers',g.feathers.length?'Quick fingers!':'Tap an owl to get one');drawShelf(g)}
 $('mine').onclick=()=>{$('set').close();drawStats();$('stats').showModal()};
-$('stats-close').onclick=()=>$('stats').close();
+$('stats-close').onclick=()=>shut('stats');
 $('golds').onclick=()=>{$('set').close();showGold()};
 $('next').onclick=$('win-go').onclick=()=>{if(les!==null)leave();else if(atLevel())onward();else if(st.hol&&nextHol(st.hol)>=0)toHol({...st.hol,k:nextHol(st.hol)});else{toLevel();if(won)onward()}};
 const PAGE=100;$('lv-pg').innerHTML=Array.from({length:Math.ceil(LEVELS.length/PAGE)},(_,p)=>`<option value="${p}">${p*PAGE+1}–${Math.min((p+1)*PAGE,LEVELS.length)}</option>`).join('');
@@ -719,7 +724,7 @@ function levels(p){const a=p*PAGE,done=new Set(st.done);$('lv-pg').value=p;$('lv
 $('lv-pg').onchange=()=>levels(+$('lv-pg').value);$('lv-back').onclick=()=>levels(+$('lv-pg').value-1);$('lv-more').onclick=()=>levels(+$('lv-pg').value+1);
 $('pick').onclick=()=>{const lv=Math.max((home??st).lv,0);levels(lv/PAGE|0);$('dlg').showModal();$('levels').querySelector(`[data-l="${lv}"]`).scrollIntoView({block:'center'})};
 $('levels').onclick=e=>{const b=e.target.closest('button');if(b){$('dlg').close();if(les!==null)leave();if(!atLevel())toLevel();if(+b.dataset.l!==st.lv||won)load(+b.dataset.l)}};
-$('close').onclick=()=>$('dlg').close();
+$('close').onclick=()=>shut('dlg');
 // Family play. The game never waits for the score server: results queue up in st.q and go out when they can.
 const real=()=>home||st; // the lesson sets the real game aside
 setInterval(()=>{if(!document.hidden&&!won&&les===null&&st.corn>0)st.ms+=1000},1000);
@@ -838,7 +843,7 @@ async function loadTop(){const day=today(),code=real().me?.code;if(ranks&&(ranks
   catch(e){if($('top').open&&!joined()){$('top').close();kin()}else drawTop(ranks?'These scores may be old. '+e.message:e.message)}}
 function showTop(k='today'){if(!joined()){$('kin-name').value||=real().me?.name||'';return kin()}tab=k;passed={};$('top').showModal();loadTop();sync()}
 $('top-k').onclick=e=>{const k=e.target.dataset.k;if(k){tab=k;drawTop($('top-t').textContent.replace('No scores yet.',''))}};
-$('top-close').onclick=()=>$('top').close();
+$('top-close').onclick=()=>shut('top');
 $('ranks').onclick=()=>{$('set').close();showTop()};
 $('win-top').onclick=()=>showTop();
 const pretty=c=>c.match(/.{4}/g).join('-');
@@ -890,14 +895,26 @@ function famRow(f){const me=real().me,on=f.id===me.fam?.id,b=document.createElem
 $('kin-more').onclick=()=>kin('join');
 $('kin-leave').onclick=()=>kin(joined()?'leave':'join');
 $('kin-yes').onclick=()=>{if(view==='leave')return leaveFam();const{name,save:s,code,family,families}=found;st={...blank(),set:1,...s,taught:true,me:{name,code,fam:family,fams:families},q:[]};counted(st);les=home=found=null;sent='';$('kin-code').value='';$('kin').close();resume();say(`Welcome back, ${name}!`)};
-$('kin-swap').onclick=()=>{if(view==='me')$('kin-nn').value=real().me.name;kin({me:'name',name:'me',leave:'me',join:known()?'me':'find',sure:'find',find:'join'}[view])};
-$('kin-new').onsubmit=e=>{e.preventDefault();ask(e.target,async()=>{const me=real().me,{name}=await api('rename',{name:$('kin-nn').value},me.code);
-  me.name=name;for(const f of me.fams||[])if(f.id===me.fam?.id)f.me=name;sent='';save();badge();if(view==='name')kin('me');sync()})};
+$('kin-swap').onclick=()=>{if(view==='name')return keepName(()=>kin('me'));if(view==='me'){$('kin-nn').value=real().me.name;badName=''}kin({me:'name',name:'me',leave:'me',join:known()?'me':'find',sure:'find',find:'join'}[view])};
+// A new name saves by itself on the way out. If it can't be saved, the window stays once to say why.
+let badName='';
+const saveName=then=>ask($('kin-new'),async()=>{const me=real().me,want=$('kin-nn').value;let d;try{d=await api('rename',{name:want},me.code)}catch(e){badName=want;e.message+=' Close this to keep your old name.';setTimeout(showNote);throw e}
+  me.name=d.name;for(const f of me.fams||[])if(f.id===me.fam?.id)f.me=d.name;sent='';save();badge();if(view==='name'&&$('kin').open)then();sync()});
+const keepName=then=>{const want=$('kin-nn').value.trim();if(!want||want===real().me?.name||$('kin-nn').value===badName)then();else saveName(then)};
+$('kin-new').onsubmit=e=>{e.preventDefault();saveName(()=>kin('me'))};
+function shut(id){const d=$(id),done=()=>d.close();if(id!=='kin'||view!=='name')return done();
+  const old=real().me?.name;keepName(()=>{done();const now=real().me?.name;if(now!==old)say(`Your name is ${now} now.`)})}
+// A tap outside a window closes it, the same as Close. The press has to start outside too, so selecting text never closes it.
+for(const d of document.querySelectorAll('.tap')){let out=false;
+  // The window is centered, so its middle shows whether this browser counts the window's zoom in its measures
+  const off=e=>{if(e.target!==d)return false;const r=d.getBoundingClientRect(),k=document.documentElement.clientWidth/(r.left+r.right);return e.clientX<r.left*k||e.clientX>r.right*k||e.clientY<r.top*k||e.clientY>r.bottom*k};
+  d.addEventListener('pointerdown',e=>out=off(e));d.addEventListener('click',e=>{if(out&&off(e))shut(d.id);out=false});
+  d.addEventListener('cancel',e=>{if(e.target===d){e.preventDefault();shut(d.id)}})}
 $('kin-copy').onclick=async()=>{try{await navigator.clipboard.writeText(pretty(real().me.code));$('kin-copy').textContent='Copied!'}catch{$('kin-t').textContent='Copying is blocked here. Write the code down.'}};
-$('kin-close').onclick=()=>$('kin').close();
+$('kin-close').onclick=()=>shut('kin');
 $('fam').onclick=()=>{$('set').close();$('kin-name').value||=real().me?.name||'';sent='';kin();sync()};
 $('gear').onclick=()=>{$('golds').textContent='Golden Corn'+(st.gold.length?` · ${st.gold.length} won`:'');$('get').hidden=!offer();$('ranks').hidden=!joined();$('set').showModal()};
-$('set-close').onclick=()=>$('set').close();
+$('set-close').onclick=()=>shut('set');
 // Install card. It shows once by itself in a phone's browser, then waits in Settings. The installed game never shows it.
 // On iPhone the installed game has its own storage, so it can't see a game that was started in Safari.
 const UA=navigator.userAgent,ios=/iP(hone|ad|od)/.test(UA)||/Mac/.test(UA)&&navigator.maxTouchPoints>1,droid=/Android/.test(UA);
@@ -915,13 +932,13 @@ function drawInst(){const g=real(),me=joined()&&g.me,n=g.done.length,li=(i,t,x)=
     menu:li('dots-i',"Tap your browser's menu button",'Often three dots in a corner.')+li('plus-i','Tap <b>Add to Home screen</b> or <b>Install</b>')+li('crow','Open Crow Acres from your home screen')}[way]||'';
   $('inst-go').hidden=!(way==='app'||way==='ask'||way==='ios'&&me);$('inst-go').textContent={app:'Copy link',ask:'Install'}[way]||'Copy my private code';$('inst-go').dataset.way=way;
   $('inst-n').textContent=way!=='ios'?'':me?'Your game doesn\'t move by itself. Copy your private code first. In the new app, tap the trophy, then "I have a private code".':n?'The new app starts fresh. To bring your levels along, join the family here first. Then come back to this card in Settings.':'';
-  $('inst-t').textContent='';$('inst-no').textContent=way==='done'?'Close':'Not now'}
+  $('inst-t').textContent='';}
 function showInst(){if(!offer())return;drawInst();$('inst').showModal()}
 $('inst-go').onclick=async e=>{const way=e.currentTarget.dataset.way;
   if(way==='ask'){const p=ask1;ask1=null;try{await p.prompt();const{outcome}=await p.userChoice;if(outcome==='accepted')done1=true}catch{}return drawInst()} // Android's window opens only once
   const text=way==='app'?location.origin+'/':pretty(real().me.code);
   try{await navigator.clipboard.writeText(text);$('inst-t').textContent='Copied!'}catch{$('inst-t').textContent=(way==='app'?'Type this link: ':'Write this down: ')+text}};
-$('inst-no').onclick=()=>$('inst').close();
+$('inst-no').onclick=()=>shut('inst');
 $('get').onclick=()=>{$('set').close();showInst()};
 function firstVisit(){if(!offer())return;try{if(localStorage.getItem('crow-acres-install'))return;localStorage.setItem('crow-acres-install','1')}catch{return}showInst()}
 try{const s=JSON.parse(wrote=localStorage.getItem(KEY));if(s&&LEVELS[s.lv]&&Array.isArray(s.done))st={...st,helps:2+Math.floor(s.done.length/10),set:1,...s}}catch{}
