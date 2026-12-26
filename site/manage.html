@@ -18,6 +18,7 @@ button,input{font:800 17px Nunito,system-ui,sans-serif;color:var(--ink);min-heig
 button{white-space:nowrap;flex:none;background:var(--soft);border:1px solid var(--line);padding:0 14px;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.5}
 .go{background:var(--go);border-color:var(--go);color:#fff}.bad{color:var(--bad)}
+.check{display:flex;align-items:center;gap:12px;min-height:48px}.check input{width:26px;height:26px;min-height:0;margin:0;flex:none;accent-color:var(--go)}
 :focus-visible{outline:3px solid var(--go);outline-offset:2px}
 label{display:block;margin:10px 0}input{display:block;width:100%;margin-top:4px;padding:0 12px;background:var(--bg);border:1px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -31,7 +32,7 @@ ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:10p
 <main>
 <h1>Manage families</h1>
 <p id="msg" role="status"></p>
-<form id="login" hidden><label>Password<input id="pw" type="password" autocomplete="current-password" maxlength="200" required></label><button class="go">Log in</button></form>
+<form id="login" hidden><label>Password<input id="pw" type="password" autocomplete="current-password" maxlength="200" required></label><label class="check"><input id="keep" type="checkbox">Keep me logged in on this device</label><button class="go">Log in</button></form>
 <div id="page" hidden>
 <div id="list"></div>
 <section><h2>Add a family</h2><form id="add"><label>Family name<input id="add-name" maxlength="20" autocomplete="off" required></label><label>Family code (leave empty and I make one)<input id="add-code" maxlength="60" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"></label><button class="go">Add family</button></form></section>
@@ -54,6 +55,7 @@ async function post(path,data){
   if(!r.ok)throw Object.assign(Error(d.error||(r.status===503||r.status===429?'Too fast. Wait a few seconds.':'The server has a problem. Try again later.')),{status:r.status});
   return d}
 
+// A login without "Keep me logged in" is in this tab only. The other kind is in a cookie that this script can't see.
 function logout(text='',err){token='';sessionStorage.removeItem(KEY);open=null;$('list').replaceChildren();$('alone').replaceChildren();$('page').hidden=true;$('login').hidden=false;say(text,err);$('pw').focus()}
 
 // Sends one change and draws the page again from the answer
@@ -96,17 +98,21 @@ function draw({families,others}){
   $('alone').replaceChildren(...others.map(p=>el('li','',{},el('div',p.name,{},el('small',ago(p.seen))),button('Delete',()=>ask($('others'),`Delete ${p.name} for good? Their saved levels and all their family scores go too. You can't undo this here.`,'Yes, delete',()=>run({do:'delete',player:p.id},`${p.name} is deleted.`)),'bad'))))}
 
 $('login').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;const b=$('login').querySelector('button');b.disabled=true;say('');
-  try{token='';token=(await post('manage/login',{password:$('pw').value})).token;sessionStorage.setItem(KEY,token);$('pw').value='';busy=false;await run({do:'list'})}
+  try{token='';token=(await post('manage/login',{password:$('pw').value,keep:$('keep').checked})).token||'';if(token)sessionStorage.setItem(KEY,token);$('pw').value='';busy=false;await run({do:'list'})}
   catch(e){say(e.message,true);$('pw').select()}
   finally{busy=b.disabled=false}};
 $('add').onsubmit=async e=>{e.preventDefault();const name=$('add-name').value.trim();if(await run({do:'add',name,code:$('add-code').value.trim()},`${name} is ready. Send its code to the players.`))$('add').reset()};
 $('again').onclick=()=>run({do:'list'});
-$('out').onclick=()=>logout('You are logged out.');
+$('out').onclick=async()=>{if(busy)return;busy=true;$('out').disabled=true;
+  try{await post('manage/logout',{});logout('You are logged out.')}
+  catch(e){say(e.message,true)}
+  finally{busy=$('out').disabled=false}};
 
 // The password must not travel over a plain connection
 if(location.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(location.hostname))say('Open this page at its https address.',true);
-else if(token)run({do:'list'}).then(ok=>{if(!ok&&token)$('page').hidden=false});
-else logout();
+else post('manage',{do:'list'}).then(draw,e=>{
+  if(e.status===401)logout(token&&e.message,true); // without a token, this is only a first visit
+  else{say(e.message,true);$('page').hidden=false}});
 </script>
 </body>
 </html>

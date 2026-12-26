@@ -38,6 +38,7 @@ class Server(unittest.TestCase):
             db.execute('DELETE FROM family')
             self.home = {'id': scores.add_family(db, 'Our family', 'Barn-fox-123'), 'name': 'Our family'}
             db.execute("DELETE FROM setting WHERE name='manage'")
+            db.execute('DELETE FROM login')
             db.execute("UPDATE setting SET value=? WHERE name='week'", (scores.last_over(TODAY),))
         scores.tries, scores.login_tries = scores.Tries(), scores.Tries(each=5, total=30)
         scores.sessions.clear()
@@ -71,6 +72,13 @@ class Server(unittest.TestCase):
             self.assertEqual(self.join(bad, C)[0], 400, bad)
         for bad in ('', 'short', 'U' * 12, None):
             self.assertEqual(self.join('Sam', bad)[0], 400, bad)
+
+    def test_health(self):  # Docker restarts the server when this fails
+        for path, status in (('/api/health', 200), ('/api/other', 404)):
+            link = http.client.HTTPConnection('127.0.0.1', self.server.server_port, timeout=5)
+            link.request('GET', path)
+            self.assertEqual(link.getresponse().status, status)
+            link.close()
 
     def test_codes_are_not_stored(self):
         self.join()
@@ -511,6 +519,60 @@ class Server(unittest.TestCase):
         self.assertEqual(do('list')[0], 200)
         scores.time.monotonic = lambda: clock() + 9700
         self.assertEqual(do('list')[0], 401)
+
+    def cookie(self, path, data, cookie='', code=''):
+        """Like post(), and also gives the cookie of the answer."""
+        link = http.client.HTTPConnection('127.0.0.1', self.server.server_port, timeout=5)
+        link.request('POST', '/api/' + path, json.dumps(data), {
+            'Content-Type': 'application/json', 'X-Real-IP': '1.1.1.1', 'Cookie': cookie, 'Authorization': 'Bearer ' + code})
+        r = link.getresponse()
+        out = r.status, json.loads(r.read()), r.getheader('Set-Cookie')
+        link.close()
+        return out
+
+    def test_keep_logged_in(self):
+        self.password()
+        self.assertIsNone(self.cookie('manage/login', {'password': 'correct horse'})[2])
+        self.assertEqual(self.cookie('manage/login', {'password': 'no', 'keep': True})[::2], (403, None))
+        status, out, sent = self.cookie('manage/login', {'password': 'correct horse', 'keep': True})
+        self.assertEqual((status, out), (200, {}))  # no token for scripts
+        for part in ('Path=/api/manage', 'Max-Age=10368000', 'Secure', 'HttpOnly', 'SameSite=Strict'):
+            self.assertIn(part, sent.split('; '))
+        mine = 'other=1; ' + sent.split(';')[0]
+        listed = lambda c=mine: self.cookie('manage', {'do': 'list'}, c)
+        self.assertEqual((listed()[0], listed()[2]), (200, sent))
+        for bad in ('', 'crow-manage=', 'crow-manage=' + 'x' * 43, mine + 'x'):
+            self.assertEqual(listed(bad)[::2], (401, None))
+        with scores.closing(scores.connect()) as db:
+            self.assertNotIn(sent.split(';')[0].split('=')[1], str([tuple(r) for r in db.execute('SELECT * FROM login')]))
+        scores.sessions.clear()  # a restart
+        self.assertEqual(listed()[0], 200)
+        clock = scores.time.time
+        self.addCleanup(setattr, scores.time, 'time', clock)
+        for days, status in ((119, 200), (238, 200), (359, 401)):  # 120 days after the last use
+            scores.time.time = lambda: clock() + days * 86400
+            self.assertEqual(listed()[0], status, days)
+        scores.time.time = clock
+
+    def test_keep_logged_in_ends(self):
+        self.password()
+        new = lambda: self.cookie('manage/login', {'password': 'correct horse', 'keep': True})[2].split(';')[0]
+        listed = lambda c: self.cookie('manage', {'do': 'list'}, c)[0]
+        one, two = new(), new()
+        status, _, sent = self.cookie('manage/logout', {}, one)
+        self.assertEqual(status, 200)
+        self.assertIn('Max-Age=0', sent)
+        self.assertEqual((listed(one), listed(two)), (401, 200))  # other devices stay
+        self.password('another one')
+        self.assertEqual(listed(two), 401)
+        with scores.closing(scores.connect()) as db:
+            db.execute("DELETE FROM setting WHERE name='manage'")
+        self.assertEqual(listed(two), 401)
+        self.password()
+        token = self.login()[1]['token']
+        self.assertEqual(self.cookie('manage/logout', {}, code=token)[0], 200)
+        self.assertEqual(self.post('manage', {'do': 'list'}, token)[0], 401)
+        self.assertEqual(self.post('manage/logout', {})[0], 200)
 
     def test_login_limit(self):
         self.password()

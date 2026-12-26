@@ -73,6 +73,10 @@ CREATE TABLE IF NOT EXISTS prize(
   rank INTEGER NOT NULL, helps INTEGER NOT NULL,
   family INTEGER REFERENCES family(id) ON DELETE SET NULL,
   PRIMARY KEY(player, week)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS login(  -- devices that stay logged in to the manage page
+  token TEXT PRIMARY KEY,     -- a hash
+  password TEXT NOT NULL,     -- the password hash it was made for
+  used INTEGER NOT NULL) WITHOUT ROWID;
 """
 
 
@@ -504,7 +508,11 @@ def board(db, data, who, code):
 
 
 # The manage page. One password, kept as a slow hash. A login lasts until an hour without use.
+# With "Keep me logged in" it lasts until 120 days without use, and also after a restart. Its token is
+# in a cookie that no script can read. A new password ends every login.
 SESSION = 3600
+KEEP = 120 * 86400
+COOKIE = 'crow-manage'
 login_tries, login_lock = Tries(each=5, total=30), threading.Lock()
 sessions = {}  # hash of the login's token: when it was last used, and the password hash it was made for
 
@@ -528,6 +536,11 @@ def login(db, data, who):
             login_tries.wrong(who)
             raise Problem(403, "That password isn't right.")
         now, token = time.monotonic(), secrets.token_urlsafe(32)
+        if data.get('keep') is True:
+            with change(db):
+                db.execute('DELETE FROM login WHERE used<? OR password<>?', (int(time.time()) - KEEP, stored))
+                db.execute('INSERT INTO login VALUES(?,?,?)', (hashed(token), stored, int(time.time())))
+            return {'token': token}
         for old in [k for k, (used, _) in sessions.items() if used < now - SESSION]:
             del sessions[old]
         sessions[hashed(token)] = now, stored
@@ -537,11 +550,22 @@ def login(db, data, who):
 def managing(db, token):
     with login_lock:
         key, now = hashed(token), time.monotonic()
+        if db.execute('UPDATE login SET used=? WHERE token=? AND password=? AND used>=?',
+                      (int(time.time()), key, stored_password(db), int(time.time()) - KEEP)).rowcount:
+            return
         used, stored = sessions.get(key, (None, None))
         if used is None or used < now - SESSION or stored != stored_password(db):
             sessions.pop(key, None)
             raise Problem(401, 'Log in again.')
         sessions[key] = now, stored
+
+
+def logout(db, tokens):
+    with login_lock:
+        for token in tokens:
+            sessions.pop(hashed(token), None)
+            db.execute('DELETE FROM login WHERE token=?', (hashed(token),))
+    return {}
 
 
 def overview(db):
@@ -630,6 +654,7 @@ def taken(db, me=0, name=None, code=None):
 
 
 class Handler(BaseHTTPRequestHandler):
+    cookie = None  # to send with the answer
     protocol_version = 'HTTP/1.1'
     server_version, sys_version = 'crow', ''
     timeout = 15
@@ -638,6 +663,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(*((200, {'ok': True}) if self.path == '/api/health' else (404, {'error': 'Not found.'})))
 
     def do_POST(self):
+        self.cookie = None
         try:
             self.reply(200, self.answer())
         except Problem as e:
@@ -678,17 +704,40 @@ class Handler(BaseHTTPRequestHandler):
                 return restore(db, data, who, code)
             if self.path == '/api/board':
                 return board(db, data, who, code)
+            kept = self.kept()
             if self.path == '/api/manage/login':
-                return login(db, data, who)
+                out = login(db, data, who)
+                if data.get('keep') is not True:
+                    return out
+                self.keep(out['token'], KEEP)
+                return {}  # the page has no use for this token
+            if self.path == '/api/manage/logout':
+                self.keep('', 0)
+                return logout(db, [t for t in (code, kept) if t])
             if self.path == '/api/manage':
-                return manage(db, data, who, code)
+                out = manage(db, data, who, code or kept)
+                if kept and not code:
+                    self.keep(kept, KEEP)  # 120 more days
+                return out
         raise Problem(404, 'Not found.')
+
+    def kept(self):
+        for part in self.headers.get('Cookie', '').split(';'):
+            name, _, value = part.strip().partition('=')
+            if name == COOKIE and re.fullmatch(r'[A-Za-z0-9_-]{43}', value):
+                return value
+        return ''
+
+    def keep(self, token, seconds):
+        self.cookie = f'{COOKIE}={token}; Path=/api/manage; Max-Age={seconds}; Secure; HttpOnly; SameSite=Strict'
 
     def reply(self, status, data):
         body = json.dumps(data).encode()
         self.send_response(status)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(body)))
+        if self.cookie and status == 200:
+            self.send_header('Set-Cookie', self.cookie)
         if self.close_connection:
             self.send_header('Connection', 'close')
         self.end_headers()

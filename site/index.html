@@ -103,6 +103,22 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px}.sw small{display:block;font-size:15px;font-weight:600}.sw i{flex:none;width:52px;height:30px;border-radius:15px;background:#86747a;padding:3px}.sw i::before{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.sw[aria-checked=true] i{background:#2c7d3b}.sw[aria-checked=true] i::before{transform:translateX(22px)}
 @media (max-height:700px){.pill{margin:4px 0;height:38px}.rules{padding:5px}.rules li{padding:4px}.rules svg{width:26px;height:26px;margin-bottom:2px}#board{margin-top:8px;width:min(100%,max(280px,100dvh - 372px - var(--who,0px)))}#msg{margin:4px 0}.kin{--who:0px}.kin #who{height:16px;margin:0 0 -4px;line-height:16px}.kin .pill{margin:2px 0}.kin #msg{margin:0}}
 @media (max-height:740px){#win:has(#win-top:not([hidden])){padding-bottom:max(14px,env(safe-area-inset-bottom))}#win:has(#win-top:not([hidden])) .show{width:min(78vw,300px,24dvh);margin:12px 0}#win-b{margin-top:6px!important}#win:has(#win-l li){.show{width:14dvh;margin:6px 0}h2{font-size:32px}p{font-size:17px}#win-s{font-size:22px!important;margin-bottom:2px!important}#win-l{margin:2px 0 8px}li{margin:3px 0;padding:2px 14px}#win-go{min-height:52px}#win-top{min-height:44px;margin-top:8px}}}@media (max-height:600px){#win:has(#win-l li){padding-top:12px;padding-bottom:8px;.show{width:9dvh;margin:2px 0}#win-go{min-height:48px}#win-top{min-height:40px}}}
+/* Tablets held upright: use the spare room. Explicit sizes for the board, as taps are worked out from its position. */
+@media (min-width:700px) and (min-height:1000px){
+main{padding-left:24px;padding-right:24px}main>*{max-width:min(100%,780px)}
+.top{grid-template-columns:minmax(64px,1fr) auto minmax(136px,1fr)}.top div{gap:8px}.rb{width:62px;height:62px}.rb svg{width:32px;height:32px}#fun svg{width:42px;height:42px}
+h1{font-size:33px}h1 small{font-size:20px}.kin{--who:27px}#who{height:27px;font-size:20px;line-height:27px}
+.pills{gap:12px}.pill,.pills .pill{height:54px;margin:12px 0;padding:0 18px;border-radius:27px;font-size:27px;gap:9px}.pills #daily,.pills #place{font-size:21px}#daily svg,#place svg{width:32px;height:32px}.pills #count svg{width:39px;height:39px}#corn svg{width:28px;height:36px}
+.rules{max-width:700px;padding:9px;gap:9px}.rules li{font-size:17px;padding:9px 2px}.rules svg{width:42px;height:42px}
+#board{gap:6px;border-radius:18px;width:min(100%,100dvh - 492px - var(--who,0px) - max(0px,env(safe-area-inset-top) - 12px) - max(0px,env(safe-area-inset-bottom) - 12px))}
+#msg{font-size:21px;min-height:58px}.lesson #msg{font-size:23px;max-width:640px}
+.help{gap:44px;min-height:114px}.help button{font-size:20px}.help span{width:78px;height:78px}.help svg{width:42px;height:42px}.help b{min-width:32px;height:32px;border-radius:16px;font-size:19px;line-height:32px}
+#next,#apply{max-width:380px;min-height:72px;font-size:26px;border-radius:36px}
+#fx b{font-size:40px}#fx svg{width:27px;height:27px}
+dialog:not(#win){zoom:1.3;max-height:64dvh}
+.show{width:min(56vw,460px,38dvh)}#win h2{font-size:64px}#win p{font-size:27px;max-width:520px}#win-s{font-size:36px!important}#got span{font-size:24px;border-radius:32px;padding:8px 24px 8px 16px}#got svg{width:42px;height:42px}#win-l{width:min(100%,480px)}#win-l li{font-size:23px;padding:7px 20px}#win-go,#win-top{width:min(100%,400px)}#win-go{min-height:78px;border-radius:39px;font-size:28px}#win-top{min-height:64px;border-radius:32px;font-size:23px}
+}
+@media (min-width:1000px) and (min-height:1200px){main>*{max-width:min(100%,860px)}dialog:not(#win){zoom:1.5;max-height:56dvh}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
