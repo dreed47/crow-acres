@@ -28,7 +28,7 @@ DATA = Path(os.environ.get('CROW_DATA', '/data'))
 DB = DATA / 'scores.db'
 BACKUPS = DATA / 'backups'
 KEEP_BACKUPS = 14
-MAX_BODY = 64 * 1024
+MAX_BODY = 96 * 1024
 MAX_PLAYERS = 40  # in one family
 MAX_ALL = 200  # in all families, and without one
 MAX_FAMILIES = 30
@@ -305,7 +305,7 @@ def good_result(r, today):
 
 
 GOLDS = 80  # Golden Corn puzzles in the game
-SHARED = 'done', 'fits', 'wins', 'gold', 'clean', 'best', 'hols', 'streak', 'tally'  # the parts of a save that all devices of a player have in common
+SHARED = 'done', 'fits', 'wins', 'gold', 'clean', 'feathers', 'best', 'hols', 'streak', 'tally'  # the parts of a save that all devices of a player have in common
 
 
 SAVER = 7  # days between two missed days that the streak saver forgives
@@ -359,7 +359,7 @@ def merged(old, new, today):
         out['streak'] = joined_streak(old.get('streak'), new.get('streak'), today)
     if tally := joined_tally(old.get('tally'), new.get('tally')):
         out['tally'] = tally
-    for key in ('done', 'fits', 'wins', 'gold', 'clean'):
+    for key in ('done', 'fits', 'wins', 'gold', 'clean', 'feathers'):
         a, b = old.get(key), new.get(key, [])
         if isinstance(a, list) and isinstance(b, list):
             out[key] = b + [x for x in a if x not in b]

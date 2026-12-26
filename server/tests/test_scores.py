@@ -200,7 +200,8 @@ class Server(unittest.TestCase):
         self.join()
         days = [str(TODAY - n) for n in range(3650)]
         hols = [f'halloween20{y}-{k}' for y in range(26, 36) for k in range(5)]
-        save = {'done': list(range(2000)), 'clean': [str(n) for n in range(2000)] + days + hols * 6, 'gold': list(range(80))}
+        save = {'done': list(range(2000)), 'clean': [str(n) for n in range(2000)] + days + hols * 6, 'gold': list(range(80)),
+                'feathers': [f'tg{n:05d}' for n in range(1500)]}
         self.assertEqual(self.post('sync', {'save': save}, A)[0], 200)
 
     def test_streaks(self):
@@ -276,6 +277,14 @@ class Server(unittest.TestCase):
             with scores.closing(scores.connect()) as db:
                 db.execute('UPDATE player SET save=? WHERE name=?', (scores.json.dumps({'gold': junk}), 'Ann'))
             self.assertEqual(count(), [3, n])
+
+    def test_feathers(self):
+        self.join()
+        self.post('sync', {'save': {'done': [], 'feathers': ['a1', 'b2']}}, A)
+        out = self.post('sync', {'save': {'done': [], 'feathers': ['b2', 'c3']}}, A)[1]['save']
+        self.assertEqual(sorted(out['feathers']), ['a1', 'b2', 'c3'])
+        out = self.post('sync', {'save': {'done': []}}, A)[1]['save']  # a game from before feathers takes nothing away
+        self.assertEqual(sorted(out['feathers']), ['a1', 'b2', 'c3'])
 
     def test_board_week(self):
         self.join()
@@ -381,7 +390,7 @@ class Server(unittest.TestCase):
         self.join()
         for raw in ('', '[]', '{', '[' * 60000, 'null', '\xff'):
             self.assertEqual(self.post('sync', None, A, raw=raw)[0], 400, raw[:9])
-        self.assertEqual(self.post('sync', {'save': {'x': 'y' * 70000}}, A)[0], 413)
+        self.assertEqual(self.post('sync', {'save': {'x': 'y' * 100000}}, A)[0], 413)
         self.assertEqual(self.post('sync', {'results': [0] * 101}, A)[0], 400)
         self.assertEqual(self.post('sync', {'save': []}, A)[0], 400)
         self.assertEqual(self.post('sync', {}, A, **{'Content-Type': 'text/plain'})[0], 400)

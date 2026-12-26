@@ -36,8 +36,10 @@ h1{font-size:24px;font-weight:800;line-height:1.1;margin:0;text-align:center}h1 
 #board button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 #board svg{width:62%;height:62%;pointer-events:none}
 #board .k svg{width:94%;height:94%;animation:land .45s ease-out}
-.lid,.brow{opacity:0}.sad .brow,.happy .lid,#board.won .lid{opacity:1}#board .w svg{animation:land .35s ease-out}
+.lid,.brow,.angry,.wow{opacity:0}.mad .angry,.wide-e .wow{opacity:1}.sad .angry,.sad .wow,#board.won .angry,#board.won .wow{opacity:0}.sad .brow,.happy .lid,#board.won .lid{opacity:1}#board .w svg{animation:land .35s ease-out}
 #board .f svg{opacity:.5}
+.tick{position:absolute;inset:0;overflow:clip;border-radius:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.tick input{position:absolute;margin:0;width:1px;height:1px;visibility:hidden}
+#board .tick{opacity:.01;pointer-events:none}#board .tick input{top:0;left:-14%;width:400%;height:100%;direction:ltr;visibility:visible;pointer-events:auto;touch-action:none}#undo,#helper,#hint,#buzz{position:relative}
 #board .w{animation:wrong .7s}
 #board.tip button{opacity:.28}#board.tip .lit{opacity:1}#board.tip .lit.f svg{opacity:.8}
 #board.won .k svg{animation:hop .5s ease-in-out 3}
@@ -55,7 +57,7 @@ h1{font-size:24px;font-weight:800;line-height:1.1;margin:0;text-align:center}h1 
 #day{text-align:center}#day p{margin:0 0 6px;text-wrap:balance}#day-n{font-size:21px;font-weight:800}
 #week{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#week li{margin:0;padding:7px 0 5px;border-radius:12px;background:var(--soft);font-size:15px;font-weight:800}#week svg{display:block;width:30px;height:30px;margin:0 auto 3px}#week li:not(.on) .crow{filter:grayscale(1);opacity:.25}#week .on{background:#2c7d3b;color:#fff}#week .now{outline:3px solid var(--go)}
 #kin{text-align:center}#kin p{margin:0 0 12px;text-wrap:balance}#kin-t,#kin-in{font-weight:800}#kin-t:empty{display:none!important}#kin label{display:block;text-align:left;margin-bottom:12px}#kin form,#kin-copy,#kin-yes{margin-bottom:12px}
-input{display:block;width:100%;min-height:52px;margin-top:4px;padding:0 14px;border:2px solid light-dark(#8d7268,#b39ca3);border-radius:14px;background:var(--soft);color:var(--ink);font:800 19px Nunito,system-ui,sans-serif;-webkit-user-select:text;user-select:text}#kin-show{display:block;margin:0 0 12px;padding:14px 4px;border-radius:14px;background:var(--soft);font-size:clamp(19px,6.4vw,25px);font-weight:800;white-space:nowrap;-webkit-user-select:text;user-select:text}
+input:where(:not([type=checkbox])){display:block;width:100%;min-height:52px;margin-top:4px;padding:0 14px;border:2px solid light-dark(#8d7268,#b39ca3);border-radius:14px;background:var(--soft);color:var(--ink);font:800 19px Nunito,system-ui,sans-serif;-webkit-user-select:text;user-select:text}#kin-show{display:block;margin:0 0 12px;padding:14px 4px;border-radius:14px;background:var(--soft);font-size:clamp(19px,6.4vw,25px);font-weight:800;white-space:nowrap;-webkit-user-select:text;user-select:text}
 #top{text-align:center;padding-bottom:0}#top p{margin:0 0 10px;text-wrap:balance}#top .foot{position:sticky;bottom:0;background:var(--card);padding-bottom:16px}#top-n{font-size:21px;font-weight:800}#top-n:empty,#top-t:empty{display:none}
 #top-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}#top-k button{padding:0 2px;font-size:16px}#top-k [aria-pressed=true]{background:#2c7d3b;color:#fff}
 #top-l{list-style:none;padding:0;margin:0 0 6px}#top-l:empty{display:none}#top-l li{display:flex;align-items:center;gap:10px;margin:6px 0;padding:6px 14px 6px 8px;border-radius:14px;background:var(--soft);font-size:18px;font-weight:800;text-align:left}#top-l i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:var(--card)}#top-l .r1 i{background:#ffd257;color:#4a2f2a}#top-l .r2 i{background:#d5dae3;color:#2f3440}#top-l .r3 i{background:#e3a06a;color:#40210c}#top-l span{flex:1;min-width:0;overflow-wrap:anywhere}#top-l small{display:block;font-size:14px;font-weight:600}#top-l .me{background:#2c7d3b;color:#fff}#top-l .me:not(.r1,.r2,.r3) i{color:var(--ink)}#top-l b{text-align:right}#top-l em{display:flex;align-items:center;justify-content:flex-end;gap:3px;font-style:normal;font-size:15px;white-space:nowrap}#top-l em svg{width:22px;height:22px}
@@ -66,7 +68,7 @@ input{display:block;width:100%;min-height:52px;margin-top:4px;padding:0 14px;bor
 #hol{text-align:center}#hol p,#fits p{margin:0 0 6px;text-wrap:balance}#hol h2 svg{width:52px;height:52px;margin:0 auto 4px}
 #hol-n{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}#hol-n button{padding:5px 0 3px;font-size:18px}#hol-n svg{width:32px;height:32px;margin:0 auto 1px}#hol-n button:not(.done) svg{filter:grayscale(1);opacity:.4}#hol-n .done{background:#2c7d3b;color:#fff}#hol-n .now{outline:3px solid var(--go)}
 #prize{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}#prize div,#fit-l button{background:var(--soft);border-radius:14px;padding:16px 6px 8px;font-size:16px;line-height:1.2}#prize svg{width:72px;height:72px;margin:0 auto 8px;overflow:visible}#prize small,#fit-l small{display:block;font-size:14px;font-weight:600;margin-top:2px}#prize .won{background:#2c7d3b;color:#fff}
-#stats-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}#stats-l div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 6px 12px;border-radius:16px;background:color-mix(in srgb,var(--ink) 7%,var(--card))}#stats-l svg{width:40px;height:40px;margin-bottom:6px;overflow:visible}#stats-l dt{order:1;font-weight:800;font-size:16px}#stats-l b{font-size:28px;line-height:1.1}#stats-l dd{margin:0}#stats-l small{order:2;font-size:14px;opacity:.8}
+#stats-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}#stats-l div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 6px 12px;border-radius:16px;background:color-mix(in srgb,var(--ink) 7%,var(--card))}#stats-l svg{width:40px;height:40px;margin-bottom:6px;overflow:visible}#stats-l dt{order:1;font-weight:800;font-size:16px}#stats-l b{font-size:28px;line-height:1.1}#stats-l dd{margin:0}#stats-l small{order:2;font-size:14px;opacity:.8}#stats-l div:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template:auto auto/auto auto auto;justify-content:center;align-items:center;column-gap:14px;text-align:left;padding:8px}#stats-l div:last-child:nth-child(odd)>:is(svg,dd){grid-row:1/3;margin:0}#stats-l div:last-child:nth-child(odd)>svg{grid-column:1}#stats-l div:last-child:nth-child(odd)>dd{grid-column:2}#stats-l div:last-child:nth-child(odd)>dt{grid-column:3;align-self:end}#stats-l div:last-child:nth-child(odd)>small{grid-column:3;grid-row:2;align-self:start}@media (max-height:600px){#stats-l{gap:6px;margin-bottom:8px;line-height:1.2}#stats-l div{padding:7px 4px}#stats-l svg{width:30px;height:30px;margin-bottom:3px}#stats-l b{font-size:24px}}
 #fits{text-align:center;padding-bottom:0}#fits .foot{position:sticky;bottom:0;background:var(--card);padding-bottom:16px}#fits>svg{width:104px;height:104px;margin:14px auto 10px;overflow:visible}#fit-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}#fit-l svg{width:52px;height:52px;margin:0 auto 6px;overflow:visible}#fit-l button{padding:14px 2px 7px;font-size:15px}#fit-l .no svg{filter:grayscale(1);opacity:.4}#fit-l [aria-pressed=true]{background:#2c7d3b;color:#fff}
 body[data-hol=gold]{--hill1:light-dark(#f7d774,#7a6227);--hill2:light-dark(#eebb3c,#62491a)}body[data-hol=winter]{--hill1:light-dark(#dcebf5,#5b7186);--hill2:light-dark(#fff,#74899c)}body[data-hol=valentine]{--hill1:light-dark(#fbc3d2,#7a4256);--hill2:light-dark(#f59fb6,#643447)}body[data-hol=easter]{--hill1:light-dark(#d3e88f,#5b7044);--hill2:light-dark(#b4d873,#495c37)}body[data-hol=july4]{--hill1:light-dark(#9dbbea,#3d5583);--hill2:light-dark(#7d9fdb,#31466f)}body[data-hol=halloween]{--hill1:light-dark(#c3a8e0,#54406e);--hill2:light-dark(#f4a556,#8a5220)}body[data-hol=harvest]{--hill1:light-dark(#f0c47a,#7d5a31);--hill2:light-dark(#dc9a4c,#684521)}
 @media (max-width:389px){#daily span{display:none}}@media (max-width:409px){.pills .pill{padding:0 7px;gap:4px}}@media (max-width:350px){.pills{gap:4px}.pills .pill{gap:3px;padding:0 6px}.pills #count{font-size:18px}#count svg{width:26px}#corn svg{width:20px}#place{font-size:14px}}
@@ -90,6 +92,8 @@ body[data-hol=gold]{--hill1:light-dark(#f7d774,#7a6227);--hill2:light-dark(#eebb
 .help b{position:absolute;top:-4px;right:-6px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#cf2f36;color:#fff;font-size:16px;line-height:26px}.help .none b{background:#77666c}
 .help span{position:relative;width:62px;height:62px;border-radius:50%;background:var(--card);display:grid;place-items:center;margin:0 auto 4px;box-shadow:0 3px 10px var(--shadow)}.help svg{width:33px;height:33px}.help [aria-disabled=true]{opacity:.5}
 #next,#apply{max-width:300px;min-height:58px;font-size:21px;align-self:center;margin:auto 0 34px;border-radius:29px;background:var(--go);color:#fff}
+#sky{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}#sky svg{position:absolute;left:0;top:0;overflow:visible}
+#fx .plume *{opacity:1}
 .hill{position:absolute;z-index:-1;left:0;bottom:0;max-width:none;height:calc(76px + env(safe-area-inset-bottom))}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);width:min(92vw,440px);max-height:82dvh;padding:18px}
 dialog::backdrop{background:#1a1020aa}
@@ -126,6 +130,12 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <symbol id="crow-p" viewBox="0 0 100 100"><circle cx="35" cy="51" r="9" fill="#17132a"/><circle cx="65" cy="51" r="9" fill="#17132a"/><circle cx="38" cy="47" r="3.4" fill="#fff"/><circle cx="68" cy="47" r="3.4" fill="#fff"/></symbol>
 <symbol id="crow-k" viewBox="0 0 100 100"><path d="M50 55c8 0 14 5 14 9-3 7-9 14-14 17-5-3-11-10-14-17 0-4 6-9 14-9z" fill="#ffb02e"/><path d="M36 64c5 3 9 4 14 4s9-1 14-4c-3 7-9 14-14 17-5-3-11-10-14-17z" fill="#ef8a17"/><ellipse cx="21" cy="69" rx="6" ry="4" fill="#ff8fa8" opacity=".75"/><ellipse cx="79" cy="69" rx="6" ry="4" fill="#ff8fa8" opacity=".75"/></symbol>
 <symbol id="crow-l" viewBox="0 0 100 100"><ellipse cx="32" cy="50" rx="15" ry="16" fill="#5b5480"/><ellipse cx="68" cy="50" rx="15" ry="16" fill="#5b5480"/><path d="M23 54q9-13 18 0M59 54q9-13 18 0" stroke="#17132a" stroke-width="4.5" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="crow-m" viewBox="0 0 100 100"><path d="M13 30h37v22L13 37zM87 30H50v22l37-15z" fill="#2d2942"/></symbol>
+<symbol id="crow-w" viewBox="0 0 100 100"><g fill="#fff"><ellipse cx="32" cy="48" rx="16.5" ry="19"/><ellipse cx="68" cy="48" rx="16.5" ry="19"/></g><circle cx="34" cy="49" r="5.500" fill="#17132a"/><circle cx="66" cy="49" r="5.500" fill="#17132a"/></symbol>
+<symbol id="owl-b" viewBox="0 0 100 100"><path d="M18 8c8 3 14 6 20 11q12-3 24 0c6-5 12-8 20-11 0 10-1 16-3 22 8 9 11 19 11 30 0 24-16 37-40 37S10 84 10 60c0-11 3-21 11-30-2-6-3-12-3-22z" fill="#94623a"/><path d="M50 62c17 0 26 9 26 18-5 9-14 14-26 14s-21-5-26-14c0-9 9-18 26-18z" fill="#f0d3a4"/><path d="M36 77q5 6 9 0M46 84q4 5 8 0M55 77q5 6 9 0" stroke="#b98350" stroke-width="3.500" stroke-linecap="round" fill="none"/><circle cx="32" cy="45" r="20" fill="#f7e3c0"/><circle cx="68" cy="45" r="20" fill="#f7e3c0"/><circle cx="32" cy="45" r="13.500" fill="#ffc531"/><circle cx="68" cy="45" r="13.500" fill="#ffc531"/></symbol>
+<symbol id="owl-p" viewBox="0 0 100 100"><circle cx="33" cy="45" r="8" fill="#2a1a12"/><circle cx="67" cy="45" r="8" fill="#2a1a12"/><circle cx="36" cy="42" r="2.800" fill="#fff"/><circle cx="70" cy="42" r="2.800" fill="#fff"/></symbol>
+<symbol id="owl-k" viewBox="0 0 100 100"><path d="M50 50l8 9-8 12-8-12z" fill="#f08a24"/><path d="M13 23l32 10M87 23L55 33" stroke="#6d4526" stroke-width="6" stroke-linecap="round"/></symbol>
+<symbol id="feather" viewBox="0 0 32 32"><path d="M28 3C15 3 7 9 6 20l1 5 5 .500C22 24 28 16 28 3z" fill="#b57a45"/><path d="M28 3C15 3 7 9 6 20l1 5z" fill="#d9a56a"/><path d="M11 12l1 6M16 8l1 6M12 24l-1-4 6 .500M17 18l5 0" stroke="#7a4d29" stroke-width="1.600" stroke-linecap="round" fill="none"/><path d="M24 7L4 29" stroke="#fff3dc" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="crow-s" viewBox="0 0 100 100"><path d="M14 31h35v4L14 53zM86 31H51v4l35 18z" fill="#2d2942"/></symbol>
 <g id="f-santa"><path d="M23 25C27 4 45-10 64-8c15 2 24 10 25 23-6-5-11-6-15-4l4 14z" fill="#e0343c"/><path d="M62-1c8 2 13 6 14 12" stroke="#b3222b" stroke-width="3" stroke-linecap="round" fill="none"/><rect x="17" y="19" width="66" height="13" rx="6.500" fill="#fff" stroke="#d9dfe8" stroke-width="1.500"/><circle cx="89" cy="17" r="7.500" fill="#fff" stroke="#d9dfe8" stroke-width="1.500"/></g>
 <g id="f-hearts"><path d="M19 32Q50 8 81 32" stroke="#e23b6d" stroke-width="5.500" stroke-linecap="round" fill="none"/><path d="M33 21 26 4M67 21 74 4" stroke="#e23b6d" stroke-width="3.500" stroke-linecap="round"/><path id="f-h" d="M25 9C15 2 12-3 15-8c3-4 8-3 10 1 2-4 7-5 10-1 3 5 0 10-10 17z" fill="#ff5c8d" stroke="#fff" stroke-width="1.800"/><use href="#f-h" x="50"/></g>
@@ -178,6 +188,7 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <div class="help" id="help"><button id="undo"><span><svg aria-hidden="true"><use href="#undo-i"/></svg></span>Undo X</button><button id="helper"><span><svg aria-hidden="true"><use href="#crow"/></svg><b></b></span>Crow</button><button id="hint"><span><svg aria-hidden="true"><use href="#bulb"/></svg><b></b></span>Hint</button><button id="skip" hidden>Skip lesson</button></div>
 <button id="apply" hidden>Apply</button>
 <button id="next" hidden>Next level</button>
+<div id="sky" aria-hidden="true"></div>
 <svg class="hill" viewBox="0 0 390 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34Q195-14 390 34V70H0Z" fill="var(--hill1)"/><path d="M0 56Q140 22 390 50V70H0Z" fill="var(--hill2)"/></svg>
 </main>
 <div id="fx" aria-hidden="true"></div>
@@ -187,6 +198,7 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <button class="wide sw" id="auto" role="switch" aria-checked="false"><span>Assist<small>Fades an X onto squares your crows rule out</small></span><i></i></button>
 <button class="wide sw" id="sound" role="switch" aria-checked="true"><span>Sound<small>Soft taps and tunes</small></span><i></i></button>
 <button class="wide sw" id="buzz" role="switch" aria-checked="true" hidden><span>Vibration<small>Buzzes as you play</small></span><i></i></button>
+<button class="wide sw" id="owls" role="switch" aria-checked="true"><span>Surprises<small>An owl drops by now and then</small></span><i></i></button>
 <button class="wide" id="mine">My stats</button>
 <button class="wide" id="ranks">Family scores</button>
 <button class="wide" id="fam">Play with family</button>
@@ -200,6 +212,7 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <h3>Daily puzzle</h3><ul><li>A new puzzle every day. Monday is small, Sunday is big.</li><li>Solve it 7 days in a row to earn 3 hints.</li><li>The streak saver lets you miss one day a week. Miss two days in a row, and your streak starts over.</li><li>You can start over, but your score, mistakes and time carry on. That keeps it fair for everyone.</li></ul>
 <h3>Holiday puzzles</h3><ul><li>5 special puzzles, 6 times a year. A holiday button shows up next to Settings.</li><li>Solve 3 to win an outfit for your crows. Solve all 5 to win another.</li></ul>
 <h3>Golden Corn</h3><ul><li>Every 25 levels you solve open a harder puzzle with only one corn. One wrong crow ends it.</li><li>Win 3 hints and a golden corn. If you lose, nothing is lost. Try again as often as you like.</li><li>It gives no points. Family scores show how many each player won.</li></ul>
+<h3>Surprises</h3><ul><li>An owl visits now and then. Crows don't like owls!</li><li>Tap the owl before it's gone, and it drops a feather. It's just for fun. <b>My stats</b> counts your feathers.</li></ul>
 <h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can be in one family at a time. To switch, tap <b>Play with family</b> and leave yours first. Its scores wait there until you come back.</li><li>You can play without internet. Scores go out later.</li><li>The trophy button shows your place this week. Tap it to see everyone. A red dot means someone passed you, this week or of all time.</li><li><b>Family scores</b> shows who leads today, this week and of all time. On equal scores, the faster player goes first.</li></ul>
 <h3>Weekly challenge</h3><ul><li>Solve the daily puzzles from Monday to Sunday. Your scores add up, so every day helps.</li><li>First place wins 3 Crow helpers, second 2, third 1. At least 2 players have to play.</li><li>Prizes come by Tuesday, so late scores still count.</li></ul>
 <button class="close" id="set-close">Close</button></dialog>
@@ -286,18 +299,18 @@ function hand(q){$('board').querySelector('.hand')?.remove();if(!q||q.go)return;
 // ms is the time spent on the board. had holds the crows found before a daily or holiday puzzle was started over.
 // set is the version of the level boards that the saved board belongs to.
 // me is the family player, q holds results the score server has not seen yet.
-const blank=()=>({lv:0,done:[],auto:false,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2,sound:true,buzz:true,day:null,streak:{last:0,n:0},hol:null,hols:{},fits:[],wins:[],gc:null,gold:[],clean:[],best:0,goldb:null,hat:null,neck:null,ms:0,had:[],set:2,oops:null,me:null,q:[]});
+const blank=()=>({lv:0,done:[],auto:false,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2,sound:true,buzz:true,owls:true,owl:{left:1,last:''},feathers:[],day:null,streak:{last:0,n:0},hol:null,hols:{},fits:[],wins:[],gc:null,gold:[],clean:[],best:0,goldb:null,hat:null,neck:null,ms:0,had:[],set:2,oops:null,me:null,q:[]});
 let st=blank(),info,sol,undo=[],won=false,cells=[],tip=null,last=null;
 let wrote=null;
 const save=()=>{const s=JSON.stringify(home?{...home,...opts()}:st);try{localStorage.setItem(KEY,s);wrote=s}catch{}};
 // False when the game was played in another tab since: this tab must not write its older game over it
 const mine=()=>{try{return localStorage.getItem(KEY)===wrote}catch{return true}};
-const opts=()=>({auto:st.auto,lives:st.lives,sound:st.sound,buzz:st.buzz}); // switches also change during the lesson
+const opts=()=>({auto:st.auto,lives:st.lives,sound:st.sound,buzz:st.buzz,owls:st.owls}); // switches also change during the lesson
 const crows=()=>st.g.flatMap((v,i)=>v===2?[i]:[]);
 const say=t=>$('msg').textContent=t;
 const RULES='Tap for an X. Double-tap for a crow.';
 const icon=(n,c='')=>`<svg class="${c}" aria-hidden="true"><use href="#${n}"/></svg>`;
-const BIRD=`<svg viewBox="0 0 100 100" aria-hidden="true">${document.querySelector('#out svg').innerHTML.replace(/<path[^>]*><\/path>$/,'')}</svg>`;
+const BIRD=`<svg viewBox="0 0 100 100" aria-hidden="true">${document.querySelector('#out svg').innerHTML.replace(/<path[^>]*><\/path>$/,'').replace('<g class="brow">','<g class="angry"><use href="#crow-m"/></g><g class="wow"><use href="#crow-w"/></g>$&')}</svg>`;
 // Movement. Everything goes through move(), which does nothing when the phone asks for less motion.
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const move=(el,frames,opt)=>calm.matches?null:el?.animate(frames,opt);
@@ -311,6 +324,38 @@ function burst(i,text){if(calm.matches)return;const r=cells[i].getBoundingClient
   for(let k=0;k<8;k++){const a=k*Math.PI/4+.4,d=r.width*(.75+Math.random()*.35),p=(m,s)=>`translate(${x-9+Math.cos(a)*d*m}px,${y-9+Math.sin(a)*d*m}px) scale(${s})`;add(icon('star'),[{transform:p(.3,.3),opacity:1},{transform:p(1,1.2),opacity:1,offset:.6},{transform:p(1.15,0),opacity:0}],{duration:650,easing:'ease-out'})}
   const tx=Math.min(Math.max(x,50),innerWidth-50),t=(dy,s)=>`translate(${tx}px,${y+dy}px) translate(-50%,-50%) scale(${s})`,u=-r.height*.75;
   add(`<b>${text}</b>`,[{transform:t(0,.4),opacity:0},{transform:t(u,1.15),opacity:1,offset:.25},{transform:t(u,1),opacity:1,offset:.7},{transform:t(u*1.6,1),opacity:0}],{duration:1150,easing:'ease-out'})}
+// Surprises, just for fun. An owl visits about every 4 or 5 solved puzzles, once the player stops to think. It stays behind
+// everything on the page, so it never covers the board or takes a tap from a button. Tap it, and it drops a feather.
+// st.owl.left counts the puzzles to go, st.owl.last is the last kind. st.feathers has one id for each feather.
+let since=0,quiet=-1e9,owl=null,wide=0; // when the board opened, the last touch, the owl on screen
+function shoo(){owl?.fly.cancel();owl?.el.remove();owl=null;clearTimeout(wide);for(const b of cells)b.classList.remove('mad','wide-e')}
+function surprise(kind){shoo();st.owl={left:4+(Math.random()*2|0),last:kind};save();const bs=birds();
+  if(kind==='hoot'){play('hoot');for(const b of bs){b.classList.add('wide-e');move(b.firstElementChild,[{transform:'none'},{transform:'translateY(-9%) scale(1.06)',offset:.3},{transform:'none'}],{duration:320,easing:'ease-out'})}
+    wide=setTimeout(shoo,1500);return}
+  const m=document.querySelector('main').getBoundingClientRect(),h=document.querySelector('.hill').getBoundingClientRect(),help=$('help').getBoundingClientRect(),btn=$('undo').getBoundingClientRect(),W=h.width,big=W>=700,left=Math.random()<.5,part=(c,i)=>`<g class="${c}"><use href="#owl-${i}"/></g>`;
+  const face=part('','b')+part('look','p')+part('','k'),at=(x,y,z='')=>`translate(${x-m.x}px,${y-m.y}px) ${z}`;let s,box,path,ms;
+  if(kind==='fly'){s=big?92:62;box='0 0 100 100';ms=4000;const y=Math.max($('msg').getBoundingClientRect().bottom-s*.15,help.y-s*.75),a=h.x+(left?-s*1.6:W+s*.6),z=h.x+(left?W+s*.6:-s*1.6),tilt=left?7:-7;
+    path=[0,.25,.5,.75,1].map((t,k)=>({transform:at(a+(z-a)*t,y+[0,-.16,.06,-.12,-.3][k]*s,`rotate(${tilt}deg)`),easing:'ease-in-out'}));for(const k of path)k.easing='linear'}
+  else{const room=btn.x-h.x;s=Math.max(46,Math.min(big?120:64,room*.86));box='0 0 100 100';ms=3800;const gap=Math.max(-4,Math.min((room-s)/2,s)),x=left?h.x+gap:h.right-gap-s,t=(x+s/2-h.x)/W,top=h.y+h.height*(34-96*t*(1-t))/70,up=at(x,top-s*.7),down=at(x,top+s*.25);
+    path=[{transform:down,easing:'cubic-bezier(.3,1.5,.6,1)'},{transform:up,offset:.14},{transform:up,offset:.86,easing:'ease-in'},{transform:down}]}
+  const wing=(c,d)=>`<g class="${c}"><path d="${d}" fill="#7b4f2c"/></g>`;
+  $('sky').innerHTML=`<svg viewBox="${box}" width="${s}" height="${s}">${kind==='fly'?wing('wl','M22 46C2 22-28 16-58 26c5 6 7 9 14 11-4 2-6 3-9 6 7 4 11 5 17 5-3 3-4 5-5 8 9 4 17 4 24 1 10 8 26 10 39 6z')+wing('wr','M78 46c20-24 50-30 80-20-5 6-7 9-14 11 4 2 6 3 9 6-7 4-11 5-17 5 3 3 4 5 5 8-9 4-17 4-24 1-10 8-26 10-39 6z'):''}${face}</svg>`;
+  const el=$('sky').firstElementChild,fly=el.animate(path,{duration:ms,fill:'both'}),me=owl={el,fly,kind,got:false};fly.onfinish=()=>{if(owl===me)shoo()};
+  if(kind==='fly')for(const[c,q]of[['wl','30% 0'],['wr','30% 0']]){const g=el.querySelector('.'+c);g.style.transformBox='view-box';g.style.transformOrigin=(c==='wl'?'22':'78')+'px 46px';const d=c==='wl'?1:-1;g.animate([{transform:`rotate(${d*14}deg)`},{transform:`rotate(${d*-16}deg)`},{transform:`rotate(${d*14}deg)`}],{duration:620,iterations:4,easing:'ease-in-out'}).onfinish=e=>g.animate([{transform:`rotate(${d*14}deg)`},{transform:`rotate(${d*4}deg)`}],{duration:300,fill:'forwards'})}
+  else el.querySelector('.look').animate([{transform:'none',offset:0},{transform:'none',offset:.22},{transform:'translateX(-5px)',offset:.3},{transform:'translateX(-5px)',offset:.45},{transform:'translateX(5px)',offset:.54},{transform:'translateX(5px)',offset:.7},{transform:'none',offset:.78},{transform:'none',offset:1}],ms);
+  // Every crow turns to glare at the owl, all the way
+  const spots=kind==='fly'?[[left?h.x:h.right,help.y],[h.x+W/2,help.y],[left?h.right:h.x,help.y]]:[[left?h.x+s/2:h.right-s/2,h.y]];
+  for(const b of bs){b.classList.add('mad');const c=b.getBoundingClientRect(),to=spots.map(([x,y])=>{const dx=x-c.x-c.width/2,dy=y-c.y-c.height/2,d=Math.hypot(dx,dy)||1;return{transform:`translate(${dx/d*5}px,${dy/d*5}px)`}});move(b.querySelector('.look'),to.length>1?to:[to[0],to[0]],ms)}}
+function feather(){const r=owl.el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height*.6,big=innerWidth>=700?1.5:1;owl.got=true;owl.fly.updatePlaybackRate(1.7);
+  st.feathers.push(Date.now().toString(36));save();play('feather');
+  const add=(html,frames,ms)=>{$('fx').insertAdjacentHTML('beforeend',html);const e=$('fx').lastElementChild;e.animate(frames,ms).onfinish=()=>e.remove()},cx=Math.min(Math.max(x,70),innerWidth-70),f=(dx,dy,a)=>`translate(${cx-18*big+dx}px,${y-4+dy}px) rotate(${a}deg)`;
+  add(`<svg class="plume" style="width:${36*big}px;height:${36*big}px"><use href="#feather"/></svg>`,[{transform:f(0,-20,-20),opacity:1},{transform:f(20,-34,25),opacity:1,easing:'ease-in-out'},{transform:f(-18,-12,-30),opacity:1,easing:'ease-in-out'},{transform:f(14,8,20),opacity:1,easing:'ease-in-out'},{transform:f(0,26,-10),opacity:0}],2400);
+  const t=(d,z)=>`translate(${cx}px,${y-32*big-d}px) translate(-50%,-50%) scale(${z})`;add('<b>Feather!</b>',[{transform:t(0,.4),opacity:0},{transform:t(12,1.1),opacity:1,offset:.2},{transform:t(14,1),opacity:1,offset:.75},{transform:t(26,1),opacity:0}],1500)}
+document.addEventListener('pointerdown',e=>{quiet=performance.now();if(!owl||owl.got||e.target.closest?.('button,#board,dialog'))return;
+  const r=owl.el.getBoundingClientRect(),d=20;if(e.clientX>r.x-d&&e.clientX<r.right+d&&e.clientY>r.y-d&&e.clientY<r.bottom+d)feather()});
+document.addEventListener('keydown',()=>quiet=performance.now());
+setInterval(()=>{const now=performance.now(),idle=now-quiet;if(!st.owls||st.owl.left>0||owl||idle<2500||idle>20000||now-since<12000||guide()||les!==null||golden()||stuck()||party||drag||document.hidden||!birds().length||document.querySelector('dialog[open]'))return;
+  const seen=!calm.matches&&document.querySelector('.hill').getBoundingClientRect().bottom<=innerHeight+4,a=[...st.sound?['hoot']:[],...seen?['fly','peek']:[]],b=a.filter(k=>k!==st.owl.last),c=b.length?b:a;if(c.length)surprise(c[Math.random()*c.length|0])},1000);
 let sulk;const sad=()=>{clearTimeout(sulk);birds().forEach(b=>b.classList.add('sad'));sulk=setTimeout(()=>cells.forEach(b=>b.classList.remove('sad')),1200)};
 function confetti(){$('conf').replaceChildren();if(calm.matches)return;const w=innerWidth,h=innerHeight;
   for(let k=0;k<70;k++){const e=document.createElement('i'),x=Math.random()*w,s=Math.random()*80-40,z=Math.random()*720;e.style.background=FIELDS[k%7][1];$('conf').append(e);
@@ -323,19 +368,38 @@ function tone(f,at=0,len=.12,vol=.1,to=f,type='sine'){const t=ac.currentTime+at,
   o.connect(l).connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.02)}
 const TUNES={mark:()=>tone(620,0,.07,.07,430),wipe:()=>tone(430,0,.07,.06,620),
   crow:k=>{const f=523*2**([0,2,4,5,7,9,11,12][Math.min(k,7)]/12);tone(f,0,.13,.12);tone(f*1.5,.09,.26,.11)},
-  bad:()=>{tone(230,0,.18,.16,150,'triangle');tone(170,.17,.3,.16,95,'triangle')},hint:()=>{tone(784,0,.2,.08);tone(1047,.1,.3,.08)},
+  hoot:()=>{tone(400,0,.2,.14,370);tone(400,.34,.14,.12,380);tone(410,.54,.5,.15,350)},feather:()=>{tone(880,0,.12,.08,1100);tone(1320,.1,.3,.07)},
+  bad:()=>{tone(190,0,.2,.3,55);tone(230,0,.18,.16,150,'triangle');tone(170,.17,.3,.16,95,'triangle')},hint:()=>{tone(784,0,.2,.08);tone(1047,.1,.3,.08)},
   out:()=>[330,294,262,196].forEach((f,i)=>tone(f,i*.2,i>2?.6:.22,.1,f,'triangle')),
   win:()=>[[392,0,.13],[523,.14,.13],[659,.28,.13],[784,.42,.26],[659,.7,.13],[784,.84,.75]].forEach(([f,t,d])=>{tone(f,t,d,.075,f,'sawtooth');tone(f/2,t,d,.05,f/2,'triangle')})};
-// Android phones can also vibrate. iPhones and iPads don't let web apps do it, so the switch stays hidden there.
+// Android phones vibrate. iPhones can't, but a finger on a real iOS switch gives a small tick, so clear switches sit on
+// top of the board and a few buttons. One strength, no patterns. iPads have no vibration motor.
 const BUZZ={mark:8,wipe:8,hint:15,crow:30,bad:[70,50,70],win:[30,60,30,60,90],out:[120,80,120]};
-const buzzes=()=>!!navigator.vibrate&&matchMedia('(pointer:coarse)').matches;
-const buzz=n=>{if(st.buzz&&BUZZ[n]&&buzzes())try{navigator.vibrate(BUZZ[n])}catch{}};
+const ticks=/iPhone|iPod/.test(navigator.userAgent)&&'switch' in HTMLInputElement.prototype;
+const buzzes=()=>ticks||!!navigator.vibrate&&matchMedia('(pointer:coarse)').matches;
+const buzz=n=>{if(!st.buzz||!BUZZ[n]||!buzzes())return;if(ticks){if(drag?.moved)cover.flip()}else try{navigator.vibrate(BUZZ[n])}catch{}};
+function ticker(tag){const box=document.createElement(tag),sw=document.createElement('input');box.className='tick';box.setAttribute('aria-hidden','true');
+  sw.type='checkbox';sw.setAttribute('switch','');sw.tabIndex=-1;sw.addEventListener('click',e=>e.stopPropagation());box.append(sw);return box}
+// A tap flips the switch under the finger. While dragging, the switch jumps to its other side at each new square, and iOS
+// ticks each time. The idea is from github.com/tijnjh/ios-haptics (MIT). iOS needs about 225 ms to see that a drag began.
+function boardTicker(){const box=ticker('div'),sw=box.firstChild;let on=false,ok=false,side=false,flipped=false,began=0,flipAt=0,timer=0;
+  const set=v=>{side=v;sw.style.left=v?'-286%':'-14%'},stop=()=>{on=false;clearTimeout(timer);timer=0};
+  const jump=()=>{timer=0;if(!on)return;flipAt=performance.now();flipped=true;set(!side);sw.getBoundingClientRect()};
+  sw.addEventListener('touchstart',e=>{stop();if(e.touches.length>1)return;const i=at(e.touches[0]),q=guide();
+    ok=i>=0&&!stuck()&&(q?!!q.xs?.includes(i)||i===q.crow:st.g[i]<2); // no tick where a tap does nothing
+    sw.removeAttribute('switch');sw.setAttribute('switch','');set(sw.checked);began=performance.now();flipped=false;on=true},{passive:true});
+  const end=e=>{if(!flipped&&!ok){if(e.cancelable)e.preventDefault();sw.removeAttribute('switch')}stop();requestAnimationFrame(()=>{if(!on)set(sw.checked)})};
+  for(const t of['touchend','touchcancel'])sw.addEventListener(t,end,{passive:false});
+  sw.addEventListener('change',()=>{if(!on)set(sw.checked)});
+  return{box,flip(){const now=performance.now(),wait=225-(now-began);if(!on||timer||now-flipAt<5)return;if(wait>0)timer=setTimeout(jump,wait);else jump()}}}
+const cover=ticks&&boardTicker();
+if(ticks)for(const id of['undo','helper','hint','buzz'])$(id).append(ticker('label'));
 function play(n,k=0){buzz(n);if(!st.sound)return;try{ac??=new AudioContext();if(ac.state==='running')TUNES[n](k);else ac.resume().then(()=>n!=='mark'&&TUNES[n](k)).catch(()=>{})}catch{}}
 document.addEventListener('pointerup',()=>{if(st.sound)try{ac??=new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}); // phones allow sound only after a touch
 const unit=k=>{const n=info.n;return k<n?'Row '+(k+1):k<2*n?'Column '+(k-n+1):FIELDS[k-2*n][0].replace(/^./,c=>c.toUpperCase())};
 $('win').addEventListener('close',()=>$('conf').replaceChildren());
 let party; // timer that opens the win screen
-function load(lv,keep){let more=false;st.lv=lv;const daily=st.day!=null,hol=st.hol,gc=golden(),[map,free]=(daily?DAILY[st.day%DAILY.length]:hol?holMap(hol):gc?GOLD[st.gc]:LEVELS[lv]??LESSON).split('.');info=makeInfo([...map].map(Number));sol=new Set(logic(info).map(x=>x[0]));const n=info.n;
+function load(lv,keep){shoo();since=performance.now();let more=false;st.lv=lv;const daily=st.day!=null,hol=st.hol,gc=golden(),[map,free]=(daily?DAILY[st.day%DAILY.length]:hol?holMap(hol):gc?GOLD[st.gc]:LEVELS[lv]??LESSON).split('.');info=makeInfo([...map].map(Number));sol=new Set(logic(info).map(x=>x[0]));const n=info.n;
   if(!keep||!Array.isArray(st.g)||st.g.length!==n*n){
     // Daily and holiday scores count once, so starting over must not wipe mistakes or time, or pay twice for the same crow
     more=!keep&&!won&&(daily||!!hol)&&Array.isArray(st.g)&&st.g.some(v=>v>1);
@@ -345,7 +409,7 @@ function load(lv,keep){let more=false;st.lv=lv;const daily=st.day!=null,hol=st.h
   undo=[];playing=false;tip=last=null;won=crows().length===n;$('title').textContent=lv<0?'Lesson':daily?'Daily puzzle':hol?`${event(hol.id).tag} ${hol.k+1}`:gc?'Golden Corn':'Level '+(lv+1);$('next').textContent=nextText();$('need').textContent=n;
   $('board').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;$('board').style.gap=n>6?'3px':'4px';
   $('board').innerHTML=info.r.map((f,i)=>`<button data-i="${i}" style="--c:${FIELDS[f][1]}"></button>`).join('');
-  cells=[...$('board').children];
+  cells=[...$('board').children];if(ticks)$('board').append(cover.box);
   say(won?'Every crow has a home!':more?'Fresh start! Your score, mistakes and time carry on.':free&&crows().length===1?'One crow is already home. Find the rest.':RULES);draw();save();clearTimeout(party);party=0;$('win').close();$('fx').replaceChildren();$('conf').replaceChildren();wave();if(st.corn<1)fell()}
 // Why a crow can't be in square i, and the squares that show it. It never tells where the crow belongs.
 function why(i){const{n,u,r,hits}=info,c=crows(),pair=k=>({t:`Two crows ${k<n?'in row '+(k+1)+'. Each row':k<2*n?'in column '+(k-n+1)+'. Each column':'on '+FIELDS[k-2*n][0]+'. Each color'} gets only one.`,lit:u[k]});
@@ -470,7 +534,7 @@ function draw(){badge();const fresh=st.streak.last<today(),s=season();$('fun').h
   if($('corn').children.length!==ears)$('corn').innerHTML=icon(gc?'gold-i':'corn-i').repeat(ears);
   [...$('corn').children].forEach((s,i)=>s.classList.toggle('lost',i>=st.corn));
   for(const[id,n]of[['hint',st.hints],['helper',st.helps]]){$(id).querySelector('b').textContent=n;$(id).className=n?'':'none'}
-  $('auto').setAttribute('aria-checked',st.auto);$('lives').setAttribute('aria-checked',st.lives);$('sound').setAttribute('aria-checked',st.sound);$('buzz').setAttribute('aria-checked',st.buzz);$('buzz').hidden=!buzzes();
+  $('auto').setAttribute('aria-checked',st.auto);$('lives').setAttribute('aria-checked',st.lives);$('sound').setAttribute('aria-checked',st.sound);$('buzz').setAttribute('aria-checked',st.buzz);$('owls').setAttribute('aria-checked',st.owls);if(tip)shoo();$('buzz').hidden=!buzzes();if(ticks)for(const x of document.querySelectorAll('#board .tick,#help .tick'))x.hidden=!st.buzz;
   $('help').hidden=won||!!tip||!!q?.go;$('apply').hidden=!tip&&!q?.go;$('apply').textContent=q?.go||'Apply';$('next').hidden=!won;
   document.body.classList.toggle('lesson',les!==null);for(const id of['undo','helper'])$(id).hidden=les!==null;$('skip').hidden=les===null;$('hint').hidden=!!q;$('hint').querySelector('b').hidden=les!==null;
   $('undo').setAttribute('aria-disabled',!undo.some(g=>g.some(changes)));
@@ -486,7 +550,7 @@ function place(i,own){const bad=!sol.has(i),old=own&&st.had?.includes(i);if(old)
   else{st.g[i]=2;play('crow',own?st.run:0);if(own){pts=600+80*st.run++;if(golden())pts=0;st.score+=pts}
     if(crows().length===info.n)win();
     else say(own?`${['Good','Nice','Lovely','Great','Perfect','Excellent','Amazing','Unbelievable'][Math.min(st.run,8)-1]}!${pts?' +'+pts:''}`:old?'Right! No new points for this one.':'One crow placed for you.')}
-  draw();save();if(bad)sad();else{burst(i,pts?'+'+pts:'');move($('count').querySelector('svg'),[{transform:'none'},{transform:'scale(1.4)'},{transform:'none'}],350);
+  draw();save();if(bad){sad();move($('board'),[0,-7,7,-5,5,0].map(x=>({transform:`translateX(${x}px)`})),380)}else{burst(i,pts?'+'+pts:'');move($('count').querySelector('svg'),[{transform:'none'},{transform:'scale(1.4)'},{transform:'none'}],350);
     const n=info.n;birds().forEach(b=>{const j=+b.dataset.i;if(j!==i){const x=i%n-j%n,y=(i/n|0)-(j/n|0),d=Math.hypot(x,y);look(b,x/d*5,y/d*5)}})}advance()}
 const following=(g=st)=>{let i=g.lv;do i=(i+1)%LEVELS.length;while(g.done.includes(i)&&i!==g.lv);return i===g.lv?(i+1)%LEVELS.length:i};
 // Lets the crows hop first, then opens the win screen
@@ -496,7 +560,7 @@ function celebrate(title,text,got=[]){$('next').textContent=nextText();$('win-h'
 function win(){won=true;const got=[];if(les!==null){celebrate('You did it!','You know every rule! In a real level, a wrong crow costs 1 of your 3 corn.');return say('You know every rule! In a real level, a wrong crow costs 1 of your 3 corn.')}
   if(golden()){const first=!st.gold.includes(st.gc);if(first){st.gold.push(st.gc);st.hints+=3;got.push('3 hints','Golden corn')}setTimeout(sync);
     celebrate('Golden corn!',first?`You kept it safe! That makes ${st.gold.length}.`:'You kept it safe!',got);return say(`Golden Corn won!${first?' You earned 3 hints.':''}`)}
-  record();
+  st.owl.left--;shoo();record();
   if(st.day!=null){brag=st.day;const first=solvedDay(),n=streak(),how=st.miss?`Solved with ${st.miss} mistake${st.miss>1?'s':''}.`:'No mistakes.';
     if(first&&!st.miss){st.hints++;got.push('1 hint')}
     if(first&&n&&n%7===0){st.hints+=3;got.push('3 hints')}
@@ -544,6 +608,7 @@ $('skip').onclick=leave;
 $('auto').onclick=()=>{st.auto=!st.auto;draw();save()};
 $('sound').onclick=()=>{st.sound=!st.sound;draw();save();play('crow')};
 $('buzz').onclick=()=>{st.buzz=!st.buzz;draw();save();buzz('crow')};
+$('owls').onclick=()=>{st.owls=!st.owls;if(!st.owls)shoo();draw();save()};
 $('lives').onclick=()=>{st.lives=!st.lives;draw();save()};
 // Finds the next step a player could reason out from what is on the board
 function step(){const{n,u,hits}=info,slip=st.g.findIndex((v,i)=>v===1&&sol.has(i));
@@ -577,7 +642,8 @@ $('gold-no').onclick=()=>{$('gold').close();if(offering&&won)load(following())};
 function seen(g){g.best=Math.max(g.best,g.streak.n);for(const o of g.q)if(!o.miss&&!g.clean.includes(o.puzzle))g.clean.push(o.puzzle)}
 function drawStats(){const g=real(),now=streak(),tile=(i,n,t,x)=>`<div>${icon(i)}<dt>${t}</dt><dd><b>${n.toLocaleString('en-US')}</b></dd><small>${x}</small></div>`;
   $('stats-l').innerHTML=tile('crow',g.done.length,'Levels solved',`of ${LEVELS.length.toLocaleString('en-US')}`)+tile('best-i',g.clean.length,'Perfect wins','No mistakes')
-    +tile('cal',g.best,'Best streak',now?now===g.best?'Still going!':`${days(now)} now`:'Days in a row')+tile('gold-i',g.gold.length,'Golden corns','One-corn wins')}
+    +tile('cal',g.best,'Best streak',now?now===g.best?'Still going!':`${days(now)} now`:'Days in a row')+tile('gold-i',g.gold.length,'Golden corns','One-corn wins')
+    +tile('feather',g.feathers.length,'Owl feathers',g.feathers.length?'Quick fingers!':'Tap an owl to get one')}
 $('mine').onclick=()=>{$('set').close();drawStats();$('stats').showModal()};
 $('stats-close').onclick=()=>$('stats').close();
 $('golds').onclick=()=>{$('set').close();showGold()};
@@ -633,7 +699,7 @@ async function whatsNew(){const g=real(),is=g.done.length||g.me,d=await readNews
   try{if(localStorage.getItem(NEWS)===d.v)return;if(!is||!d.items.length)return localStorage.setItem(NEWS,d.v)}catch{return}
   news1={ready:false,...d};showNews()}
 function adopt(g,s){if(!s)return;count(g);const join=(a,b)=>[...a,...(b||[]).filter(x=>!a.includes(x))],here=g.done.includes(g.lv),had=earned(g);
-  g.done=join(g.done,s.done);g.fits=join(g.fits,s.fits);g.wins=join(g.wins,s.wins);g.gold=join(g.gold,s.gold);g.clean=join(g.clean,s.clean);g.offered+=earned(g)-had; // another device already offered those
+  g.done=join(g.done,s.done);g.fits=join(g.fits,s.fits);g.wins=join(g.wins,s.wins);g.gold=join(g.gold,s.gold);g.clean=join(g.clean,s.clean);g.feathers=join(g.feathers,s.feathers);g.offered+=earned(g)-had; // another device already offered those
   for(const k in s.hols)g.hols[k]=join(g.hols[k]||[],s.hols[k]);
   if(s.streak&&(s.streak.last>g.streak.last||s.streak.last===g.streak.last&&s.streak.n>g.streak.n))g.streak=s.streak;g.best=Math.max(g.best,g.streak.n,s.best||0);
   for(const d in s.tally)g.tally[d]=s.tally[d].map((n,i)=>Math.max(n,g.tally[d]?.[i]??0));counted(g);
