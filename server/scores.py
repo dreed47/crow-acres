@@ -123,7 +123,14 @@ def add_family(db, name, code):
 
 def setup():
     os.umask(0o077)
-    BACKUPS.mkdir(parents=True, exist_ok=True)
+    try:
+        BACKUPS.mkdir(parents=True, exist_ok=True)
+        writable = os.access(DATA, os.W_OK) and os.access(BACKUPS, os.W_OK)
+    except PermissionError:
+        writable = False
+    if not writable:
+        sys.exit("The server can't write to the data folder. In the folder with docker-compose.yml, run: "
+                 "sudo chown -R 1000:1000 data")
     with closing(connect()) as db:
         db.execute('PRAGMA journal_mode=WAL')
         # Up to version 17 there was one family, with its code in a setting.
