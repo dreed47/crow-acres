@@ -291,7 +291,7 @@ def good_result(r, today):
             and whole(r.get('score'), 0, MAX_SCORE) and whole(r.get('miss'), 0, 1000)):
         return None
     if kind == 'level':
-        ok = re.fullmatch(r'[0-9]{1,3}', puzzle)
+        ok = re.fullmatch(r'[0-9]{1,4}', puzzle)
     elif kind == 'day':
         ok = re.fullmatch(r'[0-9]{5}', puzzle) and int(puzzle) <= day <= int(puzzle) + 1
     else:

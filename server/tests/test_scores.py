@@ -107,9 +107,9 @@ class Server(unittest.TestCase):
         bad = [None, 5, {}, self.result(score=-1), self.result(score=10 ** 6), self.result(score='1'), self.result(score=True),
                self.result(score=1.5), self.result(puzzle='x'), self.result(puzzle=4), self.result(kind='boss'), self.result(kind=[]),
                self.result(day=TODAY + 2), self.result(day=1), self.result(kind='day', puzzle=str(TODAY - 5)),
-               self.result(kind='hol', puzzle='winter2026-5'), self.result(puzzle='4\n')]
-        self.assertEqual(self.post('sync', {'results': bad + [self.result(puzzle='7')]}, A)[0], 200)
-        self.assertEqual([r[1] for r in self.rows()], ['7'])
+               self.result(kind='hol', puzzle='winter2026-5'), self.result(puzzle='4\n'), self.result(puzzle='10000')]
+        self.assertEqual(self.post('sync', {'results': bad + [self.result(puzzle='7'), self.result(puzzle='1999')]}, A)[0], 200)
+        self.assertEqual([r[1] for r in self.rows()], ['1999', '7'])
 
     def test_players_are_separate(self):
         self.join()

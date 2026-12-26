@@ -1,11 +1,13 @@
 // Change VERSION whenever any file in site/ changes. Installed copies then
-// download everything again and use it from the next launch.
-const VERSION = '18';
+// download everything again, and the game offers to load it. Put what is new in
+// news.json, with the same version number: the update card shows it.
+const VERSION = '19';
 const PREFIX = 'crow-acres-cache-';
 const CACHE = PREFIX + VERSION;
 const FILES = [
   './',
   'manifest.webmanifest',
+  'news.json',
   'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
