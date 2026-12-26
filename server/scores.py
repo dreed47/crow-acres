@@ -305,6 +305,8 @@ def good_result(r, today):
 
 
 GOLDS = 80  # Golden Corn puzzles in the game
+LEVELS = 2000
+OUTFITS = 12
 SHARED = 'done', 'fits', 'wins', 'gold', 'clean', 'feathers', 'best', 'hols', 'streak', 'tally'  # the parts of a save that all devices of a player have in common
 
 
@@ -466,6 +468,28 @@ def golden_corn(save):
         return 0
 
 
+def badges(save):
+    """How many badges a player has: one for every 50 levels, and 6 special ones. For show only, like golden_corn."""
+    try:
+        s = json.loads(save or 'null')
+    except ValueError:
+        return 0
+    if not isinstance(s, dict):
+        return 0
+
+    def count(key, ok):
+        return len({x for x in s[key] if ok(x)}) if isinstance(s.get(key), list) else 0
+
+    def text(x):
+        return isinstance(x, str)
+
+    streak = s['streak'].get('n') if isinstance(s.get('streak'), dict) else 0
+    best = max([n for n in (s.get('best'), streak) if whole(n, 0, 99999)], default=0)
+    return (count('done', lambda x: whole(x, 0, LEVELS - 1)) // 50 + (best >= 7) + (best >= 30)
+            + (golden_corn(save) >= 10) + (count('clean', text) >= 100) + (count('feathers', text) >= 10)
+            + (count('fits', text) >= OUTFITS))
+
+
 def close_weeks(db):
     """Gives out the prizes of every week that is over, once. A family needs at least 2 players that week."""
     end, last = last_over(server_day()), "SELECT CAST(value AS INTEGER) FROM setting WHERE name='week'"
@@ -492,10 +516,11 @@ def board(db, data, who, code):
     close_weeks(db)
     monday = monday_of(day)
 
-    gold = {r['id']: golden_corn(r['save']) for r in db.execute('SELECT id, save FROM player WHERE family=?', (family['id'],))}
+    shown = {r['id']: (golden_corn(r['save']), badges(r['save'])) for r in db.execute('SELECT id, save FROM player WHERE family=?', (family['id'],))}
 
     def top(*args):  # the times themselves stay on the server
-        return [{'rank': rank, 'name': r['name'], 'score': r['score'], 'n': r['n'], 'gold': gold[r['id']], 'me': r['id'] == me['id']}
+        return [{'rank': rank, 'name': r['name'], 'score': r['score'], 'n': r['n'], 'gold': shown[r['id']][0],
+                 'badges': shown[r['id']][1], 'me': r['id'] == me['id']}
                 for rank, r in ranked(db, family['id'], *args)]
 
     before = db.execute("""SELECT player.id, name, rank, helps

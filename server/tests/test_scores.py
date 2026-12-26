@@ -257,7 +257,7 @@ class Server(unittest.TestCase):
         self.assertEqual(out['all'], [(1, 'Dave', 3150, 3), (2, 'Ann', 3005, 2), (3, 'Zoë', 3000, 1)])
         raw = self.post('board', {'day': TODAY}, A)[1]
         self.assertEqual([r['name'] for r in raw['today'] if r['me']], ['Dave'])
-        self.assertEqual(set(raw['today'][0]), {'rank', 'name', 'score', 'n', 'gold', 'me'})  # no times, ids or codes
+        self.assertEqual(set(raw['today'][0]), {'rank', 'name', 'score', 'n', 'gold', 'badges', 'me'})  # no times, ids or codes
 
     def test_golden_corn(self):
         self.join()
@@ -277,6 +277,24 @@ class Server(unittest.TestCase):
             with scores.closing(scores.connect()) as db:
                 db.execute('UPDATE player SET save=? WHERE name=?', (scores.json.dumps({'gold': junk}), 'Ann'))
             self.assertEqual(count(), [3, n])
+
+    def test_badges(self):
+        self.join()
+        self.put('Dave', ('level', 1, 100, 1))
+        count = lambda: self.post('board', {'day': TODAY}, A)[1]['all'][0]['badges']
+        self.assertEqual(count(), 0)
+        self.post('sync', {'save': {'done': list(range(49))}}, A)
+        self.assertEqual(count(), 0)
+        self.post('sync', {'save': {'done': [49]}}, A)  # joined with the 49 from before
+        self.assertEqual(count(), 1)
+        ids = [f'x{i}' for i in range(100)]
+        full = {'done': list(range(2000)), 'best': 30, 'gold': list(range(10)), 'clean': ids, 'feathers': ids[:10], 'fits': ids[:12]}
+        nearly = {'done': list(range(99)), 'best': 6, 'gold': list(range(9)), 'clean': ids[:99], 'feathers': ids[:9], 'fits': ids[:11]}
+        for save, n in ((full, 46), (nearly, 1), ({'streak': {'n': 7}}, 1), ({'streak': {'n': 'x'}, 'best': True}, 0), ([], 0), (7, 0), (None, 0),
+                        ({'done': [0] * 60 + [[], {}, None, 'x', 1.5, -1, 2000], 'clean': 5, 'feathers': {'a': 1}, 'fits': [[]], 'streak': []}, 0)):
+            with scores.closing(scores.connect()) as db:
+                db.execute('UPDATE player SET save=?', (scores.json.dumps(save),))
+            self.assertEqual(count(), n)
 
     def test_feathers(self):
         self.join()
