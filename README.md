@@ -101,7 +101,7 @@ With `proxy` or `cloudflare`, don't also open port 8088 to the internet. Someone
    docker exec -i crow-acres-scores python3 /app/scores.py password
    ```
 
-3. Open `/manage` on your site. There you can add families, change codes and remove players.
+3. Open `/manage` on your site. There you can add families, change codes, and add or remove players. **Add a player** puts someone who already plays in another family too, with the same name or another one.
 
 4. Send your site's address and the family code to your players. In the game, they open Settings, tap **Play with family**, and enter the code and a name.
 

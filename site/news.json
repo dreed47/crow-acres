@@ -1,7 +1,8 @@
 {
-  "v": "28",
+  "v": "30",
   "items": [
-    "The owl visits more often now. Tap it to get a feather",
-    "Don't want the owl? Turn off Owl visits in Settings"
+    "You can now be in more than one family. Use another name in each one if you like, such as Dad",
+    "Settings, Play with family shows your score in each one. Tap a family to play with it, without its code",
+    "In a new family you keep your level, and your score starts at 0"
   ]
 }
