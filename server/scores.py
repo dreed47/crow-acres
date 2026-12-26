@@ -301,7 +301,7 @@ def good_result(r, today):
 
 
 GOLDS = 80  # Golden Corn puzzles in the game
-SHARED = 'done', 'fits', 'wins', 'gold', 'hols', 'streak', 'tally'  # the parts of a save that all devices of a player have in common
+SHARED = 'done', 'fits', 'wins', 'gold', 'clean', 'best', 'hols', 'streak', 'tally'  # the parts of a save that all devices of a player have in common
 
 
 SAVER = 7  # days between two missed days that the streak saver forgives
@@ -355,14 +355,34 @@ def merged(old, new, today):
         out['streak'] = joined_streak(old.get('streak'), new.get('streak'), today)
     if tally := joined_tally(old.get('tally'), new.get('tally')):
         out['tally'] = tally
-    for key in ('done', 'fits', 'wins', 'gold'):
+    for key in ('done', 'fits', 'wins', 'gold', 'clean'):
         a, b = old.get(key), new.get(key, [])
         if isinstance(a, list) and isinstance(b, list):
             out[key] = b + [x for x in a if x not in b]
+    if best := max([x for x in (old.get('best'), new.get('best')) if whole(x, 0, today + 1)], default=0):
+        out['best'] = best
+    else:
+        out.pop('best', None)
     a, b = old.get('hols'), new.get('hols')
     if isinstance(a, dict) and isinstance(b, dict):
         out['hols'] = {k: (b.get(k) or []) + [x for x in a.get(k) or [] if x not in (b.get(k) or [])] for k in {**a, **b}}
     return out
+
+
+def with_stats(save, results):
+    """Adds what the results show: the puzzles without a mistake, and the longest run of daily puzzles.
+    This fills in the time before the game counted these itself."""
+    clean = save.get('clean') if isinstance(save.get('clean'), list) else []
+    more = [puzzle for _, puzzle, miss in results if not miss and puzzle not in clean]
+    if more:
+        save['clean'] = clean + more
+    best = run = last = 0
+    for day in sorted({int(puzzle) for kind, puzzle, _ in results if kind == 'day'}):
+        run, last = run + 1 if day == last + 1 else 1, day
+        best = max(best, run)
+    if best > save.get('best', 0):
+        save['best'] = best
+    return save
 
 
 def player(db, code):
@@ -398,7 +418,9 @@ def sync(db, data, who, code):
                 WHERE kind='level' AND (excluded.score>score OR excluded.score=score AND excluded.ms<ms)""",
                        (me['id'], *row, now, family))
         if save:
-            save = json.dumps(merged(json.loads(me['save'] or 'null'), save, now // 86400), separators=(',', ':'))
+            solved = db.execute('SELECT kind, puzzle, min(miss) FROM result WHERE player=? GROUP BY kind, puzzle', (me['id'],))
+            save = with_stats(merged(json.loads(me['save'] or 'null'), save, now // 86400), [tuple(r) for r in solved])
+            save = json.dumps(save, separators=(',', ':'))
             if len(save) > MAX_BODY:
                 raise Problem(413, 'Too much to save.')
         db.execute('UPDATE player SET seen=?, save=coalesce(?, save) WHERE id=?', (now, save or None, me['id']))

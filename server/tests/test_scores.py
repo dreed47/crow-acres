@@ -117,7 +117,7 @@ class Server(unittest.TestCase):
         self.post('sync', {'results': [self.result()], 'save': {'lv': 1}}, A)
         self.post('sync', {'results': [self.result(score=10)], 'save': {'lv': 2}}, B)
         self.assertEqual(len(self.rows()), 2)
-        self.assertEqual(self.post('restore', {}, B)[1], {'name': 'Sam', 'family': self.home, 'save': {'lv': 2}})
+        self.assertEqual(self.post('restore', {}, B)[1], {'name': 'Sam', 'family': self.home, 'save': {'lv': 2, 'clean': ['4']}})
 
     def test_rename(self):
         self.join()
@@ -125,7 +125,7 @@ class Server(unittest.TestCase):
         self.post('sync', {'results': [self.result()], 'save': {'lv': 1}}, A)
         self.assertEqual(self.post('rename', {'name': ' David  R '}, A), (200, {'name': 'David R'}))
         self.assertEqual(self.post('rename', {'name': 'david r'}, A), (200, {'name': 'david r'}))
-        self.assertEqual(self.post('restore', {}, A)[1], {'name': 'david r', 'family': self.home, 'save': {'lv': 1}})
+        self.assertEqual(self.post('restore', {}, A)[1], {'name': 'david r', 'family': self.home, 'save': {'lv': 1, 'clean': ['4']}})
         self.assertEqual(len(self.rows()), 1)
         self.assertEqual(self.post('rename', {'name': 'SAM'}, A)[0], 409)
         for bad in ('', '<b>', 'x' * 15, None):
@@ -166,6 +166,34 @@ class Server(unittest.TestCase):
             self.assertEqual(sync(tally=junk)['tally'], out['tally'])
         for junk in ([], {'last': TODAY + 9, 'n': 1}, {'last': 'x', 'n': 2}, {'last': 3, 'n': 99}):
             self.assertEqual(sync(streak=junk)['streak'], out['streak'])
+
+    def test_stats(self):
+        self.join()
+        day = lambda n, **k: self.result(kind='day', puzzle=str(n), day=n, **k)
+        old = [day(TODAY - n, miss=n % 2) for n in (9, 8, 7, 3, 2)] + [self.result(puzzle='4'), self.result(puzzle='5', miss=1)]
+        out = self.post('sync', {'results': old, 'save': {'done': [4, 5]}}, A)[1]['save']  # a game from before the stats
+        self.assertEqual(sorted(out['clean']), sorted([str(TODAY - 8), str(TODAY - 2), '4']))
+        self.assertEqual(out['best'], 3)
+        # Two devices add up, and nothing gets lost or counted twice
+        out = self.post('sync', {'save': {'clean': ['4', '7'], 'best': 5}}, A)[1]['save']
+        self.assertEqual(sorted(out['clean']), sorted([str(TODAY - 8), str(TODAY - 2), '4', '7']))
+        self.assertEqual(out['best'], 5)
+        self.assertEqual(self.post('sync', {'save': {'clean': [], 'best': 1}}, A)[1]['save']['best'], 5)
+        for junk in ('x', -1, None, True, [], 10 ** 9):
+            status, got = self.post('sync', {'save': {'best': junk, 'clean': junk}}, A)
+            self.assertEqual((status, got['save']['best']), (200, 5))
+            self.assertIn('4', got['save']['clean'])
+        # Someone else's results stay out of it
+        self.join('Ann', B)
+        self.assertNotIn('clean', self.post('sync', {'save': {'done': []}}, B)[1]['save'])
+
+    def test_full_save_fits(self):
+        """Every level, 10 years of dailies and holiday puzzles, all of them perfect."""
+        self.join()
+        days = [str(TODAY - n) for n in range(3650)]
+        hols = [f'halloween20{y}-{k}' for y in range(26, 36) for k in range(5)]
+        save = {'done': list(range(2000)), 'clean': [str(n) for n in range(2000)] + days + hols * 6, 'gold': list(range(80))}
+        self.assertEqual(self.post('sync', {'save': save}, A)[0], 200)
 
     def test_streaks(self):
         run = lambda last, n: {'last': last, 'n': n}
@@ -394,7 +422,7 @@ class Server(unittest.TestCase):
         self.assertEqual(self.post('restore', {}, A)[1]['family'], None)
         status, out = self.post('sync', {'save': {'lv': 5}, 'results': [self.result(puzzle='9')]}, A)
         self.assertEqual((status, out['family'], len(self.rows())), (200, None, 3))  # the save is kept, the result isn't
-        self.assertEqual(self.post('restore', {}, A)[1]['save'], {'lv': 5})
+        self.assertEqual(self.post('restore', {}, A)[1]['save']['lv'], 5)
         # The new family starts at zero
         self.assertEqual(self.join(family='Tree-Nest-456')[1], {'name': 'Dave', 'family': crows})
         self.assertEqual(self.board()['all'], [])

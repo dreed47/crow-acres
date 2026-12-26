@@ -66,6 +66,7 @@ input{display:block;width:100%;min-height:52px;margin-top:4px;padding:0 14px;bor
 #hol{text-align:center}#hol p,#fits p{margin:0 0 6px;text-wrap:balance}#hol h2 svg{width:52px;height:52px;margin:0 auto 4px}
 #hol-n{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}#hol-n button{padding:5px 0 3px;font-size:18px}#hol-n svg{width:32px;height:32px;margin:0 auto 1px}#hol-n button:not(.done) svg{filter:grayscale(1);opacity:.4}#hol-n .done{background:#2c7d3b;color:#fff}#hol-n .now{outline:3px solid var(--go)}
 #prize{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}#prize div,#fit-l button{background:var(--soft);border-radius:14px;padding:16px 6px 8px;font-size:16px;line-height:1.2}#prize svg{width:72px;height:72px;margin:0 auto 8px;overflow:visible}#prize small,#fit-l small{display:block;font-size:14px;font-weight:600;margin-top:2px}#prize .won{background:#2c7d3b;color:#fff}
+#stats-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}#stats-l div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 6px 12px;border-radius:16px;background:color-mix(in srgb,var(--ink) 7%,var(--card))}#stats-l svg{width:40px;height:40px;margin-bottom:6px;overflow:visible}#stats-l dt{order:1;font-weight:800;font-size:16px}#stats-l b{font-size:28px;line-height:1.1}#stats-l dd{margin:0}#stats-l small{order:2;font-size:14px;opacity:.8}
 #fits{text-align:center;padding-bottom:0}#fits .foot{position:sticky;bottom:0;background:var(--card);padding-bottom:16px}#fits>svg{width:104px;height:104px;margin:14px auto 10px;overflow:visible}#fit-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}#fit-l svg{width:52px;height:52px;margin:0 auto 6px;overflow:visible}#fit-l button{padding:14px 2px 7px;font-size:15px}#fit-l .no svg{filter:grayscale(1);opacity:.4}#fit-l [aria-pressed=true]{background:#2c7d3b;color:#fff}
 body[data-hol=gold]{--hill1:light-dark(#f7d774,#7a6227);--hill2:light-dark(#eebb3c,#62491a)}body[data-hol=winter]{--hill1:light-dark(#dcebf5,#5b7186);--hill2:light-dark(#fff,#74899c)}body[data-hol=valentine]{--hill1:light-dark(#fbc3d2,#7a4256);--hill2:light-dark(#f59fb6,#643447)}body[data-hol=easter]{--hill1:light-dark(#d3e88f,#5b7044);--hill2:light-dark(#b4d873,#495c37)}body[data-hol=july4]{--hill1:light-dark(#9dbbea,#3d5583);--hill2:light-dark(#7d9fdb,#31466f)}body[data-hol=halloween]{--hill1:light-dark(#c3a8e0,#54406e);--hill2:light-dark(#f4a556,#8a5220)}body[data-hol=harvest]{--hill1:light-dark(#f0c47a,#7d5a31);--hill2:light-dark(#dc9a4c,#684521)}
 @media (max-width:389px){#daily span{display:none}}@media (max-width:409px){.pills .pill{padding:0 7px;gap:4px}}@media (max-width:350px){.pills{gap:4px}.pills .pill{gap:3px;padding:0 6px}.pills #count{font-size:18px}#count svg{width:26px}#corn svg{width:20px}#place{font-size:14px}}
@@ -140,6 +141,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H5m6-7-7 7 7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
 <symbol id="gear-i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4M4.6 4.6l2.8 2.8M16.6 16.6l2.8 2.8M4.6 19.4l2.8-2.8M16.6 7.4l2.8-2.8" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></symbol>
 <symbol id="undo-i" viewBox="0 0 24 24"><path d="M8 4 3.5 8.5 8 13M4 8.5h10a5.5 5.5 0 0 1 0 11H8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="best-i" viewBox="0 0 32 32"><path d="M16 3.500l3.800 7.900 8.700 1.200-6.300 6.100 1.500 8.600L16 23.200l-7.700 4.100 1.500-8.600-6.300-6.100 8.700-1.200z" fill="#ffc72e" stroke="#c97a10" stroke-width="2.400" stroke-linejoin="round"/></symbol>
 <symbol id="cal" viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="23" rx="5" fill="#fff" stroke="#2d2942" stroke-width="2.4"/><path d="M4.200 13v-2a4 4 0 0 1 4-4h15.600a4 4 0 0 1 4 4v2z" fill="#e8504f"/><path d="M10 3v6M22 3v6" stroke="#2d2942" stroke-width="3" stroke-linecap="round"/><path d="m10.500 20.500 4 4 7.500-8" stroke="#2c9d43" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
 <symbol id="gift" viewBox="0 0 32 32"><path d="M16 9C9 9 7 2 11 2c3 0 5 4 5 7zM16 9c7 0 9-7 5-7-3 0-5 4-5 7z" fill="none" stroke="#ffc72e" stroke-width="2.800"/><rect x="4" y="15" width="24" height="15" rx="3" fill="#e8504f"/><rect x="2" y="9" width="28" height="8" rx="2.500" fill="#fb7f7e"/><path d="M13 9h6v21h-6z" fill="#ffc72e"/></symbol>
 <symbol id="bulb" viewBox="0 0 32 32"><path d="M16 2a10 10 0 0 0-6 18c1.5 1.2 2 2.5 2 4h8c0-1.5.5-2.8 2-4a10 10 0 0 0-6-18z" fill="#ffc72e"/><path d="M11 9a6 6 0 0 1 4-3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M12.5 26.5h7M14 30h4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
@@ -169,6 +171,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <button class="wide sw" id="auto" role="switch" aria-checked="false"><span>Assist<small>Fades an X onto squares your crows rule out</small></span><i></i></button>
 <button class="wide sw" id="sound" role="switch" aria-checked="true"><span>Sound<small>Soft taps and tunes</small></span><i></i></button>
 <button class="wide sw" id="buzz" role="switch" aria-checked="true" hidden><span>Vibration<small>Buzzes as you play</small></span><i></i></button>
+<button class="wide" id="mine">My stats</button>
 <button class="wide" id="ranks">Family scores</button>
 <button class="wide" id="fam">Play with family</button>
 <button class="wide" id="get" hidden>Put on home screen</button>
@@ -196,6 +199,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <dialog id="top" aria-labelledby="top-h"><h2 id="top-h">Family scores</h2><div id="top-k"><button data-k="today">Today</button><button data-k="week">This week</button><button data-k="all">All time</button></div><p id="top-n"></p><p id="top-p"></p><ol id="top-l"></ol><p id="top-w"></p><p id="top-t" role="status"></p><div class="foot"><button class="close" id="top-close">Close</button></div></dialog>
 <dialog id="cup" aria-labelledby="cup-h"><svg aria-hidden="true"><use href="#cup-i"/></svg><h2 id="cup-h"></h2><p id="cup-p"></p><p id="cup-n"></p><button class="close" id="cup-ok">Thank you!</button><div class="foot"><button id="cup-top">Family scores</button></div></dialog>
 <dialog id="hol" aria-labelledby="hol-h"><h2><svg aria-hidden="true"><use/></svg><span id="hol-h"></span></h2><p id="hol-d"></p><div id="hol-n"></div><div id="prize"></div><button class="close" id="hol-go"></button><div class="foot"><button id="hol-fits">Crow outfits</button><button id="hol-back">Back to levels</button><button id="hol-close">Close</button></div></dialog>
+<dialog id="stats" aria-labelledby="stats-h"><h2 id="stats-h">My stats</h2><dl id="stats-l"></dl><button class="close" id="stats-close">Close</button></dialog>
 <dialog id="fits" aria-labelledby="fits-h"><h2 id="fits-h">Crow outfits</h2><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#crow"/></svg><p id="fit-t" role="status"></p><div id="fit-l"></div><div class="foot"><button class="close" id="fits-close">Close</button></div></dialog>
 <dialog id="out" aria-labelledby="out-h"><svg class="sad" viewBox="0 0 100 100" aria-hidden="true"><use href="#crow-b"/><use href="#wear-n"/><g class="look"><use href="#crow-p"/></g><g class="lid"><use href="#crow-l"/></g><g class="brow"><use href="#crow-s"/></g><use href="#crow-k"/><use href="#wear-h"/><path d="M24 63c5 7 6 10 6 13a6 6 0 0 1-12 0c0-3 1-6 6-13z" fill="#7cc4f5"/></svg><h2 id="out-h">Out of corn</h2><div id="out-m" aria-hidden="true"></div><p id="out-w"></p><p id="out-p"></p><p id="out-tip">Want to play without running out? Turn off <b>Corn</b> in Settings.</p><button class="close" id="again">Try again</button><button id="out-a">Try again with Assist</button><div class="foot"><button id="out-lv" hidden>Back to levels</button></div></dialog>
 <dialog id="gold" aria-labelledby="gold-h"><svg aria-hidden="true"><use href="#gold-i"/></svg><h2 id="gold-h">Golden Corn</h2><p id="gold-p"></p><p id="gold-n"></p><button class="close" id="gold-go">Play</button><div class="foot"><button id="gold-no">Skip</button></div></dialog>
@@ -266,7 +270,7 @@ function hand(q){$('board').querySelector('.hand')?.remove();if(!q||q.go)return;
 // ms is the time spent on the board. had holds the crows found before a daily or holiday puzzle was started over.
 // set is the version of the level boards that the saved board belongs to.
 // me is the family player, q holds results the score server has not seen yet.
-const blank=()=>({lv:0,done:[],auto:false,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2,sound:true,buzz:true,day:null,streak:{last:0,n:0},hol:null,hols:{},fits:[],wins:[],gc:null,gold:[],goldb:null,hat:null,neck:null,ms:0,had:[],set:2,oops:null,me:null,q:[]});
+const blank=()=>({lv:0,done:[],auto:false,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2,sound:true,buzz:true,day:null,streak:{last:0,n:0},hol:null,hols:{},fits:[],wins:[],gc:null,gold:[],clean:[],best:0,goldb:null,hat:null,neck:null,ms:0,had:[],set:2,oops:null,me:null,q:[]});
 let st=blank(),info,sol,undo=[],won=false,cells=[],tip=null,last=null;
 let wrote=null;
 const save=()=>{const s=JSON.stringify(home?{...home,...opts()}:st);try{localStorage.setItem(KEY,s);wrote=s}catch{}};
@@ -365,7 +369,7 @@ function newDay(){if(st.streak.last>today()+1)st.streak={last:0,n:0}; // the pho
 document.addEventListener('visibilitychange',()=>{if(!mine())return document.hidden||location.reload();if(document.hidden)save();else{newDay();sent='';touched=false}sync()});
 // Returns true the first time a day is solved
 function solvedDay(){const s=st.streak;if(st.day<=s.last)return false;const saved=s.n>0&&st.day===s.last+2&&canMiss(st.day-1);
-  st.streak=saved?{last:st.day,n:s.n+1,skips:[...s.skips||[],st.day-1]}:st.day===s.last+1?{...s,last:st.day,n:s.n+1}:{last:st.day,n:1};return true}
+  st.streak=saved?{last:st.day,n:s.n+1,skips:[...s.skips||[],st.day-1]}:st.day===s.last+1?{...s,last:st.day,n:s.n+1}:{last:st.day,n:1};st.best=Math.max(st.best,st.streak.n);return true}
 const days=n=>n===1?'1 day':n+' days';
 const goal=n=>n%7?`${days(7-n%7)} more for 3 hints.`:'You got the 7-day gift!';
 function showDay(){const t=today(),n=streak(),done=st.streak.last>=t,on=done?(n-1)%7+1:n%7,saved=st.day===t?st.g:st.daily?.day===t?st.daily.board.g:null;
@@ -552,6 +556,14 @@ const onward=()=>goldDue()?showGold(true):load(following());
 $('out-lv').onclick=()=>{$('out').close();toLevel();if(won)onward()};
 $('gold-go').onclick=()=>{$('gold').close();if(les!==null)leave();toGold(goldNow())};
 $('gold-no').onclick=()=>{$('gold').close();if(offering&&won)load(following())};
+// My stats. st.best is the longest streak. st.clean lists the puzzles solved without a mistake, named as in the scores:
+// a level is 1 to 4 digits, a daily 5, a holiday puzzle starts with a word. The server fills in the ones from before version 23.
+function seen(g){g.best=Math.max(g.best,g.streak.n);for(const o of g.q)if(!o.miss&&!g.clean.includes(o.puzzle))g.clean.push(o.puzzle)}
+function drawStats(){const g=real(),now=streak(),tile=(i,n,t,x)=>`<div>${icon(i)}<dt>${t}</dt><dd><b>${n.toLocaleString('en-US')}</b></dd><small>${x}</small></div>`;
+  $('stats-l').innerHTML=tile('crow',g.done.length,'Levels solved',`of ${LEVELS.length.toLocaleString('en-US')}`)+tile('best-i',g.clean.length,'Perfect wins','No mistakes')
+    +tile('cal',g.best,'Best streak',now?now===g.best?'Still going!':`${days(now)} now`:'Days in a row')+tile('gold-i',g.gold.length,'Golden corns','One-corn wins')}
+$('mine').onclick=()=>{$('set').close();drawStats();$('stats').showModal()};
+$('stats-close').onclick=()=>$('stats').close();
 $('golds').onclick=()=>{$('set').close();showGold()};
 $('next').onclick=$('win-go').onclick=()=>{if(les!==null)leave();else if(atLevel())onward();else if(st.hol&&nextHol(st.hol)>=0)toHol({...st.hol,k:nextHol(st.hol)});else{toLevel();if(won)onward()}};
 const PAGE=100;$('lv-pg').innerHTML=Array.from({length:Math.ceil(LEVELS.length/PAGE)},(_,p)=>`<option value="${p}">${p*PAGE+1}–${Math.min((p+1)*PAGE,LEVELS.length)}</option>`).join('');
@@ -565,6 +577,7 @@ $('close').onclick=()=>$('dlg').close();
 const real=()=>home||st; // the lesson sets the real game aside
 setInterval(()=>{if(!document.hidden&&!won&&les===null&&st.corn>0)st.ms+=1000},1000);
 function record(){const[kind,puzzle]=st.day!=null?['day',st.day]:st.hol?['hol',`${st.hol.id}${st.hol.y}-${st.hol.k}`]:['level',st.lv];
+  if(!st.miss&&!st.clean.includes(''+puzzle))st.clean.push(''+puzzle);
   const x={kind,puzzle:''+puzzle,score:st.score,miss:st.miss,ms:st.ms,day:today(),...joined()&&st.me.fam&&{fam:st.me.fam.id}},old=st.q.find(o=>o.kind===kind&&o.puzzle===x.puzzle&&o.fam===x.fam);
   if((!known()||st.me.fam!==null)&&(!old||kind==='level'&&x.score>old.score))st.q=[...st.q.filter(o=>o!==old),x].slice(-500);
   setTimeout(sync)} // after place() has saved the board
@@ -604,9 +617,9 @@ async function whatsNew(){const g=real(),is=g.done.length||g.me,d=await readNews
   try{if(localStorage.getItem(NEWS)===d.v)return;if(!is||!d.items.length)return localStorage.setItem(NEWS,d.v)}catch{return}
   news1={ready:false,...d};showNews()}
 function adopt(g,s){if(!s)return;count(g);const join=(a,b)=>[...a,...(b||[]).filter(x=>!a.includes(x))],here=g.done.includes(g.lv),had=earned(g);
-  g.done=join(g.done,s.done);g.fits=join(g.fits,s.fits);g.wins=join(g.wins,s.wins);g.gold=join(g.gold,s.gold);g.offered+=earned(g)-had; // another device already offered those
+  g.done=join(g.done,s.done);g.fits=join(g.fits,s.fits);g.wins=join(g.wins,s.wins);g.gold=join(g.gold,s.gold);g.clean=join(g.clean,s.clean);g.offered+=earned(g)-had; // another device already offered those
   for(const k in s.hols)g.hols[k]=join(g.hols[k]||[],s.hols[k]);
-  if(s.streak&&(s.streak.last>g.streak.last||s.streak.last===g.streak.last&&s.streak.n>g.streak.n))g.streak=s.streak;
+  if(s.streak&&(s.streak.last>g.streak.last||s.streak.last===g.streak.last&&s.streak.n>g.streak.n))g.streak=s.streak;g.best=Math.max(g.best,g.streak.n,s.best||0);
   for(const d in s.tally)g.tally[d]=s.tally[d].map((n,i)=>Math.max(n,g.tally[d]?.[i]??0));counted(g);
   // Another device solved this level: go on to the next one, unless someone is busy with it
   if(!here&&g.done.includes(g.lv)&&!(g===st&&(touched||won||st.corn<1))){const lv=following(g);if(g.day==null&&!g.hol&&g.gc==null){g.g=null;g.ms=0;g.had=[];if(g===st)return load(lv,true)}else delete g.level;g.lv=lv}
@@ -615,7 +628,7 @@ async function sync(){const g=real(),me=g.me;if(!me||me.off||navigator.onLine===
   count(g);const{me:_,q,pend,...copy}=g,part=q.slice(0,100),now=today()+JSON.stringify(copy);if(!part.length&&now===sent)return brag!=null?boast():$('top').open||document.hidden||peek();busy=true;again=false;let ok=false;
   try{const d=await api('sync',{results:part,save:copy},me.code),h=real();if(h.me===me){ok=true;lost='';sent=now;me.name=d.name;seat(me,d.family);h.q=h.q.filter(x=>!part.includes(x));adopt(h,d.save);claim(h,d.prizes)}}
   catch(e){lost=e.status===undefined?'Offline, scores saved':'Scores saved, not sent yet';if(e.status===401&&real().me===me)me.off=true}
-  busy=false;if(!mine())return;if($('kin').open&&view==='me')kin(real().me.off?'join':'me');if(cup)draw();save();badge();showCup();if(again||ok&&real().q.length)return sync();
+  busy=false;if(!mine())return;if($('kin').open&&view==='me')kin(real().me.off?'join':'me');if(cup)draw();save();if($('stats').open)drawStats();badge();showCup();if(again||ok&&real().q.length)return sync();
   if(!ok)return;const b=brag!=null;if(b)boast();if($('top').open)loadTop();else if(!b)peek()}
 // Weekly challenge. The server picks the winners. wins holds the Mondays of the prizes this game already has.
 let cup=null,wait;
@@ -750,7 +763,7 @@ $('get').onclick=()=>{$('set').close();showInst()};
 function firstVisit(){if(!offer())return;try{if(localStorage.getItem('crow-acres-install'))return;localStorage.setItem('crow-acres-install','1')}catch{return}showInst()}
 try{const s=JSON.parse(wrote=localStorage.getItem(KEY));if(s&&LEVELS[s.lv]&&Array.isArray(s.done))st={...st,helps:2+Math.floor(s.done.length/10),set:1,...s}}catch{}
 function resume(){if(st.set!==2){if(st.lv>3){if(atLevel())st.g=null;delete st.level}st.set=2} // levels 5 and up got new boards: a half-done old one starts fresh
-  if(st.hol&&!event(st.hol.id))st.hol=null;if(golden()&&!GOLD[st.gc])st.gc=null;st.offered??=earned(st);wear();load(st.lv,true);newDay()}
+  if(st.hol&&!event(st.hol.id))st.hol=null;if(golden()&&!GOLD[st.gc])st.gc=null;st.offered??=earned(st);seen(st);wear();load(st.lv,true);newDay()}
 const hot=window.claude?.hot,start=x=>{if(x?.st&&LEVELS[x.st.lv])st={...st,...x.st};resume();if(!st.taught&&!st.done.length&&!st.g.some(Boolean))learn();sync();firstVisit();whatsNew()};
 hot?.snapshot?.(()=>({st:home||st}));
 hot?.ready?hot.ready(start):start(hot?.data);
