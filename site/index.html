@@ -177,7 +177,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <button class="wide" id="clear">Start this level over</button>
 <h3>How to play</h3><ul><li>Put one crow in every color, row and column. Crows can't touch, even at corners.</li><li>Tap a square to rule it out with an X. Tap again to remove the X.</li><li>Undo X takes back your last X marks. Crows stay.</li><li>Swipe to mark many squares.</li><li>Double-tap a square to place a crow. A wrong crow costs one corn.</li></ul>
 <h3>Helpers</h3><ul><li><b>Hint</b> shows your next step and why. Win a level with no mistakes to earn one.</li><li><b>Crow</b> places a crow for you. Solve 10 new levels to earn one, or win some in the weekly challenge.</li></ul>
-<h3>Daily puzzle</h3><ul><li>A new puzzle every day. Monday is small, Sunday is big.</li><li>Solve it 7 days in a row to earn 3 hints.</li><li>You can start over, but your score, mistakes and time carry on. That keeps it fair for everyone.</li></ul>
+<h3>Daily puzzle</h3><ul><li>A new puzzle every day. Monday is small, Sunday is big.</li><li>Solve it 7 days in a row to earn 3 hints.</li><li>The streak saver lets you miss one day a week. Miss two days in a row, and your streak starts over.</li><li>You can start over, but your score, mistakes and time carry on. That keeps it fair for everyone.</li></ul>
 <h3>Holiday puzzles</h3><ul><li>5 special puzzles, 6 times a year. A holiday button shows up next to Settings.</li><li>Solve 3 to win an outfit for your crows. Solve all 5 to win another.</li></ul>
 <h3>Golden Corn</h3><ul><li>Every 25 levels you solve open a harder puzzle with only one corn. One wrong crow ends it.</li><li>Win 3 hints and a golden corn. If you lose, nothing is lost. Try again as often as you like.</li><li>It gives no points. Family scores show how many each player won.</li></ul>
 <h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can be in one family at a time. To switch, tap <b>Play with family</b> and leave yours first. Its scores wait there until you come back.</li><li>You can play without internet. Scores go out later.</li><li>The trophy button shows your place this week. Tap it to see everyone. A red dot means someone passed you, this week or of all time.</li><li><b>Family scores</b> shows who leads today, this week and of all time. On equal scores, the faster player goes first.</li></ul>
@@ -191,7 +191,7 @@ dialog h2{font-size:23px;font-weight:800;margin:0 0 12px}dialog h3{font-size:18p
 <p id="kin-t" role="status"></p><div class="foot"><button id="kin-leave"></button><button id="kin-swap"></button><button id="kin-close">Close</button></div></dialog>
 <dialog id="inst" aria-labelledby="inst-h"><img src="icons/icon-192.png" alt=""><h2 id="inst-h"></h2><p id="inst-p"></p><button class="close" id="inst-go"></button><ol id="inst-l"></ol><p id="inst-n"></p><p id="inst-t" role="status"></p><button class="wide" id="inst-no" style="text-align:center;margin-bottom:0"></button></dialog>
 <dialog id="news" aria-labelledby="news-h"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#crow"/></svg><h2 id="news-h"></h2><ul id="news-l"></ul><p id="news-p"></p><button class="close" id="news-go"></button><button class="wide" id="news-no" style="text-align:center;margin:10px 0 0">Later</button></dialog>
-<dialog id="day" aria-labelledby="day-h"><h2 id="day-h">Daily puzzle</h2><p id="day-d"></p><p id="day-n"></p><ul id="week"></ul><p id="day-t"></p><button class="close" id="day-go"></button><button id="day-top"></button><button id="day-back">Back to levels</button><button id="day-close">Close</button></dialog>
+<dialog id="day" aria-labelledby="day-h"><h2 id="day-h">Daily puzzle</h2><p id="day-d"></p><p id="day-n"></p><ul id="week"></ul><p id="day-t"></p><p id="day-s"></p><button class="close" id="day-go"></button><button id="day-top"></button><button id="day-back">Back to levels</button><button id="day-close">Close</button></dialog>
 <dialog id="top" aria-labelledby="top-h"><h2 id="top-h">Family scores</h2><div id="top-k"><button data-k="today">Today</button><button data-k="week">This week</button><button data-k="all">All time</button></div><p id="top-n"></p><p id="top-p"></p><ol id="top-l"></ol><p id="top-w"></p><p id="top-t" role="status"></p><div class="foot"><button class="close" id="top-close">Close</button></div></dialog>
 <dialog id="cup" aria-labelledby="cup-h"><svg aria-hidden="true"><use href="#cup-i"/></svg><h2 id="cup-h"></h2><p id="cup-p"></p><p id="cup-n"></p><button class="close" id="cup-ok">Thank you!</button><div class="foot"><button id="cup-top">Family scores</button></div></dialog>
 <dialog id="hol" aria-labelledby="hol-h"><h2><svg aria-hidden="true"><use/></svg><span id="hol-h"></span></h2><p id="hol-d"></p><div id="hol-n"></div><div id="prize"></div><button class="close" id="hol-go"></button><div class="foot"><button id="hol-fits">Crow outfits</button><button id="hol-back">Back to levels</button><button id="hol-close">Close</button></div></dialog>
@@ -333,7 +333,9 @@ const golden=()=>st.gc!=null,atLevel=()=>st.day==null&&!st.hol&&!golden();
 const nextText=()=>st.lv<0?home.day!=null?'Play the daily':home.hol||home.gc!=null?'Keep playing':'Play level '+(home.lv+1):atLevel()?'Next level':st.hol&&nextHol(st.hol)>=0?'Next puzzle':'Back to levels';
 // Sets the current board aside before another one opens
 function park(){if(st.day!=null)st.daily={day:st.day,board:board()};else if(st.hol)st.holb={...st.hol,board:board()};else if(golden())st.goldb={k:st.gc,board:board()};else st.level=board()}
-const streak=()=>st.streak.last>=today()-1?st.streak.n:0;
+// The streak saver forgives one missed day a week. st.streak.skips lists the missed days of this streak.
+const canMiss=d=>!(st.streak.skips?.at(-1)>d-7),missed=()=>st.streak.n>0&&st.streak.last===today()-2&&canMiss(today()-1);
+const streak=()=>st.streak.last>=today()-1||missed()?st.streak.n:0;
 function toDaily(){const t=today();if(st.day===t)return;park();
   Object.assign(st,{g:null,ms:0,had:[]},st.daily?.day===t?st.daily.board:{},{day:t,hol:null,gc:null});load(st.lv,true)}
 function toLevel(){park();Object.assign(st,{g:null,ms:0,had:[]},st.level,{day:null,hol:null,gc:null});load(st.lv,true)}
@@ -345,14 +347,17 @@ function newDay(){if(st.streak.last>today()+1)st.streak={last:0,n:0}; // the pho
   if($('top').open)loadTop()}
 document.addEventListener('visibilitychange',()=>{if(!mine())return document.hidden||location.reload();if(document.hidden)save();else{newDay();sent='';touched=false}sync()});
 // Returns true the first time a day is solved
-function solvedDay(){const s=st.streak;if(st.day<=s.last)return false;st.streak={last:st.day,n:st.day===s.last+1?s.n+1:1};return true}
+function solvedDay(){const s=st.streak;if(st.day<=s.last)return false;const saved=s.n>0&&st.day===s.last+2&&canMiss(st.day-1);
+  st.streak=saved?{last:st.day,n:s.n+1,skips:[...s.skips||[],st.day-1]}:st.day===s.last+1?{...s,last:st.day,n:s.n+1}:{last:st.day,n:1};return true}
 const days=n=>n===1?'1 day':n+' days';
 const goal=n=>n%7?`${days(7-n%7)} more for 3 hints.`:'You got the 7-day gift!';
 function showDay(){const t=today(),n=streak(),done=st.streak.last>=t,on=done?(n-1)%7+1:n%7,saved=st.day===t?st.g:st.daily?.day===t?st.daily.board.g:null;
   $('day-d').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   $('day-n').textContent=n?`${days(n)} in a row!`:'Start a streak today!';
   $('week').innerHTML=[1,2,3,4,5,6,7].map(k=>`<li class="${k<=on?'on':k===on+1&&!done?'now':''}" aria-label="Day ${k}${k<=on?', done':''}${k===7?', gift':''}">${icon(k===7?'gift':'crow',k===7?'':'crow')}${k}</li>`).join('');
-  $('day-t').textContent=done?`Today's puzzle is solved. Come back tomorrow!`:'Solve 7 days in a row to earn 3 hints.';
+  $('day-t').textContent=done?`Today's puzzle is solved. Come back tomorrow!`:missed()?"You missed yesterday. Solve today's puzzle to save your streak!":'Solve 7 days in a row to earn 3 hints.';
+  const next=done?t+1:t,back=n?(st.streak.skips?.at(-1)??-9)+7:0;$('day-s').hidden=missed();
+  $('day-s').textContent=back>next?`Streak saver used. It's back on ${new Date(back*864e5).toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})}.`:'Streak saver: you can miss one day a week.';
   $('day-go').hidden=done;$('day-go').textContent=saved?.some(Boolean)?'Keep playing':'Play';$('day-top').textContent=joined()?'Family scores':'Play with family';$('day-back').hidden=atLevel();$('day').showModal()}
 // Holiday puzzles. st.hol is the one being played: which holiday (id), its year (y) and the puzzle (k, 0 to 4).
 // st.hols lists the solved puzzles for each holiday and year. The first outfit takes 3 puzzles, the second takes all 5.
@@ -458,7 +463,7 @@ function win(){won=true;const got=[];if(les!==null){celebrate('You did it!','You
   if(st.day!=null){brag=st.day;const first=solvedDay(),n=streak(),how=st.miss?`Solved with ${st.miss} mistake${st.miss>1?'s':''}.`:'No mistakes.';
     if(first&&!st.miss){st.hints++;got.push('1 hint')}
     if(first&&n&&n%7===0){st.hints+=3;got.push('3 hints')}
-    celebrate(n>1?`${n} days in a row!`:'Daily solved!',first?`${how} ${goal(n)}`:how,got);
+    celebrate(n>1?`${n} days in a row!`:'Daily solved!',first?`${st.streak.skips?.at(-1)===st.day-1?'Your streak is saved! ':''}${how} ${goal(n)}`:how,got);
     return say(`Daily puzzle solved!${got.length?` You earned ${got.join(' and ')}.`:''}`)}
   if(st.hol){const h=st.hol,e=event(h.id),had=solvedHol(h),first=!had.includes(h.k),how=st.miss?`Solved with ${st.miss} mistake${st.miss>1?'s':''}.`:'No mistakes.';let title='Puzzle solved!',text=how;
     if(first){const list=st.hols[h.id+h.y]=[...had,h.k],n=list.length,f={3:e.fits[0],5:e.fits[1]}[n];

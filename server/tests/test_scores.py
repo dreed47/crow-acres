@@ -171,10 +171,29 @@ class Server(unittest.TestCase):
         run = lambda last, n: {'last': last, 'n': n}
         join = lambda a, b: scores.joined_streak(run(*a), run(*b), 100)
         self.assertEqual(join((90, 5), (99, 2)), run(99, 2))  # a gap
+        self.assertEqual(join((95, 5), (99, 2)), run(99, 2))  # two missed days
         self.assertEqual(join((97, 5), (99, 2)), run(99, 7))  # they touch
         self.assertEqual(join((98, 5), (99, 3)), run(99, 6))  # they overlap
         self.assertEqual(join((99, 3), (99, 6)), run(99, 6))
         self.assertEqual(join((0, 0), (99, 2)), run(99, 2))
+
+    def test_streak_saver(self):
+        run = lambda last, n, *skips: {'last': last, 'n': n, **({'skips': list(skips)} if skips else {})}
+        join = lambda a, b: scores.joined_streak(a, b, 100)
+        for a, b, want in (
+                (run(96, 5), run(99, 2), run(99, 7, 97)),  # one missed day
+                (run(96, 5, 93), run(99, 2), run(99, 2)),  # the saver was used 4 days before
+                (run(96, 9, 90), run(99, 2), run(99, 11, 90, 97)),  # it was used 7 days before
+                (run(91, 5), run(99, 6, 98), run(99, 6, 98)),  # the later run used it, the gap is too soon
+                (run(96, 5), run(98, 6, 97), run(98, 6, 97)),  # the same run, one day later
+                (run(98, 6, 97), run(98, 6, 97), run(98, 6, 97)),
+                (run(98, 6, 97), run(99, 7), run(99, 8)),  # an older game leaves out the missed day
+                (run(98, 6, 97), run(97, 1), run(98, 7)),  # the other device played the missed day
+                (run(98, 6, 97), None, run(98, 6, 97))):
+            self.assertEqual(join(a, b), want)
+            self.assertEqual(join(b, a), want)
+        for junk in ('x', [98], [0], [97, 96], [97, 97], [50], [True], ['a'], {}):
+            self.assertEqual(join({'last': 98, 'n': 6, 'skips': junk}, None), run(98, 6))
 
     def put(self, name, *results):
         """Stores results directly, so that any day can be tested."""

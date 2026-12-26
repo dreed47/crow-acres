@@ -304,16 +304,35 @@ GOLDS = 80  # Golden Corn puzzles in the game
 SHARED = 'done', 'fits', 'wins', 'gold', 'hols', 'streak', 'tally'  # the parts of a save that all devices of a player have in common
 
 
+SAVER = 7  # days between two missed days that the streak saver forgives
+
+
+def good_streak(s, today):
+    """A run of days: the last one, how many were played, and the missed ones that were forgiven. None when it can't be real."""
+    if not (isinstance(s, dict) and whole(s.get('last'), 0, today + 1) and whole(s.get('n'), 0, s['last'] + 1)):
+        return None
+    last, n, skips = s['last'], s['n'], s.get('skips')
+    if not (n and isinstance(skips, list) and all(whole(x, 1, last - 1) for x in skips) and skips == sorted(set(skips))
+            and (not skips or skips[0] > last - n - len(skips) + 1 > 0)):
+        skips = []
+    return last, n, skips
+
+
 def joined_streak(old, new, today):
-    """The latest run of days. Runs that touch or overlap become one."""
-    runs = [s for s in (old, new) if isinstance(s, dict) and whole(s.get('last'), 0, today + 1)
-            and whole(s.get('n'), 0, s['last'] + 1)]
-    if len(runs) < 2:
-        return runs[0] if runs else {'last': 0, 'n': 0}
-    a, b = sorted(runs, key=lambda s: (s['last'], s['n']))
-    if a['n'] and b['n'] and a['last'] >= b['last'] - b['n']:
-        return {'last': b['last'], 'n': max(b['n'], b['last'] - a['last'] + a['n'])}
-    return {'last': b['last'], 'n': b['n']}
+    """The latest run of days. Runs that touch, overlap or miss one forgivable day become one."""
+    runs = sorted(r for r in (good_streak(old, today), good_streak(new, today)) if r)
+    last, n, skips = runs[-1] if runs else (0, 0, [])
+    if len(runs) == 2 and runs[0][1] and n:
+        (end, count, gaps), first = runs[0], last - n - len(skips) + 1
+        start = end - count - len(gaps) + 1
+        missed = end + 1
+        if missed == first - 1 and all(abs(missed - x) >= SAVER for x in gaps + skips):
+            n, skips = count + n, [*gaps, missed, *skips]
+        elif missed >= first:
+            # A day that either device played was not missed
+            skips = sorted({x for x in gaps if x < first or x in skips} | {x for x in skips if not start <= x <= end or x in gaps})
+            n = last - min(start, first) + 1 - len(skips)
+    return {'last': last, 'n': n, 'skips': skips} if skips else {'last': last, 'n': n}
 
 
 def joined_tally(old, new):
