@@ -198,7 +198,7 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <button class="wide sw" id="auto" role="switch" aria-checked="false"><span>Assist<small>Fades an X onto squares your crows rule out</small></span><i></i></button>
 <button class="wide sw" id="sound" role="switch" aria-checked="true"><span>Sound<small>Soft taps and tunes</small></span><i></i></button>
 <button class="wide sw" id="buzz" role="switch" aria-checked="true" hidden><span>Vibration<small>Buzzes as you play</small></span><i></i></button>
-<button class="wide sw" id="owls" role="switch" aria-checked="true"><span>Surprises<small>An owl drops by now and then</small></span><i></i></button>
+<button class="wide sw" id="owls" role="switch" aria-checked="true"><span>Owl visits<small>An owl drops by now and then</small></span><i></i></button>
 <button class="wide" id="mine">My stats</button>
 <button class="wide" id="ranks">Family scores</button>
 <button class="wide" id="fam">Play with family</button>
@@ -213,7 +213,7 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <h3>Holiday puzzles</h3><ul><li>5 special puzzles, 6 times a year. A holiday button shows up next to Settings.</li><li>Solve 3 to win an outfit for your crows. Solve all 5 to win another.</li></ul>
 <h3>Golden Corn</h3><ul><li>Every 25 levels you solve open a harder puzzle with only one corn. One wrong crow ends it.</li><li>Win 3 hints and a golden corn. If you lose, nothing is lost. Try again as often as you like.</li><li>It gives no points. Family scores show how many each player won.</li></ul>
 <h3>Badges</h3><ul><li>Every 50 levels you solve bring a new badge. No two are the same.</li><li>There are 6 special ones too. See them all in <b>My stats</b>.</li></ul>
-<h3>Surprises</h3><ul><li>An owl visits now and then. Crows don't like owls!</li><li>Tap the owl before it's gone, and it drops a feather. It's just for fun. <b>My stats</b> counts your feathers.</li></ul>
+<h3>Owl visits</h3><ul><li>An owl visits now and then. Crows don't like owls!</li><li>Tap the owl before it's gone, and it drops a feather. It's just for fun. <b>My stats</b> counts your feathers.</li><li>To turn them off, go to Settings and tap <b>Owl visits</b>.</li></ul>
 <h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can be in one family at a time. To switch, tap <b>Play with family</b> and leave yours first. Its scores wait there until you come back.</li><li>You can play without internet. Scores go out later.</li><li>The trophy button shows your place this week. It starts over every Monday. Tap it to see everyone. A red dot means someone passed you, this week or of all time.</li><li><b>Family scores</b> shows who leads today, this week and of all time. On equal scores, the faster player goes first.</li></ul>
 <h3>Weekly challenge</h3><ul><li>Solve the daily puzzles from Monday to Sunday. Your scores add up, so every day helps.</li><li>First place wins 3 Crow helpers, second 2, third 1. At least 2 players have to play.</li><li>Prizes come by Tuesday, so late scores still count.</li></ul>
 <button class="close" id="set-close">Close</button></dialog>
@@ -325,14 +325,16 @@ function burst(i,text){if(calm.matches)return;const r=cells[i].getBoundingClient
   for(let k=0;k<8;k++){const a=k*Math.PI/4+.4,d=r.width*(.75+Math.random()*.35),p=(m,s)=>`translate(${x-9+Math.cos(a)*d*m}px,${y-9+Math.sin(a)*d*m}px) scale(${s})`;add(icon('star'),[{transform:p(.3,.3),opacity:1},{transform:p(1,1.2),opacity:1,offset:.6},{transform:p(1.15,0),opacity:0}],{duration:650,easing:'ease-out'})}
   const tx=Math.min(Math.max(x,50),innerWidth-50),t=(dy,s)=>`translate(${tx}px,${y+dy}px) translate(-50%,-50%) scale(${s})`,u=-r.height*.75;
   add(`<b>${text}</b>`,[{transform:t(0,.4),opacity:0},{transform:t(u,1.15),opacity:1,offset:.25},{transform:t(u,1),opacity:1,offset:.7},{transform:t(u*1.6,1),opacity:0}],{duration:1150,easing:'ease-out'})}
-// Surprises, just for fun. An owl visits about every 4 or 5 solved puzzles, once the player stops to think. It stays behind
+// Surprises, just for fun. An owl visits every 2 or 3 solved puzzles, once the player stops to think. It stays behind
 // everything on the page, so it never covers the board or takes a tap from a button. Tap it, and it drops a feather.
+// Some visits come with a hoot. If the owl can't show (reduced motion, or no room), the hoot comes alone.
 // st.owl.left counts the puzzles to go, st.owl.last is the last kind. st.feathers has one id for each feather.
 let since=0,quiet=-1e9,owl=null,wide=0; // when the board opened, the last touch, the owl on screen
 function shoo(){owl?.fly.cancel();owl?.el.remove();owl=null;clearTimeout(wide);for(const b of cells)b.classList.remove('mad','wide-e')}
-function surprise(kind){shoo();st.owl={left:4+(Math.random()*2|0),last:kind};save();const bs=birds();
+function surprise(kind){shoo();st.owl={left:2+(Math.random()*2|0),last:kind};save();const bs=birds();
   if(kind==='hoot'){play('hoot');for(const b of bs){b.classList.add('wide-e');move(b.firstElementChild,[{transform:'none'},{transform:'translateY(-9%) scale(1.06)',offset:.3},{transform:'none'}],{duration:320,easing:'ease-out'})}
     wide=setTimeout(shoo,1500);return}
+  if(Math.random()<.4)play('hoot');
   const m=document.querySelector('main').getBoundingClientRect(),h=document.querySelector('.hill').getBoundingClientRect(),help=$('help').getBoundingClientRect(),btn=$('undo').getBoundingClientRect(),W=h.width,big=W>=700,left=Math.random()<.5,part=(c,i)=>`<g class="${c}"><use href="#owl-${i}"/></g>`;
   const face=part('','b')+part('look','p')+part('','k'),at=(x,y,z='')=>`translate(${x-m.x}px,${y-m.y}px) ${z}`;let s,box,path,ms;
   if(kind==='fly'){s=big?92:62;box='0 0 100 100';ms=4000;const y=Math.max($('msg').getBoundingClientRect().bottom-s*.15,help.y-s*.75),a=h.x+(left?-s*1.6:W+s*.6),z=h.x+(left?W+s*.6:-s*1.6),tilt=left?7:-7;
@@ -355,8 +357,8 @@ function feather(){const r=owl.el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+
 document.addEventListener('pointerdown',e=>{quiet=performance.now();if(!owl||owl.got||e.target.closest?.('button,#board,dialog'))return;
   const r=owl.el.getBoundingClientRect(),d=20;if(e.clientX>r.x-d&&e.clientX<r.right+d&&e.clientY>r.y-d&&e.clientY<r.bottom+d)feather()});
 document.addEventListener('keydown',()=>quiet=performance.now());
-setInterval(()=>{const now=performance.now(),idle=now-quiet;if(!st.owls||st.owl.left>0||owl||idle<2500||idle>20000||now-since<12000||guide()||les!==null||golden()||stuck()||party||drag||document.hidden||!birds().length||document.querySelector('dialog[open]'))return;
-  const seen=!calm.matches&&document.querySelector('.hill').getBoundingClientRect().bottom<=innerHeight+4,a=[...st.sound?['hoot']:[],...seen?['fly','peek']:[]],b=a.filter(k=>k!==st.owl.last),c=b.length?b:a;if(c.length)surprise(c[Math.random()*c.length|0])},1000);
+setInterval(()=>{const now=performance.now(),idle=now-quiet;if(!st.owls||st.owl.left>0||owl||idle<1500||idle>20000||now-since<12000||guide()||les!==null||golden()||stuck()||party||drag||document.hidden||!birds().length||document.querySelector('dialog[open]'))return;
+  const seen=!calm.matches&&document.querySelector('.hill').getBoundingClientRect().bottom<=innerHeight+4,a=seen?['fly','peek']:st.sound?['hoot']:[],b=a.filter(k=>k!==st.owl.last),c=b.length?b:a;if(c.length)surprise(c[Math.random()*c.length|0])},1000);
 let sulk;const sad=()=>{clearTimeout(sulk);birds().forEach(b=>b.classList.add('sad'));sulk=setTimeout(()=>cells.forEach(b=>b.classList.remove('sad')),1200)};
 function confetti(){$('conf').replaceChildren();if(calm.matches)return;const w=innerWidth,h=innerHeight;
   for(let k=0;k<70;k++){const e=document.createElement('i'),x=Math.random()*w,s=Math.random()*80-40,z=Math.random()*720;e.style.background=FIELDS[k%7][1];$('conf').append(e);
@@ -600,7 +602,7 @@ function celebrate(title,text,got=[]){newBadges();$('next').textContent=nextText
 function win(){won=true;const got=[];if(les!==null){celebrate('You did it!','You know every rule! In a real level, a wrong crow costs 1 of your 3 corn.');return say('You know every rule! In a real level, a wrong crow costs 1 of your 3 corn.')}
   if(golden()){const first=!st.gold.includes(st.gc);if(first){st.gold.push(st.gc);st.hints+=3;got.push('3 hints','Golden corn')}setTimeout(sync);
     celebrate('Golden corn!',first?`You kept it safe! That makes ${st.gold.length}.`:'You kept it safe!',got);return say(`Golden Corn won!${first?' You earned 3 hints.':''}`)}
-  st.owl.left--;shoo();record();
+  st.owl.left=Math.min(st.owl.left,3)-1;shoo();record();
   if(st.day!=null){brag=st.day;const first=solvedDay(),n=streak(),how=st.miss?`Solved with ${st.miss} mistake${st.miss>1?'s':''}.`:'No mistakes.';
     if(first&&!st.miss){st.hints++;got.push('1 hint')}
     if(first&&n&&n%7===0){st.hints+=3;got.push('3 hints')}

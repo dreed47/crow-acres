@@ -1,8 +1,7 @@
 {
-  "v": "27",
+  "v": "28",
   "items": [
-    "New: badges! Solve 50 levels to get one, then a different one every 50 levels",
-    "You already have the badges for the levels you've solved. See them in My stats",
-    "There are 6 special badges too, like 10 owl feathers"
+    "The owl visits more often now. Tap it to get a feather",
+    "Don't want the owl? Turn off Owl visits in Settings"
   ]
 }
