@@ -394,7 +394,7 @@ def good_result(r, today):
 GOLDS = 80  # Golden Corn puzzles in the game
 LEVELS = 2000
 OUTFITS = 12
-SHARED = 'done', 'fits', 'wins', 'gold', 'clean', 'feathers', 'best', 'hols', 'streak', 'tally'  # the parts of a save that all devices of a player have in common
+SHARED = 'done', 'fits', 'wins', 'gold', 'clean', 'feathers', 'best', 'hols', 'streak', 'tally', 'aided'  # the parts of a save that all devices of a player have in common
 
 
 SAVER = 7  # days between two missed days that the streak saver forgives
@@ -428,12 +428,12 @@ def joined_streak(old, new, today):
     return {'last': last, 'n': n, 'skips': skips} if skips else {'last': last, 'n': n}
 
 
-def joined_tally(old, new):
-    """Hints and helpers: what each device earned and used. Every number only grows, so the highest one is the latest."""
+def joined_tally(old, new, numbers=4):
+    """Hints and helpers, or Assists: what each device earned and used. Every number only grows, so the highest one is the latest."""
     out = {}
     for tally in (old, new):
         for device, row in tally.items() if isinstance(tally, dict) else ():
-            size = 2 if device == 'base' else 4
+            size = 2 if device == 'base' else numbers
             if isinstance(row, list) and len(row) == size and all(whole(x, 0, 10 ** 6) for x in row):
                 out[device] = [max(x) for x in zip(row, out.get(device, row))]
     return out
@@ -448,6 +448,8 @@ def merged(old, new, today):
         out['streak'] = joined_streak(old.get('streak'), new.get('streak'), today)
     if tally := joined_tally(old.get('tally'), new.get('tally')):
         out['tally'] = tally
+    if aided := joined_tally(old.get('aided'), new.get('aided'), 2):
+        out['aided'] = aided
     for key in ('done', 'fits', 'wins', 'gold', 'clean', 'feathers'):
         a, b = old.get(key), new.get(key, [])
         if isinstance(a, list) and isinstance(b, list):

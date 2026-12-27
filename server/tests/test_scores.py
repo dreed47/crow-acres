@@ -180,6 +180,12 @@ class Server(unittest.TestCase):
         self.assertEqual(self.post('sync', {}, A)[1]['save']['streak'], out['streak'])
         for junk in ([], 'x', {'P': 'x'}, {'P': [1]}, {'P': [-1, 0, 0, 0]}, {'P': [True, 0, 0, 0]}):
             self.assertEqual(sync(tally=junk)['tally'], out['tally'])
+        # Assists merge the same way, and an older game that doesn't know them keeps them
+        self.assertEqual(sync(aided={'P': [1, 3]})['aided'], {'P': [1, 3]})
+        self.assertEqual(sync(aided={'P': [0, 2], 'T': [2, 0]})['aided'], {'P': [1, 3], 'T': [2, 0]})
+        self.assertEqual(sync(done=[0])['aided'], {'P': [1, 3], 'T': [2, 0]})
+        for junk in ([], 'x', {'P': 'x'}, {'P': [9]}, {'P': [9, 9, 9, 9]}, {'P': [-1, 9]}, {'P': [True, 9]}):
+            self.assertEqual(sync(aided=junk)['aided'], {'P': [1, 3], 'T': [2, 0]})
         for junk in ([], {'last': TODAY + 9, 'n': 1}, {'last': 'x', 'n': 2}, {'last': 3, 'n': 99}):
             self.assertEqual(sync(streak=junk)['streak'], out['streak'])
 
