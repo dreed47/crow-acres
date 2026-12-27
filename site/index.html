@@ -222,7 +222,7 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <h3>Golden Corn</h3><ul><li>Every 25 levels you solve open a harder puzzle with only one corn. One wrong crow ends it.</li><li>Win 3 hints and a golden corn. If you lose, nothing is lost. Try again as often as you like.</li><li>It gives no points. Family scores show how many each player won.</li></ul>
 <h3>Badges</h3><ul><li>Every 50 levels you solve bring a new badge. No two are the same.</li><li>There are 6 special ones too. See them all in <b>My stats</b>.</li></ul>
 <h3>Owl visits</h3><ul><li>An owl visits now and then, and you never know what it's up to. Crows don't like owls!</li><li>Tap the owl before it's gone, and it drops a feather. It's just for fun. <b>My stats</b> counts your feathers.</li><li>To turn them off, go to Settings and tap <b>Owl visits</b>.</li></ul>
-<h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can belong to more than one family. Tap <b>Play with family</b> to see them with your scores, and tap one to play with it. New scores go to the family you play with.</li><li>You can use another name in each family, such as Dad in one and David in another.</li><li>You can play without internet. Scores go out later.</li><li>The trophy button shows your place this week. It starts over every Monday. Tap it to see everyone. A red dot means someone passed you, this week or of all time.</li><li><b>Family scores</b> shows who leads today, this week and of all time. On equal scores, the faster player goes first.</li></ul>
+<h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can belong to more than one family. Tap <b>Play with family</b> to see them with your scores, and tap one to play with it. Tap it twice to also close the window. New scores go to the family you play with.</li><li>You can use another name in each family, such as Dad in one and David in another.</li><li>You can play without internet. Scores go out later.</li><li>The trophy button shows your place this week. It starts over every Monday. Tap it to see everyone. A red dot means someone passed you, this week or of all time.</li><li><b>Family scores</b> shows who leads today, this week and of all time. On equal scores, the faster player goes first.</li></ul>
 <h3>Weekly challenge</h3><ul><li>Solve the daily puzzles from Monday to Sunday. Your scores add up, so every day helps.</li><li>First place wins 3 Crow helpers, second 2, third 1. At least 2 players have to play.</li><li>Prizes come by Tuesday, so late scores still count.</li></ul>
 <button class="end" id="set-close">Close</button></dialog>
 <dialog id="kin" class="tap" aria-labelledby="kin-h"><h2 id="kin-h"></h2><p id="kin-in"></p><ul id="kin-l"></ul><p id="kin-p"></p>
@@ -858,7 +858,7 @@ function kin(v,text=''){const g=real(),me=g.me,was=view;note=text;view=v??(joine
     :more?'Type its family code. You can use another name there, such as Dad. You stay in your other families too.'
     :alone?'Type a family code to join. If you were in that family before, your old scores come back.'
     :me?.off?'The server no longer knows this phone. Join again to keep sharing your scores.':'Pick a name and type the family code. No email, no password.';
-  $('kin-in').hidden=!is('me')&&!(is('join')&&alone);$('kin-in').textContent=alone?"You're not in a family now.":many?'Your families. Tap one to play with it.':me?.fam?`Family: ${me.fam.name}`:'';
+  $('kin-in').hidden=!is('me')&&!(is('join')&&alone);$('kin-in').textContent=alone?"You're not in a family now.":many?'Your families. Tap one to play with it. Tap twice to also close this window.':me?.fam?`Family: ${me.fam.name}`:'';
   $('kin-l').hidden=!many;$('kin-l').replaceChildren(...many?fams.map(famRow):[]);$('kin-more').hidden=!is('me')||alone;
   if(known()&&(view!==was||!$('kin').open))$('kin-name').value=me.name;$('kin-nl').textContent=known()?'Your name in that family':'Your name';
   $('kin-leave').hidden=!is('me');$('kin-leave').textContent=alone?'Join a family':'Leave this family';$('kin-yes').textContent=is('leave')?'Yes, leave':'Yes, use it';
@@ -891,7 +891,14 @@ const leaveFam=()=>ask($('kin-yes'),async()=>{const me=real().me,home=me.fam?.na
 // One of your families, with your score there. A tap plays with it, without its code.
 function famRow(f){const me=real().me,on=f.id===me.fam?.id,b=document.createElement('button'),t=document.createElement('span'),s=document.createElement('small'),n=document.createElement('b'),li=document.createElement('li');
   t.textContent=f.name;s.textContent=[f.me!==me.name&&`As ${f.me}`,on&&'Playing now',f.rank?nth(f.rank)+' place':'No scores yet'].filter(Boolean).join(' · ');n.textContent=f.score.toLocaleString('en-US');t.append(s);b.append(t,n);if(on)b.setAttribute('aria-current','true');
-  b.onclick=()=>on||ask(b,async()=>moveTo(me,await api('switch',{family:f.id},me.code),`You play with ${f.name} now.`));li.append(b);return li}
+  b.onclick=e=>{if(turn.disabled)return;const h=famTap={t:Date.now(),x:e.clientX,y:e.clientY};if(on)h.text='';else ask(turn,async()=>{const d=await api('switch',{family:f.id},me.code),stay=$('kin').open&&!h.twice;
+    moveTo(me,d,h.text=`You play with ${f.name} now.`);if(!stay){$('kin').close();say(h.text)}})};li.append(b);return li}
+// A second quick tap closes the window too. It counts by its place, because the list can move after the first tap.
+// It never closes after a switch that failed, so you can read why: h.text is only there when all is well.
+// turn is the switch in progress. The row itself stays on, or it would miss the second tap.
+let famTap=null;const turn={disabled:false,querySelector:()=>null};
+$('kin').addEventListener('click',e=>{const h=famTap;famTap=null;if(!h||Date.now()-h.t>500||Math.hypot(e.clientX-h.x,e.clientY-h.y)>30)return;
+  e.stopPropagation();if(turn.disabled)h.twice=true;else if(h.text!==undefined){shut('kin');if(h.text)say(h.text)}},true);
 $('kin-more').onclick=()=>kin('join');
 $('kin-leave').onclick=()=>kin(joined()?'leave':'join');
 $('kin-yes').onclick=()=>{if(view==='leave')return leaveFam();const{name,save:s,code,family,families}=found;st={...blank(),set:1,...s,taught:true,me:{name,code,fam:family,fams:families},q:[]};counted(st);les=home=found=null;sent='';$('kin-code').value='';$('kin').close();resume();say(`Welcome back, ${name}!`)};
