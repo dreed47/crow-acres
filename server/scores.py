@@ -394,7 +394,7 @@ def good_result(r, today):
 GOLDS = 80  # Golden Corn puzzles in the game
 LEVELS = 2000
 OUTFITS = 12
-SHARED = 'done', 'fits', 'wins', 'gold', 'clean', 'feathers', 'best', 'hols', 'streak', 'tally', 'aided'  # the parts of a save that all devices of a player have in common
+SHARED = 'done', 'fits', 'wins', 'gold', 'clean', 'feathers', 'best', 'hols', 'streak', 'tally', 'aided', 'visits'  # the parts of a save that all devices of a player have in common
 
 
 SAVER = 7  # days between two missed days that the streak saver forgives
@@ -429,7 +429,7 @@ def joined_streak(old, new, today):
 
 
 def joined_tally(old, new, numbers=4):
-    """Hints and helpers, or Assists: what each device earned and used. Every number only grows, so the highest one is the latest."""
+    """Hints and helpers, or Assists: what each device earned and used. Or the owl visits it had. Every number only grows, so the highest one is the latest."""
     out = {}
     for tally in (old, new):
         for device, row in tally.items() if isinstance(tally, dict) else ():
@@ -450,6 +450,8 @@ def merged(old, new, today):
         out['tally'] = tally
     if aided := joined_tally(old.get('aided'), new.get('aided'), 2):
         out['aided'] = aided
+    if visits := joined_tally(old.get('visits'), new.get('visits'), 1):
+        out['visits'] = visits
     for key in ('done', 'fits', 'wins', 'gold', 'clean', 'feathers'):
         a, b = old.get(key), new.get(key, [])
         if isinstance(a, list) and isinstance(b, list):
@@ -688,17 +690,22 @@ def logout(db, tokens):
 
 def overview(db):
     """What the manage page shows."""
+    # Each player's latest day with a new puzzle, and how many that day in all families together
+    solved = {r['player']: {'day': r['day'], 'solved': r['solved']} for r in db.execute(
+        """SELECT player, day, count(DISTINCT kind || ' ' || puzzle) AS solved FROM result AS r
+           WHERE day=(SELECT max(day) FROM result WHERE player=r.player) GROUP BY player""")}
+    active = lambda r: {'seen': r['seen'], **solved.get(r['id'], {'day': 0, 'solved': 0})}
     families = []
     for f in db.execute('SELECT * FROM family ORDER BY closed, name_key').fetchall():
         scored = {r['id']: r for _, r in ranked(db, f['id'])}
-        players = [{'id': r['id'], 'name': r['name'], 'own': r['own'], 'seen': r['seen'],
+        players = [{'id': r['id'], 'name': r['name'], 'own': r['own'], **active(r),
                     'score': scored[r['id']]['score'] if r['id'] in scored else 0,
                     'n': scored[r['id']]['n'] if r['id'] in scored else 0}
                    for r in db.execute(f"""SELECT id, {SHOWN} AS name, player.name AS own, seen FROM player JOIN member ON player=id
                        WHERE member.family=? AND NOT gone AND NOT ? ORDER BY lower({SHOWN})""", (f['id'], f['closed']))]
         families.append({'id': f['id'], 'name': f['name'], 'code': f['code'], 'closed': bool(f['closed']), 'players': players})
     others = db.execute('SELECT id, name, name AS own, seen FROM player WHERE family IS NULL ORDER BY name_key')
-    return {'families': families, 'others': [dict(r) for r in others]}
+    return {'families': families, 'others': [{**dict(r), **active(r)} for r in others]}
 
 
 def family_code(data):

@@ -65,7 +65,13 @@ async function run(data,done=''){
   catch(e){if(e.status===401)logout(e.message,true);else say(e.message,true)}
   finally{busy=false;for(const b of document.querySelectorAll('button'))b.disabled=false}}
 
-const ago=t=>{const d=Math.round((new Date().setHours(0,0,0,0)-new Date(t*1000).setHours(0,0,0,0))/864e5);return!t?'not seen yet':d<1?'seen today':d===1?'seen yesterday':`seen ${d} days ago`};
+const puzzles=n=>`${n.toLocaleString()} ${n===1?'puzzle':'puzzles'}`;
+const since=t=>Math.max(0,Math.round((new Date().setHours(0,0,0,0)-new Date(t*1000).setHours(0,0,0,0))/864e5));
+// A player's puzzles today, by the calendar here
+const today=p=>{const d=new Date();return p.day>=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5?p.solved:0};
+const ago=p=>{const d=since(p.seen);return!p.seen?'Not seen yet':d<1?`Seen today, ${today(p)?puzzles(today(p)):'no puzzles'} today`:d===1?'Seen yesterday':`Seen ${d} days ago`};
+// The latest day first. On the same day, the most puzzles first.
+const lively=list=>[...list].sort((a,b)=>since(a.seen)-since(b.seen)||today(b)-today(a)||b.seen-a.seen);
 
 // A question under the family it is about. Only one is open at a time.
 function ask(at,text,yes,go,field,cls='go'){
@@ -99,14 +105,14 @@ function draw({families,others}){
       box.append(el('h3',f.players.length?`Players (${f.players.length})`:'No players yet'));
       const free=everyone.filter(p=>!f.players.some(q=>q.id===p.id));
       box.append(el('div','',{className:'row'},button('Add a player',()=>free.length?choose(box,name,free,(p,as)=>run({do:'put',family:id,player:p.id,name:as},`${as} is in ${name} now.`)):ask(box,NEW,'Copy the code',()=>copy(f.code)))));
-      box.append(el('ul','',{},...f.players.map(p=>el('li','',{},el('div',p.name===p.own?p.name:`${p.name} (${p.own})`,{},el('small',`${p.score.toLocaleString()} points, ${p.n} ${p.n===1?'puzzle':'puzzles'}, ${ago(p.seen)}`)),
+      box.append(el('ul','',{},...lively(f.players).map(p=>el('li','',{},el('div',p.name===p.own?p.name:`${p.name} (${p.own})`,{},el('small',ago(p)),el('small',`${p.score.toLocaleString()} points, ${puzzles(p.n)} in all`)),
         button('Remove',()=>ask(box,`Remove ${p.name} from ${name}? Scores stay saved. ${p.name} can come back with the code, so change the code to keep them out.`,'Yes, remove',()=>run({do:'remove',family:id,player:p.id},`${p.name} is out of ${name}.`)))))));
       box.append(el('div','',{className:'row'},
         button('Reset scores',()=>ask(box,`Reset all scores in ${name}? Everyone goes back to zero. You can't undo this here.`,'Yes, reset scores',()=>run({do:'reset',family:id},`${name} starts again from zero.`)),'bad'),
         button('Close family',()=>ask(box,f.players.length?`Close ${name}? Nobody can play in it until you open it again. Scores stay saved.`:`Close ${name}?`,'Yes, close it',()=>run({do:'close',family:id},`${name} is closed.`)),'bad')))}
     return box}));
   $('others').hidden=!others.length;
-  $('alone').replaceChildren(...others.map(p=>el('li','',{},el('div',p.name,{},el('small',ago(p.seen))),button('Delete',()=>ask($('others'),`Delete ${p.name} for good? Their saved levels and all their family scores go too. You can't undo this here.`,'Yes, delete',()=>run({do:'delete',player:p.id},`${p.name} is deleted.`)),'bad'))))}
+  $('alone').replaceChildren(...lively(others).map(p=>el('li','',{},el('div',p.name,{},el('small',ago(p))),button('Delete',()=>ask($('others'),`Delete ${p.name} for good? Their saved levels and all their family scores go too. You can't undo this here.`,'Yes, delete',()=>run({do:'delete',player:p.id},`${p.name} is deleted.`)),'bad'))))}
 
 $('login').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;const b=$('login').querySelector('button');b.disabled=true;say('');
   try{token='';token=(await post('manage/login',{password:$('pw').value,keep:$('keep').checked})).token||'';if(token)sessionStorage.setItem(KEY,token);$('pw').value='';busy=false;await run({do:'list'})}

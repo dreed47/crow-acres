@@ -186,6 +186,12 @@ class Server(unittest.TestCase):
         self.assertEqual(sync(done=[0])['aided'], {'P': [1, 3], 'T': [2, 0]})
         for junk in ([], 'x', {'P': 'x'}, {'P': [9]}, {'P': [9, 9, 9, 9]}, {'P': [-1, 9]}, {'P': [True, 9]}):
             self.assertEqual(sync(aided=junk)['aided'], {'P': [1, 3], 'T': [2, 0]})
+        # Owl visits too
+        self.assertEqual(sync(visits={'P': [3]})['visits'], {'P': [3]})
+        self.assertEqual(sync(visits={'P': [2], 'T': [1]})['visits'], {'P': [3], 'T': [1]})
+        self.assertEqual(sync(done=[0])['visits'], {'P': [3], 'T': [1]})
+        for junk in ([], 'x', {'P': 9}, {'P': [9, 9]}, {'P': [-1]}):
+            self.assertEqual(sync(visits=junk)['visits'], {'P': [3], 'T': [1]})
         for junk in ([], {'last': TODAY + 9, 'n': 1}, {'last': 'x', 'n': 2}, {'last': 3, 'n': 99}):
             self.assertEqual(sync(streak=junk)['streak'], out['streak'])
 
@@ -215,7 +221,7 @@ class Server(unittest.TestCase):
         days = [str(TODAY - n) for n in range(3650)]
         hols = [f'halloween20{y}-{k}' for y in range(26, 36) for k in range(5)]
         save = {'done': list(range(2000)), 'clean': [str(n) for n in range(2000)] + days + hols * 6, 'gold': list(range(80)),
-                'feathers': [f'tg{n:05d}' for n in range(1500)]}
+                'feathers': [f'mtg{n:05d}.hr' for n in range(1500)]}
         self.assertEqual(self.post('sync', {'save': save}, A)[0], 200)
 
     def test_streaks(self):
@@ -800,6 +806,21 @@ class Server(unittest.TestCase):
         self.assertEqual(self.post('sync', {}, A)[0], 401)
         self.assertEqual(self.rows(), [])
         [f.unlink() for f in scores.BACKUPS.glob('undo-*')]
+
+    def test_manage_shows_the_latest_day(self):
+        crows, do = self.family(), self.manager()
+        self.join(), self.join('Sam', B), self.join('Ann', C)
+        self.put('Dave', ('level', 1, 100, 1), ('level', 2, 50, 1), ('day', TODAY, 50, 1))
+        self.put('Sam', ('level', 1, 100, 1), ('level', 2, 100, 1))
+        ids = {p['name']: p['id'] for p in do('list')[1]['families'][0]['players']}
+        with scores.closing(scores.connect()) as db:
+            db.execute('UPDATE result SET day=day-1 WHERE player=? AND puzzle=?', (ids['Dave'], '1'))
+            db.execute('UPDATE result SET day=day-3 WHERE player=?', (ids['Sam'],))
+            # The same level in a second family is still one puzzle
+            db.execute("INSERT INTO result VALUES(?,'level','2',50,0,1,?,0,?)", (ids['Dave'], TODAY, crows['id']))
+        latest = lambda players: {p['name']: (p['day'], p['solved']) for p in players}
+        self.assertEqual(latest(do('list')[1]['families'][0]['players']), {'Ann': (0, 0), 'Dave': (TODAY, 2), 'Sam': (TODAY - 3, 2)})
+        self.assertEqual(latest(do('remove', player=ids['Sam'], family=self.home['id'])[1]['others']), {'Sam': (TODAY - 3, 2)})
 
     def test_manage_reset(self):
         do, monday = self.manager(), 20444

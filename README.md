@@ -28,7 +28,7 @@ A short first lesson shows you how.
 - Hints and Crow helpers that you earn
 - Family scores for today, this week and all time, with weekly prizes
 - Several separate families on one server
-- Badges, streaks, crow outfits, and an owl that visits now and then with a few tricks
+- Badges, streaks, crow outfits, and an owl that visits now and then with a few tricks, with an owl book to fill
 - Works offline after the first visit, and installs like an app on iPhone, iPad and Android
 - One player can use several devices
 
