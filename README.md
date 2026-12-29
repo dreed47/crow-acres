@@ -26,9 +26,12 @@ A short first lesson shows you how.
 - 2,000 levels that get harder, plus a daily puzzle and holiday puzzles
 - Golden Corn: one-corn challenges
 - Hints and Crow helpers that you earn
+- A wrong crow shows you right away why it was wrong
+- A Share button for your daily result, without spoilers
 - Family scores for today, this week and all time, with weekly prizes
 - Several separate families on one server
 - Badges, streaks, crow outfits, and an owl that visits now and then with a few tricks, with an owl book to fill
+- A What's new window with the latest updates
 - Works offline after the first visit, and installs like an app on iPhone, iPad and Android
 - One player can use several devices
 
