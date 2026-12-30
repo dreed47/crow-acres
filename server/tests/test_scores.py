@@ -842,6 +842,125 @@ class Server(unittest.TestCase):
             self.assertEqual(db.execute('SELECT count(*) FROM result').fetchone()[0], 3)
         copies[0].unlink()
 
+    # Cheers
+
+    def folk(self):
+        """Dave, Zoe and Ann in one family, each with a score. The answer has their ids."""
+        for name, code in (('Dave', A), ('Zoe', B), ('Ann', C)):
+            self.join(name, code)
+            self.post('sync', {'results': [self.result()]}, code)
+        with scores.closing(scores.connect()) as db:
+            return {r['name']: r['id'] for r in db.execute('SELECT id, name FROM player')}
+
+    def cheer(self, to, code=A, kind='caw', day=TODAY):
+        status, out = self.post('cheer', {'to': to, 'kind': kind, 'day': day}, code)
+        return status, out.get('left')
+
+    def cheered(self, code=B):
+        return [(c['kind'], c['name'], c['family']) for c in self.post('sync', {}, code)[1]['cheered']]
+
+    def test_cheer(self):
+        ids = self.folk()
+        self.assertEqual(sorted(self.post('board', {'day': TODAY}, A)[1]['friends']), ['Ann', 'Zoe'])
+        before = self.board()
+        self.assertEqual(self.cheer('Zoe'), (200, 4))
+        self.assertEqual(self.cheer('Zoe', kind='corn'), (200, 3))
+        self.assertEqual(self.cheer('Zoe', C, 'feather'), (200, 4))
+        self.assertEqual(self.cheered(), [('caw', 'Dave', 'Our family'), ('corn', 'Dave', 'Our family'), ('feather', 'Ann', 'Our family')])
+        self.assertEqual((self.cheered(A), self.cheered(C)), ([], []))
+        self.assertEqual(self.board(), before)  # no points
+        self.assertNotIn('feathers', self.post('sync', {}, B)[1]['save'])
+
+    def test_cheers_show_once(self):
+        ids = self.folk()
+        for kind in scores.CHEERS:
+            self.cheer('Zoe', kind=kind)
+        new = [c['id'] for c in self.post('board', {'day': TODAY}, B)[1]['cheered']]
+        self.assertEqual(self.post('cheers', {'ids': new}, C)[1], {'ids': []})  # somebody else's
+        self.assertEqual(self.post('cheers', {'ids': new[:2] * 2}, B)[1], {'ids': new[:2]})
+        self.assertEqual(self.post('cheers', {'ids': new}, B)[1], {'ids': new[2:]})  # a second device
+        self.assertEqual(self.cheered(), [])
+        for bad in (None, 'x', ['1'], [True], [0], [1.5], [1] * 201):
+            self.assertEqual(self.post('cheers', {'ids': bad}, B)[0], 400)
+
+    def test_five_cheers_a_day(self):
+        ids = self.folk()
+        self.assertEqual([self.cheer(n)[1] for n in ('Zoe', 'Ann', 'Zoe', 'Ann', 'Zoe')], [4, 3, 2, 1, 0])
+        self.assertEqual(self.cheer('Ann')[0], 429)
+        self.assertEqual(self.cheer('Ann', day=TODAY - 1)[0], 429)  # another date on the phone
+        self.assertEqual(self.post('board', {'day': TODAY}, A)[1]['cheers'], 0)
+        self.assertEqual(self.cheer('Ann', B), (200, 4))  # each player has five
+        self.assertEqual(self.cheer('Ann', day=TODAY + 1), (200, 4))
+        for day in (TODAY + 2, TODAY - 2, None, 'x'):
+            self.assertEqual(self.cheer('Ann', B, day=day)[0], 400)
+
+    def test_cheers_at_the_same_moment(self):
+        ids, out = self.folk(), []
+        all_at_once = [threading.Thread(target=lambda: out.append(self.cheer('Zoe')[0])) for _ in range(12)]
+        [t.start() for t in all_at_once], [t.join() for t in all_at_once]
+        self.assertEqual((out.count(200), out.count(429)), (5, 7))
+
+    def test_cheers_stay_in_the_family(self):
+        ids = self.folk()
+        self.assertEqual(self.cheer('Dave')[0], 404)  # not to yourself
+        self.assertEqual(self.cheer('Nobody')[0], 404)
+        for bad in (None, 1, True, ['Zoe'], 1.5):
+            self.assertEqual(self.cheer(bad)[0], 400)
+        for bad in (None, 'hello', 'gold', ['caw'], {}):
+            self.assertEqual(self.cheer('Zoe', kind=bad)[0], 400)
+        self.assertEqual(self.cheer('Zoe', '')[0], 401)
+        with scores.closing(scores.connect()) as db:
+            scores.add_family(db, 'Work', 'corn-gate-456')
+        self.join('Pat', '4' * 12, 'corn gate 456')
+        self.assertEqual(self.cheer('Zoe', '4' * 12)[0], 404)  # different families
+        self.cheer('Zoe')
+        self.cheer('Zoe', C)
+        with scores.closing(scores.connect()) as db:  # the sender left
+            db.execute('UPDATE member SET gone=1 WHERE player=? AND family=?', (ids['Dave'], self.home['id']))
+        self.assertEqual([c[1] for c in self.cheered()], ['Ann'])
+        with scores.closing(scores.connect()) as db:
+            db.execute('UPDATE member SET gone=1 WHERE player=?', (ids['Zoe'],))
+        self.assertEqual(self.cheered(), [])
+        self.assertEqual(self.cheer('Zoe', C)[0], 404)
+
+    def test_cheers_use_the_family_name(self):
+        ids = self.folk()
+        with scores.closing(scores.connect()) as db:
+            db.execute("UPDATE member SET name='Dad' WHERE player=?", (ids['Dave'],))
+        self.cheer('Zoe')
+        self.assertEqual(self.cheered(), [('caw', 'Dad', 'Our family')])
+        self.assertEqual(self.cheer('Dave', B)[0], 404)
+        self.assertEqual(self.cheer('Dad', B), (200, 4))
+
+    def test_cheers_off(self):
+        ids = self.folk()
+        self.assertIs(self.post('sync', {}, B)[1]['cheers'], True)
+        self.cheer('Zoe')
+        out = self.post('sync', {'cheers': False}, B)[1]
+        self.assertEqual((out['cheers'], out['cheered']), (False, []))
+        self.assertIs(self.post('sync', {}, B)[1]['cheers'], False)  # it stays off
+        self.assertEqual(self.cheer('Zoe')[0], 409)
+        self.assertEqual(self.post('board', {'day': TODAY}, A)[1]['friends'], ['Ann'])
+        self.assertEqual(self.post('sync', {'cheers': 'no'}, B)[0], 400)
+        out = self.post('sync', {'cheers': True}, B)[1]
+        self.assertEqual((out['cheers'], out['cheered']), (True, []))
+        self.assertEqual(self.cheer('Zoe')[0], 200)
+
+    def test_old_cheers_go(self):
+        ids = self.folk()
+        for _ in range(4):
+            self.cheer('Zoe')
+        new = [c['id'] for c in self.post('sync', {}, B)[1]['cheered']]
+        now = int(scores.time.time())
+        with scores.closing(scores.connect()) as db:
+            for i, age, seen in zip(new, (8, 8, 61, 1), (1, 0, 0, 1)):
+                db.execute('UPDATE cheer SET sent=?, seen=? WHERE id=?', (now - age * 86400, seen, i))
+        scores.old_cheers()
+        with scores.closing(scores.connect()) as db:
+            self.assertEqual([r[0] for r in db.execute('SELECT id FROM cheer ORDER BY id')], [new[1], new[3]])
+            db.execute('DELETE FROM player WHERE id=?', (ids['Zoe'],))
+            self.assertEqual(db.execute('SELECT count(*) FROM cheer').fetchone()[0], 0)
+
 
 V17 = """
 CREATE TABLE setting(name TEXT PRIMARY KEY, value TEXT NOT NULL);

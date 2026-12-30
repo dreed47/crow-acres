@@ -40,6 +40,8 @@ WORDS = ('apple barn berry bird blue brook carrot cedar clover corn creek daisy 
          'pasture peach pear pine plum pond pony pumpkin rain red robin rose seed silo sky spring star straw stream '
          'sun tractor tulip turnip wheat willow wind yellow').split()
 EPOCH = date(1970, 1, 1)
+CHEERS = 'caw', 'corn', 'feather'
+CHEERS_A_DAY = 5  # that one player can send, to everybody together
 PRIZES = {1: 3, 2: 2, 3: 1}  # Crow helpers for each place in the weekly challenge
 FIRST = 'Our family'
 
@@ -79,6 +81,19 @@ CREATE TABLE IF NOT EXISTS login(  -- devices that stay logged in to the manage 
   token TEXT PRIMARY KEY,     -- a hash
   password TEXT NOT NULL,     -- the password hash it was made for
   used INTEGER NOT NULL) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS cheer(  -- a caw, a corn or a feather for somebody in the same family
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  sender INTEGER NOT NULL REFERENCES player(id) ON DELETE CASCADE,
+  receiver INTEGER NOT NULL REFERENCES player(id) ON DELETE CASCADE,
+  family INTEGER NOT NULL REFERENCES family(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  day INTEGER NOT NULL,       -- the sender's own calendar day, in days since 1970
+  sent INTEGER NOT NULL,
+  seen INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS cheer_receiver ON cheer(receiver, seen);
+CREATE INDEX IF NOT EXISTS cheer_sender ON cheer(sender, day);
+CREATE TABLE IF NOT EXISTS quiet(  -- players who turned cheers off
+  player INTEGER PRIMARY KEY REFERENCES player(id) ON DELETE CASCADE);
 """
 
 
@@ -494,6 +509,9 @@ def sync(db, data, who, code):
     results, save = data.get('results', []), data.get('save')
     if not isinstance(results, list) or len(results) > MAX_RESULTS or not isinstance(save, (dict, type(None))):
         raise Problem(400, 'Bad request.')
+    want = data.get('cheers')  # only when the player changed the setting
+    if want not in (None, True, False):
+        raise Problem(400, 'Bad request.')
     close_weeks(db)
     now = int(time.time())
     rows = [(r.get('fam'), row) for r in results if (row := good_result(r, now // 86400))]
@@ -521,18 +539,95 @@ def sync(db, data, who, code):
             if len(save) > MAX_BODY:
                 raise Problem(413, 'Too much to save.')
         db.execute('UPDATE player SET seen=?, save=coalesce(?, save) WHERE id=?', (now, save or None, me['id']))
+        if want is not None:
+            set_cheers(db, me['id'], want)
     # The phone adds each prize once, and notes the week in its save.
     # With prizes from two families in one week, it's the best one.
     prizes = db.execute('SELECT week, min(rank) AS rank, max(helps) AS helps FROM prize WHERE player=? GROUP BY week ORDER BY week', (me['id'],))
     # What the player did on other devices. The phone adds it to its own game.
     whole_save = json.loads(save or me['save'] or 'null') or {}
     return {**families_of(db, me), 'prizes': [dict(r) for r in prizes],
-            'save': {k: whole_save[k] for k in SHARED if k in whole_save}}
+            'save': {k: whole_save[k] for k in SHARED if k in whole_save},
+            'cheers': takes_cheers(db, me['id']), 'cheered': new_cheers(db, me['id'])}
 
 
 def restore(db, data, who, code):
     me = player(db, code)
     return {**families_of(db, me), 'save': json.loads(me['save'] or 'null')}
+
+
+def takes_cheers(db, me):
+    return not db.execute('SELECT 1 FROM quiet WHERE player=?', (me,)).fetchone()
+
+
+def set_cheers(db, me, on):
+    if on:
+        db.execute('DELETE FROM quiet WHERE player=?', (me,))
+    else:
+        db.execute('INSERT OR IGNORE INTO quiet VALUES(?)', (me,))
+        db.execute('DELETE FROM cheer WHERE receiver=? AND NOT seen', (me,))
+
+
+def cheers_left(db, me, day):
+    # Later days count too, so a changed date on the phone doesn't give more.
+    sent = db.execute('SELECT count(*) FROM cheer WHERE sender=? AND day>=?', (me, day)).fetchone()[0]
+    return max(0, CHEERS_A_DAY - sent)
+
+
+def new_cheers(db, me):
+    """What the player hasn't seen yet, with the name of the sender in that family. Only while both are still in it."""
+    rows = db.execute(f"""SELECT cheer.id, kind, {SHOWN} AS name, family.name AS family FROM cheer
+        JOIN player ON player.id=sender JOIN family ON family.id=cheer.family AND NOT closed
+        JOIN member ON member.player=sender AND member.family=cheer.family AND NOT member.gone
+        JOIN member AS mine ON mine.player=receiver AND mine.family=cheer.family AND NOT mine.gone
+        WHERE receiver=? AND NOT cheer.seen ORDER BY cheer.id LIMIT 200""", (me,))
+    return [dict(r) for r in rows]
+
+
+def cheer(db, data, who, code):
+    """Sends a cheer to somebody in the family of now. It gives no points and no prizes."""
+    to, kind, day, now = data.get('to'), data.get('kind'), data.get('day'), server_day()
+    if kind not in CHEERS or not isinstance(to, str):
+        raise Problem(400, 'Bad request.')
+    if not whole(day, now - 1, now + 1):  # the player's own calendar day
+        raise Problem(400, 'Check the date on this phone.')
+    with change(db):  # two phones can't both send the last one
+        me = player(db, code)
+        family = family_of(db, me)
+        if not family:
+            raise Problem(409, "You're not in a family.")
+        folk = {r['name'].casefold(): r['id'] for r in db.execute(f"""SELECT player.id, {SHOWN} AS name FROM member
+            JOIN player ON player.id=player WHERE member.family=? AND NOT gone""", (family['id'],))}
+        to = folk.get(to.casefold())  # a family has each name once
+        if to in (None, me['id']) or me['id'] not in folk.values():
+            raise Problem(404, "That player isn't in this family now.")
+        if not takes_cheers(db, to):
+            raise Problem(409, 'That player has cheers turned off.')
+        left = cheers_left(db, me['id'], day)
+        if not left:
+            raise Problem(429, 'No cheers left today. You get 5 new ones tomorrow.')
+        db.execute('INSERT INTO cheer(sender, receiver, family, kind, day, sent) VALUES(?,?,?,?,?,?)',
+                   (me['id'], to, family['id'], kind, day, int(time.time())))
+    return {'left': left - 1}
+
+
+def cheers(db, data, who, code):
+    """Marks cheers as seen. The answer has the ones that no other device of the player showed before."""
+    ids = data.get('ids')
+    if not isinstance(ids, list) or len(ids) > 200 or not all(whole(i, 1, 2 ** 53) for i in ids):
+        raise Problem(400, 'Bad request.')
+    with change(db):
+        me = player(db, code)
+        fresh = [i for i in dict.fromkeys(ids)
+                 if db.execute('UPDATE cheer SET seen=? WHERE id=? AND receiver=? AND NOT seen', (int(time.time()), i, me['id'])).rowcount]
+    return {'ids': fresh}
+
+
+def old_cheers():
+    """Seen cheers go after a week. Cheers for somebody who never opens the game go after 60 days."""
+    now = int(time.time())
+    with closing(connect()) as db:
+        db.execute('DELETE FROM cheer WHERE sent<? AND seen OR sent<?', (now - 7 * 86400, now - 60 * 86400))
 
 
 DAILY = "kind='day' AND CAST(puzzle AS INTEGER) BETWEEN ? AND ?"
@@ -612,6 +707,8 @@ def board(db, data, who, code):
     shown = {r['id']: (golden_corn(r['save']), badges(r['save'])) for r in db.execute(
         'SELECT id, save FROM player JOIN member ON player=id WHERE member.family=? AND NOT gone', (family['id'],))}
 
+    quiet = {me['id'], *(r[0] for r in db.execute('SELECT player FROM quiet'))}
+
     def top(*args):  # the times themselves stay on the server
         return [{'rank': rank, 'name': r['name'], 'score': r['score'], 'n': r['n'], 'gold': shown[r['id']][0],
                  'badges': shown[r['id']][1], 'me': r['id'] == me['id']}
@@ -624,7 +721,9 @@ def board(db, data, who, code):
     closed = int(db.execute("SELECT value FROM setting WHERE name='week'").fetchone()[0])
     return {'family': family, 'today': top(DAILY, day, day), 'week': top(DAILY, monday, monday + 6), 'all': top(),
             'last': [{'rank': r['rank'], 'name': r['name'], 'me': r['id'] == me['id']} for r in before],
-            'soon': closed < monday - 7 and len(ranked(db, family['id'], DAILY, monday - 7, monday - 1)) > 1}
+            'soon': closed < monday - 7 and len(ranked(db, family['id'], DAILY, monday - 7, monday - 1)) > 1,
+            'friends': [r['name'] for _, r in ranked(db, family['id']) if r['id'] not in quiet],  # who can get a cheer
+            'cheers': cheers_left(db, me['id'], day), 'cheered': new_cheers(db, me['id'])}
 
 
 # The manage page. One password, kept as a slow hash. A login lasts until an hour without use.
@@ -841,6 +940,10 @@ class Handler(BaseHTTPRequestHandler):
                 return restore(db, data, who, code)
             if self.path == '/api/board':
                 return board(db, data, who, code)
+            if self.path == '/api/cheer':
+                return cheer(db, data, who, code)
+            if self.path == '/api/cheers':
+                return cheers(db, data, who, code)
             kept = self.kept()
             if self.path == '/api/manage/login':
                 out = login(db, data, who)
@@ -923,7 +1026,7 @@ def close_weeks_now():
 
 def chores():
     while True:
-        for job in (backup, close_weeks_now):
+        for job in (backup, close_weeks_now, old_cheers):
             try:
                 job()
             except Exception as e:

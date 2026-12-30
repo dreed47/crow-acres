@@ -1,7 +1,7 @@
 // Change VERSION whenever any file in site/ changes. Installed copies then
 // download everything again, and the game offers to load it. Put what is new in
 // news.json, with the same version number: the update card shows it.
-const VERSION = '41';
+const VERSION = '42';
 const PREFIX = 'crow-acres-cache-';
 const CACHE = PREFIX + VERSION;
 const FILES = [

@@ -29,6 +29,7 @@ A short first lesson shows you how.
 - A wrong crow shows you right away why it was wrong
 - A Share button for your daily result, without spoilers
 - Family scores for today, this week and all time, with weekly prizes
+- Cheers: send a caw, a corn or a feather to someone in your family, up to 5 a day
 - Several separate families on one server
 - Badges, streaks, crow outfits, and an owl that visits now and then with a few tricks, with an owl book to fill
 - A What's new window with the latest updates

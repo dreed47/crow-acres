@@ -63,8 +63,11 @@ input:where(:not([type=checkbox])){display:block;width:100%;min-height:52px;marg
 #top-l{list-style:none;padding:0;margin:0 0 6px}#top-l:empty{display:none}#top-l li{display:flex;align-items:center;gap:10px;margin:6px 0;padding:6px 14px 6px 8px;border-radius:14px;background:var(--soft);font-size:18px;font-weight:800;text-align:left}#top-l i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:var(--card)}#top-l .r1 i{background:#ffd257;color:#4a2f2a}#top-l .r2 i{background:#d5dae3;color:#2f3440}#top-l .r3 i{background:#e3a06a;color:#40210c}#top-l span{flex:1;min-width:0;overflow-wrap:anywhere}#top-l small{display:block;font-size:14px;font-weight:600}#top-l .me{background:#2c7d3b;color:#fff}#top-l .me:not(.r1,.r2,.r3) i{color:var(--ink)}#top-l b{text-align:right}#top-l em{display:flex;align-items:center;justify-content:flex-end;gap:3px;font-style:normal;font-size:15px;white-space:nowrap}#top-l em svg{width:22px;height:22px}
 #top-w{margin:0 0 10px;padding:10px 12px;border-radius:14px;border:2px solid var(--soft);text-wrap:balance;overflow-wrap:anywhere}#top-w:empty{display:none}#top-w b{display:block}
 #gold{text-align:center}#gold>svg{width:88px;height:112px;margin:4px auto 10px;overflow:visible}#gold p{margin:0 0 12px;text-wrap:balance}#gold-n{display:flex;align-items:center;justify-content:center;gap:8px;font-size:21px;font-weight:800}#gold-n svg{width:28px;height:36px}#top-l strong{display:inline-flex;align-items:center;gap:3px;font-size:15px;white-space:nowrap;vertical-align:bottom}#top-l strong svg{width:16px;height:21px}
+#top-c{font-size:16px;font-weight:700}#top-c:empty{display:none}#top-l .pal{position:relative}#top-l .pal>button{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border-radius:14px;background:none}#top-l .hey{display:inline-block;width:20px;height:20px;margin-left:6px;vertical-align:-4px}
+#cheer,#cheers{text-align:center}#cheer p{margin:0 0 12px;text-wrap:balance}#cheer-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}#cheer-k button{padding:12px 2px 10px;font-size:17px}#cheer-k svg{display:block;width:56px;height:56px;margin:0 auto 6px;overflow:visible}#cheer-k button:disabled{opacity:.4}#cheer #cheer-t{min-height:24px;margin-bottom:4px;font-size:18px;font-weight:800;overflow-wrap:anywhere}#cheer-h{overflow-wrap:anywhere}
+#cheers-i{display:flex;justify-content:center;gap:12px;margin:4px 0 10px}#cheers-i svg{width:76px;height:76px;overflow:visible}#cheers .close{position:sticky;bottom:0;box-shadow:0 8px 0 12px var(--card,#fff)}#cheers ul{list-style:none;margin:0 0 14px;padding:0}#cheers li{margin:6px 0;padding:10px 14px;border-radius:14px;background:var(--soft);font-size:18px;font-weight:700;overflow-wrap:anywhere}
 #cup{text-align:center}#cup>svg{width:112px;height:112px;margin:4px auto 10px;overflow:visible}#cup p{margin:0 0 12px;text-wrap:balance}#cup-n{display:flex;align-items:center;justify-content:center;gap:8px;font-size:21px;font-weight:800}#cup-n svg{width:40px;height:40px}
-#day button+button,.foot button{margin-top:10px}#day-close,#day-back,#day-top,#day-share,.foot button{width:100%}@media (max-height:600px){#day{max-height:94dvh;padding:14px 18px}#day #week{margin:8px 0}#day p{margin-bottom:2px}#day button+button{margin-top:6px}}
+#day button+button,.foot button{margin-top:10px}#day-back,#day-top,#day-share,.foot button{width:100%}@media (max-height:600px){#day{max-height:94dvh;padding:14px 18px}#day #week{margin:8px 0}#day p{margin-bottom:2px}#day button+button{margin-top:6px}}
 #hol{text-align:center}#hol p,#fits p{margin:0 0 6px;text-wrap:balance}#hol h2 svg{width:52px;height:52px;margin:0 auto 4px}
 #hol-n{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}#hol-n button{padding:5px 0 3px;font-size:18px}#hol-n svg{width:32px;height:32px;margin:0 auto 1px}#hol-n button:not(.done) svg{filter:grayscale(1);opacity:.4}#hol-n .done{background:#2c7d3b;color:#fff}#hol-n .now{outline:3px solid var(--go)}
 #prize{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}#prize div,#fit-l button{background:var(--soft);border-radius:14px;padding:16px 6px 8px;font-size:16px;line-height:1.2}#prize svg{width:72px;height:72px;margin:0 auto 8px;overflow:visible}#prize small,#fit-l small{display:block;font-size:14px;font-weight:600;margin-top:2px}#prize .won{background:#2c7d3b;color:#fff}
@@ -140,6 +143,7 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <symbol id="crow-l" viewBox="0 0 100 100"><ellipse cx="32" cy="50" rx="15" ry="16" fill="#5b5480"/><ellipse cx="68" cy="50" rx="15" ry="16" fill="#5b5480"/><path d="M23 54q9-13 18 0M59 54q9-13 18 0" stroke="#17132a" stroke-width="4.5" stroke-linecap="round" fill="none"/></symbol>
 <symbol id="crow-m" viewBox="0 0 100 100"><path d="M13 30h37v22L13 37zM87 30H50v22l37-15z" fill="#2d2942"/></symbol>
 <symbol id="crow-w" viewBox="0 0 100 100"><g fill="#fff"><ellipse cx="32" cy="48" rx="16.5" ry="19"/><ellipse cx="68" cy="48" rx="16.5" ry="19"/></g><circle cx="34" cy="49" r="5.500" fill="#17132a"/><circle cx="66" cy="49" r="5.500" fill="#17132a"/></symbol>
+<symbol id="hey-i" viewBox="0 0 24 24"><path d="M5 2h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-5 5v-5H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z" fill="#c23b5a"/><path d="M12 14.2C8.6 11.8 7 10.3 7 8.3c0-2.6 3.500-3.3 5-.9 1.500-2.400 5-1.700 5 .9 0 2-1.600 3.500-5 5.9z" fill="#fff"/></symbol>
 <symbol id="badge-i" viewBox="0 0 32 32"><path d="M9 18l-3 12 6-3 4 4 4-4 6 3-3-12z" fill="#c4553f"/><circle cx="16" cy="13" r="11" fill="#e8b526"/><circle cx="16" cy="13" r="8" fill="#2f7a6b"/><path d="M16 7l1.900 3.900 4.200.600-3 3 .700 4.200-3.800-2-3.800 2 .700-4.200-3-3 4.200-.600z" fill="#fff6dd"/></symbol><symbol id="feather" viewBox="0 0 32 32"><path d="M28 3C15 3 7 9 6 20l1 5 5 .500C22 24 28 16 28 3z" fill="#b57a45"/><path d="M28 3C15 3 7 9 6 20l1 5z" fill="#d9a56a"/><path d="M11 12l1 6M16 8l1 6M12 24l-1-4 6 .500M17 18l5 0" stroke="#7a4d29" stroke-width="1.600" stroke-linecap="round" fill="none"/><path d="M24 7L4 29" stroke="#fff3dc" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="loot-ring" viewBox="0 0 32 32"><circle cx="16" cy="21" r="8" fill="none" stroke="#c97a10" stroke-width="5.500"/><circle cx="16" cy="21" r="8" fill="none" stroke="#ffc72e" stroke-width="3"/><path d="M10 2h12l4 5-10 9L6 7z" fill="#4fc3e8" stroke="#1d7fa6" stroke-width="1.500" stroke-linejoin="round"/><path d="M10 7l3-3h3l-3 5z" fill="#fff"/></symbol><symbol id="loot-key" viewBox="0 0 32 32"><g fill="none" stroke-linejoin="round"><path d="M16 14v15M16 22h6M16 28h7" stroke="#c97a10" stroke-width="6"/><circle cx="16" cy="8" r="5.500" stroke="#c97a10" stroke-width="6"/><path d="M16 14v14.500M16 22h5.500M16 27.500h6.500" stroke="#ffc72e" stroke-width="3.200"/><circle cx="16" cy="8" r="5.500" stroke="#ffc72e" stroke-width="3.400"/></g></symbol><symbol id="loot-button" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#e8504f" stroke="#9c2430" stroke-width="2.500"/><circle cx="16" cy="16" r="8.500" fill="none" stroke="#ff9a94" stroke-width="2"/><g fill="#7c1a26"><circle cx="13" cy="13" r="1.900"/><circle cx="19" cy="13" r="1.900"/><circle cx="13" cy="19" r="1.900"/><circle cx="19" cy="19" r="1.900"/></g></symbol>
 <symbol id="straw-hat" viewBox="0 0 100 60"><path d="M26 42C27 16 34 5 50 5s23 11 24 37z" fill="#e6b84c"/><path d="M26.500 36q23.500 8 47 0l.500 9q-24 8-48 0z" fill="#c4553f"/><path d="M0 46q50-14 100 0-8 11-50 11T0 46z" fill="#f2cc66"/><path d="M12 48l8 3M34 50l3 5M62 55l4-5M80 51l8-3" stroke="#c99a35" stroke-width="2.500" stroke-linecap="round"/></symbol>
@@ -207,6 +211,7 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <button class="wide sw" id="sound" role="switch" aria-checked="true"><span>Sound<small>Soft taps and tunes</small></span><i></i></button>
 <button class="wide sw" id="buzz" role="switch" aria-checked="true" hidden><span>Vibration<small>Buzzes as you play</small></span><i></i></button>
 <button class="wide sw" id="owls" role="switch" aria-checked="true"><span>Owl visits<small>An owl drops by now and then</small></span><i></i></button>
+<button class="wide sw" id="caws" role="switch" aria-checked="true" hidden><span>Cheers<small>Caws, corn and feathers from family</small></span><i></i></button>
 <button class="wide" id="mine">My stats</button>
 <button class="wide" id="ranks">Family scores</button>
 <button class="wide" id="fam">Play with family</button>
@@ -224,7 +229,7 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <h3>Golden Corn</h3><ul><li>Every 25 levels you solve open a harder puzzle with only one corn. One wrong crow ends it.</li><li>Win 3 hints and a golden corn. If you lose, nothing is lost. Try again as often as you like.</li><li>It gives no points. Family scores show how many each player won.</li></ul>
 <h3>Badges</h3><ul><li>Every 50 levels you solve bring a new badge. No two are the same.</li><li>There are 6 special ones too. See them all in <b>My stats</b>.</li></ul>
 <h3>Owl visits</h3><ul><li>An owl visits now and then, and you never know what it's up to. Crows don't like owls!</li><li>Tap the owl before it's gone, and it drops a feather. It's just for fun.</li><li>There are 12 owls to find, and a few are rare. Go to Settings and tap <b>Owl book</b> to see yours.</li><li>To turn them off, go to Settings and tap <b>Owl visits</b>.</li></ul>
-<h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can belong to more than one family. Tap <b>Play with family</b> to see them with your scores, and tap one to play with it. Tap it twice to also close the window. Or tap your family's name above the puzzle twice to go to your next family. New scores go to the family you play with.</li><li>You can use another name in each family, such as Dad in one and David in another.</li><li>You can play without internet. Scores go out later.</li><li>The trophy button shows your place this week. It starts over every Monday. Tap it to see everyone. A red dot means someone passed you, this week or of all time.</li><li><b>Family scores</b> shows who leads today, this week and of all time. On equal scores, the faster player goes first.</li></ul>
+<h3>Play with family</h3><ul><li>Join with a name and the family code. Your scores and progress are then kept safe.</li><li>You can belong to more than one family. Tap <b>Play with family</b> to see them with your scores, and tap one to play with it. Tap it twice to also close the window. Or tap your family's name above the puzzle twice to go to your next family. New scores go to the family you play with.</li><li>You can use another name in each family, such as Dad in one and David in another.</li><li>You can play without internet. Scores go out later.</li><li>The trophy button shows your place this week. It starts over every Monday. Tap it to see everyone. A red dot means someone passed you, this week or of all time.</li><li><b>Family scores</b> shows who leads today, this week and of all time. On equal scores, the faster player goes first.</li><li>Tap someone in <b>Family scores</b> to send a cheer: a caw, a corn or a feather. You can send 5 a day. Cheers are just for fun and give no points. To turn them off, go to Settings and tap <b>Cheers</b>.</li></ul>
 <h3>Weekly challenge</h3><ul><li>Solve the daily puzzles from Monday to Sunday. Your scores add up, so every day helps.</li><li>First place wins 3 Crow helpers, second 2, third 1. At least 2 players have to play.</li><li>Prizes come by Tuesday, so late scores still count.</li></ul>
 <button class="end" id="set-close">Close</button></dialog>
 <dialog id="kin" class="tap" aria-labelledby="kin-h"><h2 id="kin-h"></h2><p id="kin-in"></p><ul id="kin-l"></ul><p id="kin-p"></p>
@@ -236,7 +241,9 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <dialog id="inst" class="tap" aria-labelledby="inst-h"><img src="icons/icon-192.png" alt=""><h2 id="inst-h"></h2><p id="inst-p"></p><button class="close" id="inst-go"></button><ol id="inst-l"></ol><p id="inst-n"></p><p id="inst-t" role="status"></p><button class="end" id="inst-no">Close</button></dialog>
 <dialog id="news" aria-labelledby="news-h"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#crow"/></svg><h2 id="news-h"></h2><ul id="news-l"></ul><p id="news-p"></p><button class="close" id="news-go"></button><button class="wide" id="news-no" style="text-align:center;margin:10px 0 0">Later</button></dialog>
 <dialog id="day" class="tap" aria-labelledby="day-h"><h2 id="day-h">Daily puzzle</h2><p id="day-d"></p><p id="day-n"></p><ul id="week"></ul><p id="day-t"></p><p id="day-s"></p><button class="close" id="day-go"></button><button id="day-top"></button><button id="day-share"></button><button id="day-back">Back to levels</button><button class="end" id="day-close">Close</button></dialog>
-<dialog id="top" class="tap" aria-labelledby="top-h"><h2 id="top-h">Family scores</h2><div id="top-k"><button data-k="today">Today</button><button data-k="week">This week</button><button data-k="all">All time</button></div><p id="top-n"></p><p id="top-p"></p><ol id="top-l"></ol><p id="top-w"></p><p id="top-t" role="status"></p><button class="end" id="top-close">Close</button></dialog>
+<dialog id="top" class="tap" aria-labelledby="top-h"><h2 id="top-h">Family scores</h2><div id="top-k"><button data-k="today">Today</button><button data-k="week">This week</button><button data-k="all">All time</button></div><p id="top-n"></p><p id="top-p"></p><p id="top-c"></p><ol id="top-l"></ol><p id="top-w"></p><p id="top-t" role="status"></p><button class="end" id="top-close">Close</button></dialog>
+<dialog id="cheer" class="tap" aria-labelledby="cheer-h"><h2 id="cheer-h"></h2><p>Just for fun. Pick one to send.</p><div id="cheer-k"><button data-c="caw"><svg aria-hidden="true"><use href="#crow"/></svg>Caw</button><button data-c="corn"><svg aria-hidden="true"><use href="#corn-i"/></svg>Corn</button><button data-c="feather"><svg aria-hidden="true"><use href="#feather"/></svg>Feather</button></div><p id="cheer-t" role="status"></p><p id="cheer-n"></p><button class="end" id="cheer-close">Close</button></dialog>
+<dialog id="cheers" aria-labelledby="cheers-h"><div id="cheers-i"></div><h2 id="cheers-h">Cheers for you!</h2><ul id="cheers-l"></ul><button class="close" id="cheers-ok">Thank you!</button></dialog>
 <dialog id="cup" aria-labelledby="cup-h"><svg aria-hidden="true"><use href="#cup-i"/></svg><h2 id="cup-h"></h2><p id="cup-p"></p><p id="cup-n"></p><button class="close" id="cup-ok">Thank you!</button><div class="foot"><button id="cup-top">Family scores</button></div></dialog>
 <dialog id="hol" class="tap" aria-labelledby="hol-h"><h2><svg aria-hidden="true"><use/></svg><span id="hol-h"></span></h2><p id="hol-d"></p><div id="hol-n"></div><div id="prize"></div><button class="close" id="hol-go"></button><div class="foot"><button id="hol-fits">Crow outfits</button><button id="hol-back">Back to levels</button></div><button class="end" id="hol-close">Close</button></dialog>
 <dialog id="stats" class="tap" aria-labelledby="stats-h"><h2 id="stats-h">My stats</h2><dl id="stats-l"></dl><button class="wide" id="stats-book"></button><h3>Badges</h3><p id="shelf-t"></p><ul class="shelf" id="shelf-s" aria-label="Special badges"></ul><h3>Levels solved</h3><ul class="shelf" id="shelf-l" aria-label="Level badges"></ul><button class="end" id="stats-close">Close</button></dialog>
@@ -738,6 +745,9 @@ $('learn').onclick=()=>{$('set').close();learn()};
 $('skip').onclick=leave;
 $('sound').onclick=()=>{st.sound=!st.sound;draw();save();play('crow')};
 $('buzz').onclick=()=>{st.buzz=!st.buzz;draw();save();buzz('crow')};
+// Cheers can be off for this player. The server keeps that for all devices. want: a change that it doesn't have yet.
+const takes=()=>{const me=real().me;return(me?.want??me?.cheers)!==false};
+$('caws').onclick=()=>{const me=real().me;me.want=!takes();if(!me.want){letters=[];delete me.got}sent='';$('caws').setAttribute('aria-checked',takes());save();sync()};
 $('owls').onclick=()=>{st.owls=!st.owls;if(!st.owls)shoo();draw();save()};
 $('lives').onclick=()=>{st.lives=!st.lives;draw();save()};
 // Finds the next step a player could reason out from what is on the board
@@ -853,10 +863,10 @@ function adopt(g,s){if(!s)return;count(g);const join=(a,b)=>[...a,...(b||[]).fil
   if(!here&&g.done.includes(g.lv)&&!(g===st&&(touched||won||st.corn<1))){const lv=following(g);if(g.day==null&&!g.hol&&g.gc==null){g.g=null;g.ms=0;g.had=[];g.aid=false;if(g===st)return load(lv,true)}else delete g.level;g.lv=lv}
   if(g===st)draw()}
 async function sync(){const g=real(),me=g.me;if(!me||me.off||navigator.onLine===false||!mine())return badge();if(busy){again=true;return}
-  count(g);const{me:_,q,pend,...copy}=g,part=q.slice(0,100),now=today()+JSON.stringify(copy);if(!part.length&&now===sent)return brag!=null?boast():$('top').open||document.hidden||peek();busy=true;again=false;let ok=false;
-  try{const d=await api('sync',{results:part,save:copy},me.code),h=real();if(h.me===me){ok=true;lost='';sent=now;seat(me,d.family,d.families,d.name);h.q=h.q.filter(x=>!part.includes(x));adopt(h,d.save);claim(h,d.prizes)}}
+  count(g);const{me:_,q,pend,...copy}=g,part=q.slice(0,100),want=me.want,now=today()+JSON.stringify(copy);if(!part.length&&now===sent)return brag!=null?boast():$('top').open||document.hidden||peek();busy=true;again=false;let ok=false;
+  try{const d=await api('sync',{results:part,save:copy,...want!==undefined&&{cheers:want}},me.code),h=real();if(h.me===me){ok=true;lost='';sent=now;seat(me,d.family,d.families,d.name);h.q=h.q.filter(x=>!part.includes(x));if(me.want===want)delete me.want;else again=true;if(me.want===undefined&&typeof d.cheers==='boolean')me.cheers=d.cheers;adopt(h,d.save);claim(h,d.prizes);post(me,d.cheered)}}
   catch(e){lost=e.status===undefined?'Offline, scores saved':'Scores saved, not sent yet';if(e.status===401&&real().me===me)me.off=true}
-  busy=false;if(!mine())return;if($('kin').open&&view==='me')kin(real().me.off?'join':'me',real().me.off||real().q.length?'':note);if(cup)draw();save();if($('stats').open)drawStats();badge();showCup();if(again||ok&&real().q.length)return sync();
+  busy=false;if(!mine())return;if($('kin').open&&view==='me')kin(real().me.off?'join':'me',real().me.off||real().q.length?'':note);if(cup)draw();save();if($('stats').open)drawStats();badge();$('caws').setAttribute('aria-checked',takes());showCup();showCheers();if(again||ok&&real().q.length)return sync();
   if(!ok)return;const b=brag!=null;if(b)boast();if($('top').open)loadTop();else if(!b)peek()}
 // Weekly challenge. The server picks the winners. wins holds the Mondays of the prizes this game already has.
 let cup=null,wait;
@@ -866,6 +876,35 @@ function showCup(){clearTimeout(wait);if(!cup)return;if(party||drag||les!==null|
   const p=cup,d=n=>new Date((p.week+n)*864e5).toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'});cup=null;
   $('cup-h').textContent={1:'You won the week!',2:'Second place!',3:'Third place!'}[p.rank];$('cup-p').textContent=`Weekly challenge, ${d(0)} to ${d(6)}`;
   $('cup-n').innerHTML=icon('crow')+`<span>+${p.all} Crow helper${p.all>1?'s':''}</span>`;$('cup').showModal();play('win')}
+// Cheers from the family. letters: new ones from the server. me.got: the ones this device shows next, also after a restart.
+// The server hands each cheer to one device only. Without an answer from it they show here, and me.thanks tells the server later.
+let letters=[],owner,knock;
+function post(me,list){if(!Array.isArray(list)||!takes())return;const past=list.filter(c=>me.thanks?.includes(c.id)).map(c=>c.id);owner=me;letters=list.filter(c=>THANKS[c.kind]&&!past.includes(c.id));
+  if(past.length)api('cheers',{ids:past},me.code).catch(()=>{})}
+const THANKS={caw:n=>n>1?n+' caws':'a caw',corn:n=>n>1?n+' ears of corn':'an ear of corn',feather:n=>n>1?n+' feathers':'a feather'},CHEER={caw:'crow',corn:'corn-i',feather:'feather'};
+async function showCheers(){clearTimeout(knock);const me=real().me;if(owner!==me)letters=[];if(!me||!me.got&&!letters.length)return;
+  if(playing&&!won||party||drag||les!==null||document.hidden||news1||document.querySelector('dialog[open]')){knock=setTimeout(showCheers,1000);return}
+  if(!mine())return;
+  if(!me.got){const list=letters.filter(c=>!me.thanks?.includes(c.id));letters=[];let now=list;if(!list.length)return;
+    try{const{ids}=await api('cheers',{ids:list.map(c=>c.id)},me.code);now=list.filter(c=>ids.includes(c.id))}catch{me.thanks=[...me.thanks||[],...list.map(c=>c.id)].slice(-200)}
+    if(real().me!==me||!mine()||!takes()||!now.length)return;me.got=now;save();return showCheers()}
+  const from=new Map(),many=me.fams?.length>1;for(const c of me.got){const k=JSON.stringify([c.name,c.family]),x=from.get(k)||{};x[c.kind]=(x[c.kind]||0)+1;from.set(k,x)}
+  const kinds=Object.keys(THANKS),lines=[...from].map(([k,x])=>{const[name,family]=JSON.parse(k),t=kinds.filter(i=>x[i]).map(i=>THANKS[i](x[i])),last=t.pop();return`${name}${many?` (${family})`:''} sent you ${t.length?t.join(', ')+' and ':''}${last}`}),more=lines.length-5;
+  $('cheers-l').replaceChildren(...[...lines.slice(0,5),...more>0?[`And ${more} more in your family cheered you on`]:[]].map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
+  const has=kinds.filter(k=>me.got.some(c=>c.kind===k));$('cheers-i').innerHTML=has.map(k=>icon(CHEER[k])).join('');
+  delete me.got;save();$('cheers').showModal();play(has[0]==='caw'?'caw':'feather')}
+$('cheers-ok').onclick=()=>$('cheers').close();
+// Send a cheer: tap a player in Family scores
+let pal='';
+const leftText=()=>{const n=ranks?.cheers;return n===undefined?'':n?`${n} left today`:'No cheers left today. You get 5 new ones tomorrow.'};
+function drawCheer(){$('cheer-n').textContent=leftText();for(const b of $('cheer-k').children)b.disabled=!ranks?.cheers}
+function openCheer(name){pal=name;$('cheer-h').textContent=`Cheer for ${name}`;$('cheer-t').textContent='';drawCheer();$('cheer').showModal()}
+$('cheer-k').onclick=async e=>{const b=e.target.closest('button'),kind=b?.dataset.c,me=real().me,to=pal,list=ranks;if(!kind||b.disabled||!list)return;
+  for(const x of $('cheer-k').children)x.disabled=true;$('cheer-t').textContent='Sending...';let text;
+  try{const d=await api('cheer',{to,kind,day:today()},me.code);list.cheers=d.left;text=`${{caw:'Caw',corn:'Corn',feather:'Feather'}[kind]} sent to ${to}!`;play(kind==='caw'?'caw':'feather')}
+  catch(x){text=x.message;if(x.status===429)list.cheers=0;else if(x.status)loadTop()}
+  if($('top').open)drawTop($('top-t').textContent);if(pal===to)$('cheer-t').textContent=text;drawCheer()};
+$('cheer-close').onclick=()=>shut('cheer');
 $('cup-ok').onclick=()=>$('cup').close();
 $('cup-top').onclick=()=>{$('cup').close();showTop('week')};
 addEventListener('online',()=>sync());addEventListener('offline',()=>badge());
@@ -886,7 +925,7 @@ const passers=k=>{const p=joined()&&real().me.pos,q=k==='all'?p?.all:p?.week===m
 function told(k){const by=passers(k),p=real().me.pos;if(!by.length)return;passed[k]=news(by);for(const q of[p,p.all])if(q?.seen)q.seen=[...q.seen,...by.filter(n=>q.up.includes(n)&&!q.seen.includes(n))];save();badge()}
 const news=by=>!by.length?'':by.length>1?`${by.length} players passed you!`:by[0]+' passed you!';
 async function getTop(day){const me=real().me;
-  try{const d={code:me.code,day,...await api('board',{day},me.code)};if(real().me===me&&day===today()&&mine()){seat(me,d.family);ranks=d;setPlace(d)}return d}
+  try{const d={code:me.code,day,...await api('board',{day},me.code)};if(real().me===me&&day===today()&&mine()){seat(me,d.family);ranks=d;setPlace(d);post(me,d.cheered);showCheers()}return d}
   catch(e){if(e.status===401&&real().me===me&&mine()){me.off=true;save();badge()}if(e.status===409&&real().me===me&&mine()){seat(me,null);save();badge()}throw e}}
 const peek=async()=>{if(joined()&&navigator.onLine!==false&&mine())try{await getTop(today())}catch{}};
 // The trophy button and the name line
@@ -910,7 +949,9 @@ function drawTop(text=''){const list=ranks?.[tab],me=list?.some(r=>r.me),week=ta
   $('top-l').replaceChildren(...(list||[]).map(r=>{const li=document.createElement('li');li.className=`r${r.rank}${r.me?' me':''}`;li.innerHTML='<i></i><span></span><b></b>';
     const[i,s,b]=li.children;i.textContent=r.rank;s.textContent=r.name+(r.me?' (you)':'');if(r.gold){const g=document.createElement('strong');g.innerHTML=icon('gold-i')+r.gold;g.setAttribute('role','img');g.setAttribute('aria-label',`${r.gold} golden corn`);s.append(' ',g)}if(r.badges){const g=document.createElement('strong');g.innerHTML=icon('badge-i')+r.badges;g.setAttribute('role','img');g.setAttribute('aria-label',`${r.badges} badge${r.badges>1?'s':''}`);s.append(' ',g)}b.textContent=r.score.toLocaleString('en-US');
     if(tab!=='today'){const n=document.createElement('small');n.textContent=r.n===1?'1 puzzle':r.n+' puzzles';s.append(n)}
-    if(week&&list.length>1&&r.rank<4){const e=document.createElement('em');e.innerHTML=`+${4-r.rank}`+icon('crow');e.setAttribute('aria-label',`Wins ${4-r.rank} Crow helper${r.rank<3?'s':''}`);e.setAttribute('role','img');b.append(e)}return li}));
+    if(week&&list.length>1&&r.rank<4){const e=document.createElement('em');e.innerHTML=`+${4-r.rank}`+icon('crow');e.setAttribute('aria-label',`Wins ${4-r.rank} Crow helper${r.rank<3?'s':''}`);e.setAttribute('role','img');b.append(e)}
+    if(ranks.cheers&&!r.me&&ranks.friends?.includes(r.name)){const g=document.createElement('button');g.dataset.pal=r.name;g.setAttribute('aria-label','Send a cheer to '+r.name);li.classList.add('pal');s.insertAdjacentHTML('beforeend',icon('hey-i','hey'));li.append(g)}return li}));
+  const pals=$('top-l').querySelector('.pal');$('top-c').textContent=pals?`Tap a name to send a cheer. ${leftText()}.`:ranks?.cheers===0&&ranks.friends?.length?leftText():'';
   const w=$('top-w'),h=document.createElement('b');h.textContent=before.length?"Last week's winners":'Top 3 win Crow helpers!';
   w.replaceChildren(...!week||!ranks?[]:before.length?[h,before.map(r=>`${r.rank}. ${r.name}${r.me?' (you)':''}`).join(', ')]:ranks.soon?["Last week's winners come by Tuesday."]:[h,list.length>1?'Prizes come by Tuesday.':'At least 2 players have to play.']);
   $('top-t').textContent=text||(list&&!list.length?'No scores yet.':'')}
@@ -919,6 +960,7 @@ async function loadTop(){const day=today(),code=real().me?.code;if(ranks&&(ranks
   catch(e){if($('top').open&&!joined()){$('top').close();kin()}else drawTop(ranks?'These scores may be old. '+e.message:e.message)}}
 function showTop(k='today'){if(!joined()){$('kin-name').value||=real().me?.name||'';return kin()}tab=k;passed={};$('top').showModal();loadTop();sync()}
 $('top-k').onclick=e=>{const k=e.target.dataset.k;if(k){tab=k;drawTop($('top-t').textContent.replace('No scores yet.',''))}};
+$('top-l').onclick=e=>{const n=e.target.dataset.pal;if(n)openCheer(n)};
 $('top-close').onclick=()=>shut('top');
 $('ranks').onclick=()=>{$('set').close();showTop()};
 $('win-top').onclick=()=>showTop();
@@ -1002,7 +1044,7 @@ for(const d of document.querySelectorAll('.tap')){let out=false;
 $('kin-copy').onclick=async()=>{try{await navigator.clipboard.writeText(pretty(real().me.code));$('kin-copy').textContent='Copied!'}catch{$('kin-t').textContent='Copying is blocked here. Write the code down.'}};
 $('kin-close').onclick=()=>shut('kin');
 $('fam').onclick=()=>{$('set').close();$('kin-name').value||=real().me?.name||'';sent='';kin();sync()};
-$('gear').onclick=()=>{$('golds').textContent='Golden Corn'+(st.gold.length?` · ${st.gold.length} won`:'');$('get').hidden=!offer();$('ranks').hidden=!joined();$('set').showModal()};
+$('gear').onclick=()=>{$('golds').textContent='Golden Corn'+(st.gold.length?` · ${st.gold.length} won`:'');$('get').hidden=!offer();$('ranks').hidden=$('caws').hidden=!joined();$('caws').setAttribute('aria-checked',takes());$('set').showModal()};
 $('set-close').onclick=()=>shut('set');
 // Install card. It shows once by itself in a phone's browser, then waits in Settings. The installed game never shows it.
 // On iPhone the installed game has its own storage, so it can't see a game that was started in Safari.
@@ -1033,7 +1075,7 @@ function firstVisit(){if(!offer())return;try{if(localStorage.getItem('crow-acres
 try{const s=JSON.parse(wrote=localStorage.getItem(KEY));if(s&&LEVELS[s.lv]&&Array.isArray(s.done))st={...st,helps:2+Math.floor(s.done.length/10),set:1,...s}}catch{}
 function resume(){delete st.auto;if(st.set!==2){if(st.lv>3){if(atLevel())st.g=null;delete st.level}st.set=2} // levels 5 and up got new boards: a half-done old one starts fresh
   if(st.hol&&!event(st.hol.id))st.hol=null;if(golden()&&!GOLD[st.gc])st.gc=null;st.offered??=earned(st);seen(st);st.badged??=owned(st);wear();load(st.lv,true);newDay()}
-const hot=window.claude?.hot,start=x=>{if(x?.st&&LEVELS[x.st.lv])st={...st,...x.st};resume();if(!st.taught&&!st.done.length&&!st.g.some(Boolean))learn();sync();firstVisit();whatsNew()};
+const hot=window.claude?.hot,start=x=>{if(x?.st&&LEVELS[x.st.lv])st={...st,...x.st};resume();if(!st.taught&&!st.done.length&&!st.g.some(Boolean))learn();sync();firstVisit();whatsNew();showCheers()};
 hot?.snapshot?.(()=>({st:home||st}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
