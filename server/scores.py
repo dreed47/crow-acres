@@ -409,7 +409,7 @@ def good_result(r, today):
 GOLDS = 80  # Golden Corn puzzles in the game
 LEVELS = 2000
 OUTFITS = 12
-SHARED = 'done', 'fits', 'wins', 'gold', 'clean', 'feathers', 'best', 'hols', 'streak', 'tally', 'aided', 'visits'  # the parts of a save that all devices of a player have in common
+SHARED = 'done', 'fits', 'wins', 'gold', 'clean', 'feathers', 'days', 'best', 'hols', 'streak', 'tally', 'aided', 'visits'  # the parts of a save that all devices of a player have in common
 
 
 SAVER = 7  # days between two missed days that the streak saver forgives
@@ -481,6 +481,18 @@ def merged(old, new, today):
     return out
 
 
+def with_days(save, old, results, today):
+    """Lists the daily puzzles of the last weeks that are solved, on time or later. The game offers the others as missed dailies."""
+    days = {int(puzzle) for kind, puzzle, _ in results if kind == 'day'}
+    for part in (save, old):
+        if isinstance(part, dict) and isinstance(part.get('days'), list):
+            days.update(d for d in part['days'] if type(d) is int)
+    save['days'] = sorted(d for d in days if today - 40 < d <= today + 1)
+    if not save['days']:
+        del save['days']
+    return save
+
+
 def with_stats(save, results):
     """Adds what the results show: the puzzles without a mistake, and the longest run of daily puzzles.
     This fills in the time before the game counted these itself."""
@@ -534,7 +546,8 @@ def sync(db, data, who, code):
                        (me['id'], *row, now, family))
         if save:
             solved = db.execute('SELECT kind, puzzle, min(miss) FROM result WHERE player=? GROUP BY kind, puzzle', (me['id'],))
-            save = with_stats(merged(json.loads(me['save'] or 'null'), save, now // 86400), [tuple(r) for r in solved])
+            solved, old = [tuple(r) for r in solved], json.loads(me['save'] or 'null')
+            save = with_days(with_stats(merged(old, save, now // 86400), solved), old, solved, now // 86400)
             save = json.dumps(save, separators=(',', ':'))
             if len(save) > MAX_BODY:
                 raise Problem(413, 'Too much to save.')

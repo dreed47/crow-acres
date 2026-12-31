@@ -195,6 +195,23 @@ class Server(unittest.TestCase):
         for junk in ([], {'last': TODAY + 9, 'n': 1}, {'last': 'x', 'n': 2}, {'last': 3, 'n': 99}):
             self.assertEqual(sync(streak=junk)['streak'], out['streak'])
 
+    def test_missed_dailies(self):
+        self.join()
+        sync = lambda code=A, results=(), **save: self.post('sync', {'results': list(results), 'save': save}, code)
+        day = lambda n: self.result(kind='day', puzzle=str(n), day=n, miss=1)
+        self.assertNotIn('days', sync(done=[])[1]['save'])
+        # An older game doesn't send the list: the results fill it in, but not the old ones
+        self.assertEqual(sync(results=[day(TODAY - 2), day(TODAY - 60)], done=[1])[1]['save']['days'], [TODAY - 2])
+        # Two devices add up
+        self.assertEqual(sync(days=[TODAY - 9])[1]['save']['days'], [TODAY - 9, TODAY - 2])
+        self.assertEqual(sync(days=[TODAY - 5, TODAY - 9])[1]['save']['days'], [TODAY - 9, TODAY - 5, TODAY - 2])
+        self.assertEqual(sync(done=[1])[1]['save']['days'], [TODAY - 9, TODAY - 5, TODAY - 2])
+        for junk in ('x', None, 7, {}, [None, 'x', 1.5, True, [], TODAY - 50, TODAY + 5, 10 ** 30]):
+            status, got = sync(days=junk)
+            self.assertEqual((status, got['save']['days']), (200, [TODAY - 9, TODAY - 5, TODAY - 2]))
+        self.join('Ann', B)
+        self.assertNotIn('days', sync(B, done=[])[1]['save'])
+
     def test_stats(self):
         self.join()
         day = lambda n, **k: self.result(kind='day', puzzle=str(n), day=n, **k)

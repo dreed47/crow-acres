@@ -56,6 +56,7 @@ h1{font-size:24px;font-weight:800;line-height:1.1;margin:0;text-align:center}h1 
 #daily,#place{position:relative;font-size:16px;min-height:0}#daily::before,#place::before{content:"";position:absolute;inset:-6px 0}#daily svg,#place svg{flex:none;width:24px;height:24px}.pills .pill{flex:none;padding:0 9px;gap:5px}#count svg{width:30px;height:30px}.new::after{content:"";position:absolute;top:-3px;right:-1px;width:14px;height:14px;border-radius:50%;background:#cf2f36;border:2px solid var(--bg)}
 #day{text-align:center}#day p{margin:0 0 6px;text-wrap:balance}#day-n{font-size:21px;font-weight:800}
 #week{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#week li{margin:0;padding:7px 0 5px;border-radius:12px;background:var(--soft);font-size:15px;font-weight:800}#week svg{display:block;width:30px;height:30px;margin:0 auto 3px}#week li:not(.on) .crow{filter:grayscale(1);opacity:.25}#week .on{background:#2c7d3b;color:#fff}#week .now{outline:3px solid var(--go)}
+#late{text-align:center;padding-bottom:0}#late>p{margin:0 0 6px;text-wrap:balance}#late-l{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0}#late-l button{margin:0;padding:7px 0 6px;min-height:52px;font-size:19px;font-weight:800;line-height:1.15}#late-l small{display:block;font-size:14px;font-weight:600}#late-l .on{background:#2c7d3b;color:#fff;opacity:1}#late-l .now{outline:3px solid var(--go)}#late .foot{position:sticky;bottom:0;padding:4px 0 18px;background:var(--card)}
 #kin{text-align:center}#kin p{margin:0 0 12px;text-wrap:balance}#kin-t,#kin-in{font-weight:800}#kin-t{scroll-margin:16px}#kin-t:empty{display:none!important}#kin label{display:block;text-align:left;margin-bottom:12px}#kin .tip{font-size:16px;text-align:left;margin:-6px 0 12px}#kin form,#kin-copy,#kin-yes{margin-bottom:12px}#kin-l{list-style:none;padding:0;margin:0 0 16px}#kin-l li{margin:6px 0}#kin-l button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:58px;padding:6px 14px;font-size:18px;text-align:left;overflow-wrap:anywhere}#kin-l small{display:block;font-size:14px;font-weight:600}#kin-l b{flex:none}#kin-l [aria-current]{background:#2c7d3b;color:#fff}
 input:where(:not([type=checkbox])){display:block;width:100%;min-height:52px;margin-top:4px;padding:0 14px;border:2px solid light-dark(#8d7268,#b39ca3);border-radius:14px;background:var(--soft);color:var(--ink);font:800 19px Nunito,system-ui,sans-serif;-webkit-user-select:text;user-select:text}#kin-show{display:block;margin:0 0 12px;padding:14px 4px;border-radius:14px;background:var(--soft);font-size:clamp(19px,6.4vw,25px);font-weight:800;white-space:nowrap;-webkit-user-select:text;user-select:text}
 #top{text-align:center}#top p{margin:0 0 10px;text-wrap:balance}#top-n{font-size:21px;font-weight:800}#top-n:empty,#top-t:empty{display:none}
@@ -67,7 +68,7 @@ input:where(:not([type=checkbox])){display:block;width:100%;min-height:52px;marg
 #cheer,#cheers{text-align:center}#cheer p{margin:0 0 12px;text-wrap:balance}#cheer-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}#cheer-k button{padding:12px 2px 10px;font-size:17px}#cheer-k svg{display:block;width:56px;height:56px;margin:0 auto 6px;overflow:visible}#cheer-k button:disabled{opacity:.4}#cheer #cheer-t{min-height:24px;margin-bottom:4px;font-size:18px;font-weight:800;overflow-wrap:anywhere}#cheer-h{overflow-wrap:anywhere}
 #cheers-i{display:flex;justify-content:center;gap:12px;margin:4px 0 10px}#cheers-i svg{width:76px;height:76px;overflow:visible}#cheers .close{position:sticky;bottom:0;box-shadow:0 8px 0 12px var(--card,#fff)}#cheers ul{list-style:none;margin:0 0 14px;padding:0}#cheers li{margin:6px 0;padding:10px 14px;border-radius:14px;background:var(--soft);font-size:18px;font-weight:700;overflow-wrap:anywhere}
 #cup{text-align:center}#cup>svg{width:112px;height:112px;margin:4px auto 10px;overflow:visible}#cup p{margin:0 0 12px;text-wrap:balance}#cup-n{display:flex;align-items:center;justify-content:center;gap:8px;font-size:21px;font-weight:800}#cup-n svg{width:40px;height:40px}
-#day button+button,.foot button{margin-top:10px}#day-back,#day-top,#day-share,.foot button{width:100%}@media (max-height:600px){#day{max-height:94dvh;padding:14px 18px}#day #week{margin:8px 0}#day p{margin-bottom:2px}#day button+button{margin-top:6px}}
+#day button+button,.foot button{margin-top:10px}#day-back,#day-top,#day-share,#day-late,.foot button{width:100%}@media (max-height:600px){#day{max-height:94dvh;padding:14px 18px}#day #week{margin:8px 0}#day p{margin-bottom:2px}#day button+button{margin-top:6px}}
 #hol{text-align:center}#hol p,#fits p{margin:0 0 6px;text-wrap:balance}#hol h2 svg{width:52px;height:52px;margin:0 auto 4px}
 #hol-n{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}#hol-n button{padding:5px 0 3px;font-size:18px}#hol-n svg{width:32px;height:32px;margin:0 auto 1px}#hol-n button:not(.done) svg{filter:grayscale(1);opacity:.4}#hol-n .done{background:#2c7d3b;color:#fff}#hol-n .now{outline:3px solid var(--go)}
 #prize{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}#prize div,#fit-l button{background:var(--soft);border-radius:14px;padding:16px 6px 8px;font-size:16px;line-height:1.2}#prize svg{width:72px;height:72px;margin:0 auto 8px;overflow:visible}#prize small,#fit-l small{display:block;font-size:14px;font-weight:600;margin-top:2px}#prize .won{background:#2c7d3b;color:#fff}
@@ -88,6 +89,7 @@ body[data-hol=gold]{--hill1:light-dark(#f7d774,#7a6227);--hill2:light-dark(#eebb
 #got{display:flex;gap:10px;margin-top:14px;min-height:48px}#got span{display:flex;align-items:center;gap:8px;background:#fff;color:#4a2f2a;border-radius:24px;padding:6px 18px 6px 12px;font-weight:800;font-size:18px;animation:land .5s ease-out backwards .7s}#got svg{width:32px;height:32px}
 .pic{fill:#fff6dd}.pic .d{fill:var(--f)}.pic .l{fill:none;stroke:#fff6dd;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pic .l.d{stroke:var(--f);stroke-width:1.6}#win-g{display:flex;align-items:center;gap:14px;margin:12px 0;padding:8px 20px 8px 12px;border-radius:18px;background:#fff2;animation:land .5s ease-out backwards 1s}#win-g[hidden]{display:none}#win-g svg{flex:none;width:58px;height:58px}#win-g span{font-size:17px;line-height:1.25;text-align:left}#win-g b{display:block;font-size:19px;color:#ffd257}#win:has(#win-g:not([hidden])) .show{width:min(70vw,28dvh);margin:14px 0}@media(max-height:700px){#win:has(#win-g:not([hidden])):has(#win-l li) .show{display:none}}@media(max-height:480px){#win:has(#win-g:not([hidden])){overflow-y:auto;padding-top:12px;padding-bottom:12px;.show{display:none}#win-g{margin:8px 0;padding-block:4px}}}#win-go{width:min(100%,300px);min-height:60px;border-radius:30px;font-size:22px;background:var(--go);color:#fff;margin:auto 0 0}#win-r{display:flex;gap:8px;width:min(100%,300px);margin-top:10px}#win-r[hidden]{display:none}#win-r button{flex:1 1 auto;padding-inline:10px;border-radius:26px;background:#fff2;color:#fff}#win-b{color:#ffd257;font-weight:800;min-height:1.4em;margin-top:12px!important}
 #win-l{list-style:none;width:min(100%,340px);margin:4px 0 12px;padding:0}#win-l:empty{display:none}#win-l li{display:flex;gap:10px;margin:4px 0;padding:4px 14px;border-radius:12px;background:#fff2;font-size:17px;font-weight:800;text-align:left}#win-l i{min-width:20px;font-style:normal;color:#ffd257}#win-l span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#win-l .me{background:#fff;color:#4a2f2a}#win-l .me i{color:inherit}#win:has(#win-l li) .show{width:min(70vw,26dvh);margin:14px 0}#win #conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}#conf i{position:absolute;left:0;top:0;width:10px;height:15px;border-radius:3px;opacity:0}
+@media (max-height:600px){#win h2{font-size:36px}#win .show{width:min(58vw,30dvh);margin:14px 0}#win p{font-size:18px}}
 @keyframes fade{from{opacity:0}}@keyframes spin{to{transform:rotate(1turn)}}@keyframes toot{from{transform:rotate(-3deg) scale(1.02,.97)}to{transform:rotate(3deg) scale(.98,1.03)}}
 #msg{text-wrap:balance;min-height:44px;margin:10px 0;text-align:center;display:grid;place-items:center}
 .help{margin-top:auto;display:flex;justify-content:center;gap:clamp(6px,4vw,26px);min-height:92px}
@@ -224,7 +226,7 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <button class="wide" id="clear">Start this level over</button>
 <h3>How to play</h3><ul><li>Put one crow in every color, row and column. Crows can't touch, even at corners.</li><li>Tap a square to rule it out with an X. Tap again to remove the X.</li><li>Undo X takes back your last X marks. Crows stay.</li><li>Swipe to mark many squares.</li><li>Double-tap a square to place a crow. A wrong crow costs one corn, and the game shows you why it was wrong.</li></ul>
 <h3>Helpers</h3><ul><li><b>Hint</b> shows your next step and why. Win a level with no mistakes to earn one.</li><li><b>Crow</b> places a crow for you. Solve 10 new levels to earn one, or win some in the weekly challenge.</li><li><b>Assist</b> puts an X on every square your crows rule out. It lasts for one puzzle. Solve 5 new levels to earn one. It's free for your first 10 levels, and it isn't in the daily puzzle or Golden Corn.</li></ul>
-<h3>Daily puzzle</h3><ul><li>A new puzzle every day. Monday is small, Sunday is big.</li><li>Solve it 7 days in a row to earn 3 hints.</li><li>The streak saver lets you miss one day a week. Miss two days in a row, and your streak starts over.</li><li>You can start over, but your score, mistakes and time carry on. That keeps it fair for everyone.</li><li>Tap <b>Share my daily</b> to send your result to a friend. It doesn't give the puzzle away.</li></ul>
+<h3>Daily puzzle</h3><ul><li>A new puzzle every day. Monday is small, Sunday is big.</li><li>Solve it 7 days in a row to earn 3 hints.</li><li>The streak saver lets you miss one day a week. Miss two days in a row, and your streak starts over.</li><li>You can start over, but your score, mistakes and time carry on. That keeps it fair for everyone.</li><li>Tap <b>Share my daily</b> to send your result to a friend. It doesn't give the puzzle away.</li><li>Tap <b>Missed dailies</b> to play one from the last 30 days. Those are just for fun: no points, no prizes, and your streak stays the same.</li></ul>
 <h3>Holiday puzzles</h3><ul><li>5 special puzzles, 6 times a year. A holiday button shows up next to Settings.</li><li>Solve 3 to win an outfit for your crows. Solve all 5 to win another.</li></ul>
 <h3>Golden Corn</h3><ul><li>Every 25 levels you solve open a harder puzzle with only one corn. One wrong crow ends it.</li><li>Win 3 hints and a golden corn. If you lose, nothing is lost. Try again as often as you like.</li><li>It gives no points. Family scores show how many each player won.</li></ul>
 <h3>Badges</h3><ul><li>Every 50 levels you solve bring a new badge. No two are the same.</li><li>There are 6 special ones too. See them all in <b>My stats</b>.</li></ul>
@@ -240,7 +242,8 @@ dialog:not(#win){zoom:1.3;max-height:64dvh}
 <p id="kin-t" role="status"></p><div class="foot"><button id="kin-more">Join another family</button><button id="kin-leave"></button><button id="kin-swap"></button></div><button class="end" id="kin-close">Close</button></dialog>
 <dialog id="inst" class="tap" aria-labelledby="inst-h"><img src="icons/icon-192.png" alt=""><h2 id="inst-h"></h2><p id="inst-p"></p><button class="close" id="inst-go"></button><ol id="inst-l"></ol><p id="inst-n"></p><p id="inst-t" role="status"></p><button class="end" id="inst-no">Close</button></dialog>
 <dialog id="news" aria-labelledby="news-h"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#crow"/></svg><h2 id="news-h"></h2><ul id="news-l"></ul><p id="news-p"></p><button class="close" id="news-go"></button><button class="wide" id="news-no" style="text-align:center;margin:10px 0 0">Later</button></dialog>
-<dialog id="day" class="tap" aria-labelledby="day-h"><h2 id="day-h">Daily puzzle</h2><p id="day-d"></p><p id="day-n"></p><ul id="week"></ul><p id="day-t"></p><p id="day-s"></p><button class="close" id="day-go"></button><button id="day-top"></button><button id="day-share"></button><button id="day-back">Back to levels</button><button class="end" id="day-close">Close</button></dialog>
+<dialog id="day" class="tap" aria-labelledby="day-h"><h2 id="day-h">Daily puzzle</h2><p id="day-d"></p><p id="day-n"></p><ul id="week"></ul><p id="day-t"></p><p id="day-s"></p><button class="close" id="day-go"></button><button id="day-top"></button><button id="day-share"></button><button id="day-late">Missed dailies</button><button id="day-back">Back to levels</button><button class="end" id="day-close">Close</button></dialog>
+<dialog id="late" class="tap" aria-labelledby="late-h"><h2 id="late-h">Missed dailies</h2><p id="late-t"></p><p id="late-s">Just for fun: no points and no prizes. Your streak stays the same.</p><div id="late-l"></div><div class="foot"><button id="late-back">Back to levels</button><button class="end" id="late-close">Close</button></div></dialog>
 <dialog id="top" class="tap" aria-labelledby="top-h"><h2 id="top-h">Family scores</h2><div id="top-k"><button data-k="today">Today</button><button data-k="week">This week</button><button data-k="all">All time</button></div><p id="top-n"></p><p id="top-p"></p><p id="top-c"></p><ol id="top-l"></ol><p id="top-w"></p><p id="top-t" role="status"></p><button class="end" id="top-close">Close</button></dialog>
 <dialog id="cheer" class="tap" aria-labelledby="cheer-h"><h2 id="cheer-h"></h2><p>Just for fun. Pick one to send.</p><div id="cheer-k"><button data-c="caw"><svg aria-hidden="true"><use href="#crow"/></svg>Caw</button><button data-c="corn"><svg aria-hidden="true"><use href="#corn-i"/></svg>Corn</button><button data-c="feather"><svg aria-hidden="true"><use href="#feather"/></svg>Feather</button></div><p id="cheer-t" role="status"></p><p id="cheer-n"></p><button class="end" id="cheer-close">Close</button></dialog>
 <dialog id="cheers" aria-labelledby="cheers-h"><div id="cheers-i"></div><h2 id="cheers-h">Cheers for you!</h2><ul id="cheers-l"></ul><button class="close" id="cheers-ok">Thank you!</button></dialog>
@@ -308,7 +311,7 @@ const STEPS=[
   {t:'Your turn! Place the last 2 crows. Stuck? Tap Hint.',free:true}];
 let les=null,home=null; // les: current step number. home: the real game, set aside during the lesson
 const guide=()=>les===null||won||STEPS[les].free?null:STEPS[les];
-function learn(){if(les===null)home=st;les=0;st={...home,lv:-1,g:null,day:null,hol:null,gc:null};load(-1);say(STEPS[0].t)}
+function learn(){if(les===null)home=st;les=0;st={...home,lv:-1,g:null,day:null,hol:null,gc:null,late:null};load(-1);say(STEPS[0].t)}
 function leave(){st={...home,...opts(),taught:true};les=home=null;load(st.lv,true)}
 function advance(){const q=guide();if(!q||!(q.go||(q.xs?q.xs.every(i=>st.g[i]===1):st.g[q.crow]===2)))return;les++;say(STEPS[les].t);draw()}
 function hand(q){$('board').querySelector('.hand')?.remove();if(!q||q.go)return;
@@ -319,7 +322,7 @@ function hand(q){$('board').querySelector('.hand')?.remove();if(!q||q.go)return;
 // ms is the time spent on the board. had holds the crows found before a daily or holiday puzzle was started over.
 // set is the version of the level boards that the saved board belongs to.
 // me is the family player, q holds results the score server has not seen yet.
-const blank=()=>({lv:0,done:[],aid:false,aids:3,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2,sound:true,buzz:true,owls:true,owl:{left:1,last:''},feathers:[],visits:{},day:null,streak:{last:0,n:0},hol:null,hols:{},fits:[],wins:[],gc:null,gold:[],clean:[],best:0,goldb:null,hat:null,neck:null,ms:0,had:[],set:2,oops:null,told:null,me:null,q:[]});
+const blank=()=>({lv:0,done:[],aid:false,aids:3,g:null,lives:true,corn:3,miss:0,run:0,score:0,hints:5,helps:2,sound:true,buzz:true,owls:true,owl:{left:1,last:''},feathers:[],visits:{},day:null,streak:{last:0,n:0},hol:null,hols:{},fits:[],wins:[],gc:null,gold:[],clean:[],best:0,goldb:null,late:null,lateb:null,days:[],hat:null,neck:null,ms:0,had:[],set:2,oops:null,told:null,me:null,q:[]});
 let st=blank(),info,sol,undo=[],won=false,cells=[],tip=null,last=null,nope=null; // nope: why the last wrong crow was wrong, until the next tap
 let wrote=null;
 const save=()=>{const s=JSON.stringify(home?{...home,...opts()}:st);try{localStorage.setItem(KEY,s);wrote=s}catch{}};
@@ -426,7 +429,7 @@ function feather(){const r=owl.el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+
 document.addEventListener('pointerdown',e=>{quiet=performance.now();if(!owl||owl.got||e.target.closest?.('button,#board,dialog'))return;
   const r=owl.el.getBoundingClientRect(),d=20;if(e.clientX>r.x-d&&e.clientX<r.right+d&&e.clientY>r.y-d&&e.clientY<r.bottom+d)feather()});
 document.addEventListener('keydown',()=>quiet=performance.now());
-setInterval(()=>{const now=performance.now(),idle=now-quiet;if(!st.owls||st.owl.left>0||owl||idle<1500||idle>20000||now-since<12000||guide()||les!==null||golden()||stuck()||party||drag||document.hidden||!birds().length||document.querySelector('dialog[open]'))return;
+setInterval(()=>{const now=performance.now(),idle=now-quiet;if(!st.owls||st.owl.left>0||owl||idle<1500||idle>20000||now-since<12000||guide()||les!==null||golden()||st.late||stuck()||party||drag||document.hidden||!birds().length||document.querySelector('dialog[open]'))return;
   const seen=!calm.matches&&document.querySelector('.hill').getBoundingClientRect().bottom<=innerHeight+4,c=seen?bag():st.sound?['hoot']:[];if(c.length)surprise(c[Math.random()*c.length|0])},1000);
 let sulk;const sad=()=>{clearTimeout(sulk);birds().forEach(b=>b.classList.add('sad'));sulk=setTimeout(()=>cells.forEach(b=>b.classList.remove('sad')),1200)};
 function confetti(){$('conf').replaceChildren();if(calm.matches)return;const w=innerWidth,h=innerHeight;
@@ -471,7 +474,7 @@ document.addEventListener('pointerup',()=>{if(st.sound)try{ac??=new AudioContext
 const unit=k=>{const n=info.n;return k<n?'Row '+(k+1):k<2*n?'Column '+(k-n+1):FIELDS[k-2*n][0].replace(/^./,c=>c.toUpperCase())};
 $('win').addEventListener('close',()=>$('conf').replaceChildren());
 let party; // timer that opens the win screen
-function load(lv,keep){shoo();since=performance.now();let more=false;if(!keep&&(won||lv!==st.lv))st.aid=false;st.lv=lv;const daily=st.day!=null,hol=st.hol,gc=golden(),[map,free,pay]=(daily?DAILY[st.day%DAILY.length]:hol?holMap(hol):gc?GOLD[st.gc]:LEVELS[lv]??LESSON).split('.');info=makeInfo([...map].map(Number));sol=new Set(logic(info).map(x=>x[0]));const n=info.n;
+function load(lv,keep){shoo();since=performance.now();let more=false;if(!keep&&(won||lv!==st.lv))st.aid=false;st.lv=lv;const daily=st.day!=null,late=st.late,hol=st.hol,gc=golden(),[map,free,pay]=(daily||late?DAILY[(late||st.day)%DAILY.length]:hol?holMap(hol):gc?GOLD[st.gc]:LEVELS[lv]??LESSON).split('.');info=makeInfo([...map].map(Number));sol=new Set(logic(info).map(x=>x[0]));const n=info.n;
   if(!keep||!Array.isArray(st.g)||st.g.length!==n*n){
     // Daily and holiday scores count once, so starting over must not wipe mistakes or time, or pay twice for the same crow
     more=!keep&&!won&&(daily||!!hol)&&Array.isArray(st.g)&&st.g.some(v=>v>1);
@@ -480,7 +483,7 @@ function load(lv,keep){shoo();since=performance.now();let more=false;if(!keep&&(
     // Levels that got a free crow after people had solved them pay for it, so the same score is still possible
     if(pay){st.score=600;st.run=1}}
   st.g=st.g.map((v,i)=>v===2&&!sol.has(i)?1:v); // boards saved before corn could hold wrong crows
-  undo=[];playing=false;tip=last=nope=null;won=crows().length===n;$('title').textContent=lv<0?'Lesson':daily?'Daily puzzle':hol?`${event(hol.id).tag} ${hol.k+1}`:gc?'Golden Corn':'Level '+(lv+1);$('next').textContent=nextText();$('need').textContent=n;
+  undo=[];playing=false;tip=last=nope=null;won=crows().length===n;$('title').textContent=lv<0?'Lesson':daily?'Daily puzzle':late?'Missed daily':hol?`${event(hol.id).tag} ${hol.k+1}`:gc?'Golden Corn':'Level '+(lv+1);$('next').textContent=nextText();$('need').textContent=n;
   $('board').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;$('board').style.gap=n>6?'3px':'4px';
   $('board').innerHTML=info.r.map((f,i)=>`<button data-i="${i}" style="--c:${FIELDS[f][1]}"></button>`).join('');
   cells=[...$('board').children];if(ticks)$('board').append(cover.box);
@@ -496,7 +499,7 @@ function why(i){const{n,u,r,hits}=info,c=crows(),pair=k=>({t:`Two crows ${k<n?'i
 // The screen for a lost board. st.oops is the last wrong crow; boards lost before version 22 don't have it.
 function fell(){const gc=golden(),i=st.oops,w=st.g[i]===3?why(i):null;
   $('out-h').textContent=gc?'The golden corn is gone!':'Out of corn';$('out-w').textContent=w?w.t:'';$('out-lv').hidden=!gc;
-  $('out-p').textContent=gc?'You lost nothing. Try again as often as you like.':st.day!=null||st.hol?'Your score, mistakes and time carry on.':'Give this level another go.';
+  $('out-p').textContent=gc?'You lost nothing. Try again as often as you like.':st.day!=null||st.hol?'Your score, mistakes and time carry on.':st.late?'This one is just for fun. Try again as often as you like.':'Give this level another go.';
   $('out-a').hidden=st.aid||!canAid();$('out-tip').hidden=gc||!$('out-a').hidden;
   $('out-m').style.gridTemplateColumns=`repeat(${info.n},minmax(0,1fr))`;
   $('out-m').innerHTML=w?info.r.map((f,j)=>`<i style="--c:${FIELDS[f][1]}"${w.lit.includes(j)?' class="lit"':''}>${j===i?icon('bad'):st.g[j]===2?BIRD:''}</i>`).join(''):'';
@@ -504,20 +507,37 @@ function fell(){const gc=golden(),i=st.oops,w=st.g[i]===3?why(i):null;
 // Daily puzzle. st.day is the day being played, or null in a normal level. The other board waits in st.level or st.daily.
 const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
 const board=()=>({g:st.g,corn:st.corn,miss:st.miss,run:st.run,score:st.score,ms:st.ms,had:st.had,aid:st.aid});
-const golden=()=>st.gc!=null,atLevel=()=>st.day==null&&!st.hol&&!golden();
-const nextText=()=>st.lv<0?home.day!=null?'Play the daily':home.hol||home.gc!=null?'Keep playing':'Play level '+(home.lv+1):atLevel()?'Next level':st.hol&&nextHol(st.hol)>=0?'Next puzzle':'Back to levels';
+const golden=()=>st.gc!=null,atLevel=()=>st.day==null&&!st.hol&&!golden()&&!st.late;
+const nextText=()=>st.lv<0?home.day!=null?'Play the daily':home.hol||home.gc!=null||home.late?'Keep playing':'Play level '+(home.lv+1):atLevel()?'Next level':st.hol&&nextHol(st.hol)>=0?'Next puzzle':st.late&&lateLeft().length?'More missed dailies':'Back to levels';
 // Sets the current board aside before another one opens
-function park(){if(st.day!=null)st.daily={day:st.day,board:board()};else if(st.hol)st.holb={...st.hol,board:board()};else if(golden())st.goldb={k:st.gc,board:board()};else st.level=board()}
+function park(){if(st.day!=null)st.daily={day:st.day,board:board()};else if(st.hol)st.holb={...st.hol,board:board()};else if(golden())st.goldb={k:st.gc,board:board()};else if(st.late)st.lateb={day:st.late,board:board()};else st.level=board()}
 // The streak saver forgives one missed day a week. st.streak.skips lists the missed days of this streak.
 const canMiss=d=>!(st.streak.skips?.at(-1)>d-7),missed=()=>st.streak.n>0&&st.streak.last===today()-2&&canMiss(today()-1);
 const streak=()=>st.streak.last>=today()-1||missed()?st.streak.n:0;
 function toDaily(){const t=today();if(st.day===t)return;park();
-  Object.assign(st,{g:null,ms:0,had:[],aid:false},st.daily?.day===t?st.daily.board:{},{day:t,hol:null,gc:null});load(st.lv,true)}
-function toLevel(){park();Object.assign(st,{g:null,ms:0,had:[],aid:false},st.level,{day:null,hol:null,gc:null});load(st.lv,true)}
+  Object.assign(st,{g:null,ms:0,had:[],aid:false},st.daily?.day===t?st.daily.board:{},{day:t,hol:null,gc:null,late:null});load(st.lv,true)}
+function toLevel(){park();Object.assign(st,{g:null,ms:0,had:[],aid:false},st.level,{day:null,hol:null,gc:null,late:null});load(st.lv,true)}
+// Missed dailies. st.late is the day being played, st.lateb the board that waits, and st.days lists the days that are solved, on time or later.
+// They are just for fun: nothing goes to the results, the streak, the stats or the prizes.
+const LATE=30;
+function solvedDays(){const g=real(),s=g.streak,did=new Set([...g.days,...g.clean.filter(p=>/^\d{5}$/.test(p)).map(Number)]);
+  for(let d=s.last,n=Math.min(s.n,LATE+1);n>0&&d>0;d--)if(!s.skips?.includes(d)){did.add(d);n--}
+  for(const d of[...g.q.filter(x=>x.kind==='day').map(x=>+x.puzzle),g.told?.day])did.add(d);return did}
+function lateLeft(){const did=solvedDays(),t=today();return Array.from({length:LATE},(_,k)=>t-1-k).filter(d=>!did.has(d)&&d!==st.day)}
+function solvedOne(d){if(!st.days.includes(d))st.days.push(d);st.days=st.days.filter(x=>x>today()-LATE-10)}
+function toLate(d){if(st.late===d){if(won)load(st.lv);return}park();
+  Object.assign(st,{g:null,ms:0,had:[],aid:false},st.lateb?.day===d?st.lateb.board:{},{day:null,hol:null,gc:null,late:d});load(st.lv,true)}
+function showLate(){const t=today(),left=lateLeft(),half=won?0:st.late||(st.lateb?.board.g?.some(v=>v===1||v===3)||st.lateb?.board.g?.some((v,i)=>v===2&&i!==+DAILY[st.lateb.day%DAILY.length].split('.')[1])?st.lateb.day:0);
+  $('late-t').textContent=left.length?'Pick a day from the last 30 days.':'You solved them all. Nice work!';
+  $('late-l').innerHTML=Array.from({length:LATE},(_,k)=>{const d=t-1-k,on=!left.includes(d),[m,n]=new Date(d*864e5).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).split(' ');
+    return`<button data-d="${d}" class="${on?'on':d===half?'now':''}" aria-label="${date(d)}${on?d===st.day?', playing now':', solved':d===half?', started':''}"${on?' disabled':''}><small>${m}</small>${n}</button>`}).join('');
+  $('late-back').hidden=atLevel();if(!$('late').open)$('late').showModal();$('late').scrollTop=0}
 // A puzzle left half done just before midnight can still be finished. Otherwise a new day brings the new puzzle.
 function newDay(){if(st.streak.last>today()+1)st.streak={last:0,n:0}; // the phone's clock was wrong
+  if(les===null&&st.late&&(st.late>=today()||st.late<today()-LATE-1))toLevel(); // too old now. One day extra to finish it
   if(les===null&&st.day!=null&&(st.day>today()+1||st.day<today()&&(won||st.day<today()-1||!st.g.some(v=>v===1||v===3)&&!st.score)))toDaily();else draw();
   if($('day').open){$('day').close();showDay()}
+  if($('late').open)showLate();
   if($('hol').open){$('hol').close();if(season())showHol()}
   if($('top').open)loadTop()}
 document.addEventListener('visibilitychange',()=>{if(!mine())return document.hidden||location.reload();if(document.hidden)save();else{newDay();sent='';touched=false}sync()});
@@ -565,7 +585,7 @@ const nextHol=h=>[1,2,3,4,5].map(j=>((h.k??-1)+j)%5).find(k=>!solvedHol(h).inclu
 function holMap({id,y,k}){let g=[...HOLIDAY[EVENTS.indexOf(event(id))*5+k]];const n=Math.sqrt(g.length);for(let q=y%4;q--;)g=g.map((_,i)=>g[(n-1-i%n)*n+(i/n|0)]);return g.join('')}
 const sameHol=(a,b)=>a&&b&&a.id===b.id&&a.y===b.y&&a.k===b.k;
 function toHol(h){if(sameHol(st.hol,h)){if(won)load(st.lv);return}
-  park();Object.assign(st,{g:null,ms:0,had:[],aid:false},sameHol(st.holb,h)&&!solvedHol(h).includes(h.k)?st.holb.board:{},{day:null,hol:h,gc:null});load(st.lv,true)}
+  park();Object.assign(st,{g:null,ms:0,had:[],aid:false},sameHol(st.holb,h)&&!solvedHol(h).includes(h.k)?st.holb.board:{},{day:null,hol:h,gc:null,late:null});load(st.lv,true)}
 // Golden Corn: every 25 solved levels open one harder puzzle, played with a single corn. st.gc is the one being
 // played (0 to 79), st.gold the ones won. st.offered counts the offers, so each one shows up once.
 const EVERY=25,earned=g=>Math.floor(g.done.length/EVERY),goldNow=()=>GOLD.findIndex((_,k)=>k<earned(st)&&!st.gold.includes(k)),goldDue=()=>won&&earned(st)>st.offered&&goldNow()>=0;
@@ -609,7 +629,7 @@ function drawShelf(g){const own=owned(g),all=LEVELS.length/STEP,left=STEP-g.done
 function newBadges(){const b=les===null?owned(st).filter(x=>!st.badged.includes(x)):[],e=$('win-g');e.hidden=!b.length;st.badged.push(...b);
   e.innerHTML=b.length?b.slice(0,2).map(x=>badgeSvg(x)).join('')+`<span><b>${b.length>1?b.length+' new badges':'New badge'}</b>${b.map(x=>badgeName(x).replaceAll(' ','\u00a0')).join(', ')}</span>`:''}
 function toGold(k){if(st.gc===k){if(won)load(st.lv);return}
-  park();Object.assign(st,{g:null,ms:0,had:[],aid:false},st.goldb?.k===k&&st.goldb.board.corn>0?st.goldb.board:{},{day:null,hol:null,gc:k});load(st.lv,true)}
+  park();Object.assign(st,{g:null,ms:0,had:[],aid:false},st.goldb?.k===k&&st.goldb.board.corn>0?st.goldb.board:{},{day:null,hol:null,gc:k,late:null});load(st.lv,true)}
 let offering=false;
 function showGold(offer=false){offering=offer;const k=goldNow(),n=st.gold.length,left=EVERY-st.done.length%EVERY,on=golden()&&!won;if(offer){st.offered=earned(st);save();$('win').close()}
   $('gold-p').textContent=k>=0?'You get one golden corn. One wrong crow ends it, but you can try again as often as you like. Win 3 hints and a golden corn.'
@@ -654,6 +674,10 @@ $('day-back').onclick=()=>{$('day').close();toLevel()};
 $('day-top').onclick=()=>{$('day').close();showTop()};
 $('day-share').onclick=()=>shareDay($('day-share'),today());
 $('day-close').onclick=()=>shut('day');
+$('day-late').onclick=()=>{$('day').close();showLate()};
+$('late-l').onclick=e=>{const b=e.target.closest('button');if(b){$('late').close();toLate(+b.dataset.d)}};
+$('late-back').onclick=()=>{$('late').close();toLevel()};
+$('late-close').onclick=()=>shut('late');
 function draw(){badge();const fresh=st.streak.last<today(),s=season();$('fun').hidden=les!==null;$('fun').querySelector('use').setAttribute('href',s?'#e-'+s.e.id:'#hat-i');$('fun').setAttribute('aria-label',s?s.e.name+' puzzles':'Crow outfits');$('fun').classList.toggle('new',!!s&&st.seen!==s.e.id+s.y);document.body.dataset.hol=golden()?'gold':st.hol?.id||'';$('daily').hidden=les!==null;$('daily').classList.toggle('new',fresh);$('daily').setAttribute('aria-label','Daily puzzle'+(fresh?', not solved yet':', solved'));const q=guide(),show=tip||nope||q,c=crows(),blocked=new Set(c.flatMap(i=>info.hits[i]));
   cells.forEach((b,i)=>{const v=st.g[i],x=tip?.xs.includes(i),ghost=!v&&(x||st.aid&&les===null&&blocked.has(i));
     const cl=(v===2?'k':v===3?'w':tip?.crow===i?'k f':v===1?'s':ghost?'s f':'')+(show?.lit?.includes(i)?' lit':'');
@@ -661,7 +685,7 @@ function draw(){badge();const fresh=st.streak.last<today(),s=season();$('fun').h
     b.setAttribute('aria-label',`Row ${(i/info.n|0)+1}, column ${i%info.n+1}, ${FIELDS[info.r[i]][0]}, ${v===2?'crow':v===3?'wrong crow':v===1||ghost?'X':'empty'}`)});
   $('board').className=won?'won':show?.lit?'tip':'';
   $('have').textContent=c.length;$('count').setAttribute('aria-label',`${c.length} of ${info.n} crows placed`);
-  $('score').textContent=st.score;const gc=golden(),ears=gc?1:3;$('points').hidden=gc;$('one').hidden=!gc;$('one').textContent=`Puzzle ${st.gc+1}, one corn`;$('corn').hidden=!limited();$('corn').setAttribute('aria-label',gc?`${st.corn} golden corn left`:`${st.corn} of 3 corn left`);
+  $('score').textContent=st.score;const gc=golden(),ears=gc?1:3;$('points').hidden=gc||!!st.late;$('one').hidden=!$('points').hidden;$('one').textContent=gc?`Puzzle ${st.gc+1}, one corn`:st.late?date(st.late)+', just for fun':'';$('corn').hidden=!limited();$('corn').setAttribute('aria-label',gc?`${st.corn} golden corn left`:`${st.corn} of 3 corn left`);
   if($('corn').children.length!==ears)$('corn').innerHTML=icon(gc?'gold-i':'corn-i').repeat(ears);
   [...$('corn').children].forEach((s,i)=>s.classList.toggle('lost',i>=st.corn));
   for(const[id,n]of[['hint',st.hints],['helper',st.helps]]){$(id).querySelector('b').textContent=n;$(id).className=n?'':'none'}
@@ -673,28 +697,30 @@ function draw(){badge();const fresh=st.streak.last<today(),s=season();$('fun').h
 const push=()=>{undo.push(st.g.slice());if(undo.length>200)undo.shift()};
 const limited=()=>les===null&&(st.lives||golden()); // the golden corn counts even when Corn is off
 // Assist puts an X on squares that crows rule out. One Assist lasts for one puzzle, and levels are free at first.
-const canAid=()=>st.day==null&&!golden(),freeAid=()=>atLevel()&&st.done.length<10;
+const canAid=()=>st.day==null&&!golden()&&!st.late,freeAid=()=>atLevel()&&st.done.length<10;
 const stuck=()=>won||tip||st.corn<1;
 // Only crows the player finds score points. Each one in a row is worth 80 more.
 function place(i,own){const bad=!sol.has(i),old=own&&st.had?.includes(i);if(old)own=false;let pts=0;
   if(bad){st.g[i]=3;st.oops=i;st.miss++;st.run=0;if(limited()){st.corn--;move($('corn').children[st.corn],[{transform:'scale(1)',filter:'none',opacity:1},{transform:'scale(1.5) rotate(-12deg)',filter:'none',opacity:1,offset:.25},{transform:'translateY(46px) rotate(50deg)',filter:'none',opacity:0,offset:.75},{transform:'scale(.8)',opacity:0,offset:.76},{transform:'scale(.8)',opacity:.3}],900)}play('bad');
     nope=why(i);say(nope.t);
     if(st.corn<1)setTimeout(()=>{if(st.corn<1&&!$('out').open){fell();play('out')}},1100)}
-  else{st.g[i]=2;play('crow',own?st.run:0);if(own){pts=600+80*st.run++;if(golden())pts=0;st.score+=pts}
+  else{st.g[i]=2;play('crow',own?st.run:0);if(own){pts=600+80*st.run++;if(golden()||st.late)pts=0;st.score+=pts}
     if(crows().length===info.n)win();
     else say(own?`${['Good','Nice','Lovely','Great','Perfect','Excellent','Amazing','Unbelievable'][Math.min(st.run,8)-1]}!${pts?' +'+pts:''}`:old?'Right! No new points for this one.':'One crow placed for you.')}
   draw();save();if(bad){sad();move($('board'),[0,-7,7,-5,5,0].map(x=>({transform:`translateX(${x}px)`})),380)}else{burst(i,pts?'+'+pts:'');move($('count').querySelector('svg'),[{transform:'none'},{transform:'scale(1.4)'},{transform:'none'}],350);
     const n=info.n;birds().forEach(b=>{const j=+b.dataset.i;if(j!==i){const x=i%n-j%n,y=(i/n|0)-(j/n|0),d=Math.hypot(x,y);look(b,x/d*5,y/d*5)}})}advance()}
 const following=(g=st)=>{let i=g.lv;do i=(i+1)%LEVELS.length;while(g.done.includes(i)&&i!==g.lv);return i===g.lv?(i+1)%LEVELS.length:i};
 // Lets the crows hop first, then opens the win screen
-function celebrate(title,text,got=[]){newBadges();$('next').textContent=nextText();$('win-h').textContent=title;$('win-t').textContent=text;$('win-b').textContent='';$('win-l').replaceChildren();$('win-r').hidden=st.day==null;$('win-b').hidden=$('win-top').hidden=st.day==null||!joined();$('win-share').textContent=joined()?'Share':'Share my daily';$('win-s').textContent=les===null&&!golden()?'Score '+st.score:'';
+function celebrate(title,text,got=[]){newBadges();$('next').textContent=nextText();$('win-h').textContent=title;$('win-t').textContent=text;$('win-b').textContent='';$('win-l').replaceChildren();$('win-r').hidden=st.day==null;$('win-b').hidden=$('win-top').hidden=st.day==null||!joined();$('win-share').textContent=joined()?'Share':'Share my daily';$('win-s').textContent=les===null&&!golden()&&!st.late?'Score '+st.score:'';
   $('got').innerHTML=got.map(g=>/^\d/.test(g)?`<span>${icon(/hint/.test(g)?'bulb':/Assist/.test(g)?'aid-i':'crow')}+${g}</span>`:`<span>${g==='Golden corn'?icon('gold-i'):''}${g}</span>`).join('');$('win-go').textContent=les===null&&atLevel()?'Level '+(following()+1):$('next').textContent;
   party=setTimeout(()=>{party=0;if(!won||document.querySelector('dialog[open]'))return;$('win').showModal();confetti();play('win')},1300)}
 function win(){won=true;const got=[];if(les!==null){celebrate('You did it!','You know every rule! In a real level, a wrong crow costs 1 of your 3 corn.');return say('You know every rule! In a real level, a wrong crow costs 1 of your 3 corn.')}
   if(golden()){const first=!st.gold.includes(st.gc);if(first){st.gold.push(st.gc);st.hints+=3;got.push('3 hints','Golden corn')}setTimeout(sync);
     celebrate('Golden corn!',first?`You kept it safe! That makes ${st.gold.length}.`:'You kept it safe!',got);return say(`Golden Corn won!${first?' You earned 3 hints.':''}`)}
+  if(st.late){solvedOne(st.late);setTimeout(sync);const left=lateLeft().length;
+    celebrate('You caught up!',`The daily from ${date(st.late)} is solved. ${left?'Just for fun, so your score and streak stay the same.':'That was the last one you missed!'}`);return say('Missed daily solved!')}
   st.owl.left=Math.min(st.owl.left,3)-1;shoo();record();
-  if(st.day!=null){brag=st.day;const first=solvedDay();if(first)st.told={day:st.day,score:st.score,miss:st.miss,ms:st.ms};const n=streak(),how=st.miss?`Solved with ${st.miss} mistake${st.miss>1?'s':''}.`:'No mistakes.';
+  if(st.day!=null){solvedOne(st.day);brag=st.day;const first=solvedDay();if(first)st.told={day:st.day,score:st.score,miss:st.miss,ms:st.ms};const n=streak(),how=st.miss?`Solved with ${st.miss} mistake${st.miss>1?'s':''}.`:'No mistakes.';
     if(first&&!st.miss){st.hints++;got.push('1 hint')}
     if(first&&n&&n%7===0){st.hints+=3;got.push('3 hints')}
     celebrate(n>1?`${n} days in a row!`:'Daily solved!',first?`${st.streak.skips?.at(-1)===st.day-1?'Your streak is saved! ':''}${how} ${goal(n)}`:how,got);
@@ -791,7 +817,7 @@ function drawStats(){const g=real(),now=streak(),tile=(i,n,t,x)=>`<div>${icon(i)
 $('mine').onclick=()=>{$('set').close();drawStats();$('stats').showModal()};
 $('stats-close').onclick=()=>shut('stats');
 $('golds').onclick=()=>{$('set').close();showGold()};
-$('next').onclick=$('win-go').onclick=()=>{if(les!==null)leave();else if(atLevel())onward();else if(st.hol&&nextHol(st.hol)>=0)toHol({...st.hol,k:nextHol(st.hol)});else{toLevel();if(won)onward()}};
+$('next').onclick=$('win-go').onclick=()=>{if(les!==null)leave();else if(atLevel())onward();else if(st.hol&&nextHol(st.hol)>=0)toHol({...st.hol,k:nextHol(st.hol)});else if(st.late&&lateLeft().length){$('win').close();showLate()}else{toLevel();if(won)onward()}};
 const PAGE=100;$('lv-pg').innerHTML=Array.from({length:Math.ceil(LEVELS.length/PAGE)},(_,p)=>`<option value="${p}">${p*PAGE+1}–${Math.min((p+1)*PAGE,LEVELS.length)}</option>`).join('');
 function levels(p){const a=p*PAGE,done=new Set(st.done);$('lv-pg').value=p;$('lv-back').disabled=!p;$('lv-more').disabled=a+PAGE>=LEVELS.length;$('dlg').scrollTop=0;
   $('levels').innerHTML=LEVELS.slice(a,a+PAGE).map((_,k)=>{const i=a+k,d=done.has(i);return`<button data-l="${i}" aria-label="Level ${i+1}${d?', solved':''}" class="${d?'done':''} ${i===st.lv&&atLevel()?'now':''}">${i+1}</button>`}).join('')}
@@ -853,14 +879,14 @@ async function whatsNew(){const g=real(),is=g.done.length||g.me,d=await readNews
   try{if(localStorage.getItem(NEWS)===d.v)return;if(!is||!d.items.length)return localStorage.setItem(NEWS,d.v)}catch{return}
   news1={ready:false,...d};showNews()}
 function adopt(g,s){if(!s)return;count(g);const join=(a,b)=>[...a,...(b||[]).filter(x=>!a.includes(x))],here=g.done.includes(g.lv),had=earned(g),knew=owned(g);
-  g.done=join(g.done,s.done);g.fits=join(g.fits,s.fits);g.wins=join(g.wins,s.wins);g.gold=join(g.gold,s.gold);g.clean=join(g.clean,s.clean);g.feathers=join(g.feathers,s.feathers);g.offered+=earned(g)-had; // another device already offered those
+  g.done=join(g.done,s.done);g.fits=join(g.fits,s.fits);g.wins=join(g.wins,s.wins);g.gold=join(g.gold,s.gold);g.clean=join(g.clean,s.clean);g.feathers=join(g.feathers,s.feathers);g.days=join(g.days,s.days);g.offered+=earned(g)-had; // another device already offered those
   for(const k in s.hols)g.hols[k]=join(g.hols[k]||[],s.hols[k]);
   if(s.streak&&(s.streak.last>g.streak.last||s.streak.last===g.streak.last&&s.streak.n>g.streak.n))g.streak=s.streak;g.best=Math.max(g.best,g.streak.n,s.best||0);g.badged=[...new Set([...g.badged||[],...owned(g).filter(b=>!knew.includes(b))])]; // no popups for what came from another device
   for(const d in s.tally)g.tally[d]=s.tally[d].map((n,i)=>Math.max(n,g.tally[d]?.[i]??0));
   for(const d in s.aided)g.aided[d]=s.aided[d].map((n,i)=>Math.max(n,g.aided[d]?.[i]??0));counted(g);
   for(const d in s.visits)g.visits[d]=[Math.max(s.visits[d][0],g.visits[d]?.[0]??0)];
   // Another device solved this level: go on to the next one, unless someone is busy with it
-  if(!here&&g.done.includes(g.lv)&&!(g===st&&(touched||won||st.corn<1))){const lv=following(g);if(g.day==null&&!g.hol&&g.gc==null){g.g=null;g.ms=0;g.had=[];g.aid=false;if(g===st)return load(lv,true)}else delete g.level;g.lv=lv}
+  if(!here&&g.done.includes(g.lv)&&!(g===st&&(touched||won||st.corn<1))){const lv=following(g);if(g.day==null&&!g.hol&&g.gc==null&&!g.late){g.g=null;g.ms=0;g.had=[];g.aid=false;if(g===st)return load(lv,true)}else delete g.level;g.lv=lv}
   if(g===st)draw()}
 async function sync(){const g=real(),me=g.me;if(!me||me.off||navigator.onLine===false||!mine())return badge();if(busy){again=true;return}
   count(g);const{me:_,q,pend,...copy}=g,part=q.slice(0,100),want=me.want,now=today()+JSON.stringify(copy);if(!part.length&&now===sent)return brag!=null?boast():$('top').open||document.hidden||peek();busy=true;again=false;let ok=false;
@@ -1074,7 +1100,7 @@ $('get').onclick=()=>{$('set').close();showInst()};
 function firstVisit(){if(!offer())return;try{if(localStorage.getItem('crow-acres-install'))return;localStorage.setItem('crow-acres-install','1')}catch{return}showInst()}
 try{const s=JSON.parse(wrote=localStorage.getItem(KEY));if(s&&LEVELS[s.lv]&&Array.isArray(s.done))st={...st,helps:2+Math.floor(s.done.length/10),set:1,...s}}catch{}
 function resume(){delete st.auto;if(st.set!==2){if(st.lv>3){if(atLevel())st.g=null;delete st.level}st.set=2} // levels 5 and up got new boards: a half-done old one starts fresh
-  if(st.hol&&!event(st.hol.id))st.hol=null;if(golden()&&!GOLD[st.gc])st.gc=null;st.offered??=earned(st);seen(st);st.badged??=owned(st);wear();load(st.lv,true);newDay()}
+  if(st.hol&&!event(st.hol.id))st.hol=null;if(golden()&&!GOLD[st.gc])st.gc=null;if(!(Number.isInteger(st.late)&&st.late>0))st.late=null;if(!Array.isArray(st.days))st.days=[];st.offered??=earned(st);seen(st);st.badged??=owned(st);wear();load(st.lv,true);newDay()}
 const hot=window.claude?.hot,start=x=>{if(x?.st&&LEVELS[x.st.lv])st={...st,...x.st};resume();if(!st.taught&&!st.done.length&&!st.g.some(Boolean))learn();sync();firstVisit();whatsNew();showCheers()};
 hot?.snapshot?.(()=>({st:home||st}));
 hot?.ready?hot.ready(start):start(hot?.data);

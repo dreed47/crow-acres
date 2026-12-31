@@ -1,13 +1,23 @@
 {
-  "v": "42",
-  "date": "2026-12-30",
+  "v": "43",
+  "date": "2026-12-31",
   "items": [
-    "Send a caw, a corn or a feather to your family. Tap a name in Family scores",
-    "You can send 5 cheers a day, just for fun",
-    "Not your thing? Turn off Cheers in Settings",
-    "Crow AI has counted every caw. It would like more."
+    "Missed a daily? Play any from the last 30 days",
+    "Tap the daily button, then Missed dailies",
+    "They are just for fun: no points, and your streak stays the same",
+    "Crow AI kept every daily you missed. It is not upset. It just remembers."
   ],
   "past": [
+    {
+      "v": "42",
+      "date": "2026-12-30",
+      "items": [
+        "Send a caw, a corn or a feather to your family. Tap a name in Family scores",
+        "You can send 5 cheers a day, just for fun",
+        "Not your thing? Turn off Cheers in Settings",
+        "Crow AI has counted every caw. It would like more."
+      ]
+    },
     {
       "v": "41",
       "date": "2026-12-29",
@@ -49,16 +59,6 @@
       "date": "2026-12-27",
       "items": [
         "Small enhancements to game play"
-      ]
-    },
-    {
-      "v": "36",
-      "date": "2026-12-27",
-      "items": [
-        "Assist is now a helper you earn, so family scores stay fair. Find it next to Crow and Hint",
-        "You start with 3. One Assist lasts for a whole puzzle, and 5 new levels earn you another",
-        "New players get it free for their first 10 levels. After a loss, one is free too",
-        "The daily puzzle and Golden Corn have no Assist. Your old scores stay as they are"
       ]
     }
   ]

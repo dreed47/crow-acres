@@ -24,6 +24,7 @@ A short first lesson shows you how.
 ## Features
 
 - 2,000 levels that get harder, plus a daily puzzle and holiday puzzles
+- Missed dailies from the last 30 days, just for fun
 - Golden Corn: one-corn challenges
 - Hints and Crow helpers that you earn
 - A wrong crow shows you right away why it was wrong
