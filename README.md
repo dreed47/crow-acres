@@ -31,6 +31,7 @@ A short first lesson shows you how.
 - A Share button for your daily result, without spoilers
 - Family scores for today, this week and all time, with weekly prizes
 - Cheers: send a caw, a corn or a feather to someone in your family, up to 5 a day
+- Fill the barn: each family collects corn together every week, and a full barn gives a Hint to everyone who helped
 - Several separate families on one server
 - Badges, streaks, crow outfits, and an owl that visits now and then with a few tricks, with an owl book to fill
 - A What's new window with the latest updates

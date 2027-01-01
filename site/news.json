@@ -1,13 +1,23 @@
 {
-  "v": "43",
-  "date": "2026-12-31",
+  "v": "44",
+  "date": "2027-01-01",
   "items": [
-    "Missed a daily? Play any from the last 30 days",
-    "Tap the daily button, then Missed dailies",
-    "They are just for fun: no points, and your streak stays the same",
-    "Crow AI kept every daily you missed. It is not upset. It just remembers."
+    "Fill the barn with your family! Every new puzzle adds 1 corn",
+    "See your barn in Family scores",
+    "This week is for practice. From Jan 4, a full barn gives a Hint to everyone who helped",
+    "Crow AI offered to guard the corn. It has asked twice now."
   ],
   "past": [
+    {
+      "v": "43",
+      "date": "2026-12-31",
+      "items": [
+        "Missed a daily? Play any from the last 30 days",
+        "Tap the daily button, then Missed dailies",
+        "They are just for fun: no points, and your streak stays the same",
+        "Crow AI kept every daily you missed. It is not upset. It just remembers."
+      ]
+    },
     {
       "v": "42",
       "date": "2026-12-30",
@@ -52,13 +62,6 @@
       "date": "2026-12-27",
       "items": [
         "More levels start with a free crow"
-      ]
-    },
-    {
-      "v": "37",
-      "date": "2026-12-27",
-      "items": [
-        "Small enhancements to game play"
       ]
     }
   ]

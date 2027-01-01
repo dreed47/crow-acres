@@ -978,6 +978,136 @@ class Server(unittest.TestCase):
             db.execute('DELETE FROM player WHERE id=?', (ids['Zoe'],))
             self.assertEqual(db.execute('SELECT count(*) FROM cheer').fetchone()[0], 0)
 
+    # Fill the barn. Monday is the first week with a prize.
+    def corn(self, name, n, day, family=None, kind='level', first=0, received=0):
+        """Stores new puzzles on any day, without the server noticing."""
+        with scores.closing(scores.connect()) as db:
+            who, own = db.execute('SELECT id, family FROM player WHERE name=?', (name,)).fetchone()
+            for i in range(n):
+                db.execute('INSERT INTO result VALUES(?,?,?,100,0,9,?,?,?)', (who, kind, str(first + i), day, received, family or own))
+
+    def barn(self, code=A, day=scores.BARN_START):
+        self.at(day)
+        status, out = self.post('board', {'day': day}, code)
+        self.assertEqual(status, 200)
+        return out['barn']
+
+    def solve(self, code, day, *puzzles, now=None, **k):
+        """One phone sends new levels. The answer has the weeks with a full barn."""
+        self.at(now or day)
+        return self.post('sync', {'results': [self.result(puzzle=str(p), day=day, **k) for p in puzzles]}, code)[1]['filled']
+
+    def test_barn_counts_corn(self):
+        monday = scores.BARN_START
+        self.join('Dave', A)
+        self.assertIsNone(self.barn())  # not for a family of one
+        self.join('Zoe', B)
+        self.assertEqual(self.barn(), {'corn': 0, 'goal': 40, 'mine': 0, 'full': False, 'practice': False})
+        self.corn('Dave', 3, monday - 1, first=900)  # the week before
+        self.corn('Dave', 13, monday)  # 10 a day
+        self.corn('Dave', 2, monday + 6, first=50)
+        self.corn('Zoe', 4, monday + 2)
+        self.corn('Zoe', 1, monday + 7, first=80)
+        self.assertEqual(self.barn(), {'corn': 16, 'goal': 40, 'mine': 12, 'full': False, 'practice': False})
+        self.assertEqual(self.barn(B, monday + 7)['corn'], 1)  # starts again on Monday
+        self.assertEqual(self.solve(A, monday + 3, 0, 1, 2), [])  # solved before: no corn
+        self.assertEqual(self.barn()['corn'], 16)
+
+    def test_barn_goal(self):
+        monday = scores.BARN_START
+        for name, code in (('Dave', A), ('Zoe', B), ('Ann', C), ('Lurker', '3' * 12)):
+            self.join(name, code)
+        for name, day in (('Dave', monday - 14), ('Zoe', monday - 1), ('Ann', monday - 2), ('Lurker', monday - 15)):
+            self.corn(name, 2, day)
+        self.assertEqual(self.barn()['goal'], 60)
+        self.corn('Lurker', 2, monday - 3, first=70)  # late scores don't move the goal
+        self.assertEqual(self.barn()['goal'], 60)
+        self.corn('Dave', 1, monday + 2, first=90)
+        self.assertEqual(self.barn(day=monday + 7)['goal'], 80)
+
+    def test_barn_full(self):
+        monday = scores.BARN_START
+        for name, code in (('Dave', A), ('Zoe', B), ('Ann', C)):
+            self.join(name, code)
+        for day in range(3):
+            self.corn('Dave', 10, monday + day, first=100 * day)
+        self.corn('Zoe', 9, monday + 2)
+        self.assertEqual(self.solve(B, monday + 3), [])
+        self.assertFalse(self.barn()['full'])
+        self.assertEqual(self.solve(B, monday + 3, 700), [monday])
+        self.assertTrue(self.barn()['full'])
+        self.assertEqual(self.solve(A, monday + 3), [monday])  # everyone who helped
+        self.assertEqual(self.solve(C, monday + 3), [])
+        self.assertEqual(self.solve(C, monday + 4, 5), [monday])  # later in the week is fine too
+        self.assertEqual(self.solve(C, monday + 5, 6), [monday])  # once
+        self.assertEqual(self.solve(C, monday + 7, 7), [monday])
+
+    def test_barn_late_scores(self):
+        monday = scores.BARN_START
+        self.join('Dave', A)
+        self.join('Zoe', B)
+        for day in range(4):
+            self.corn('Dave', 10, monday + day, first=100 * day)
+        with scores.closing(scores.connect()) as db:
+            db.execute('DELETE FROM result WHERE puzzle=?', ('0',))
+        self.assertEqual(self.solve(B, monday + 6, 1, now=monday + 14), [])  # two weeks later is too late
+        with scores.closing(scores.connect()) as db:
+            db.execute("DELETE FROM result WHERE puzzle='1' AND player=(SELECT id FROM player WHERE name='Zoe')")
+        self.assertEqual(self.solve(B, monday + 6, 1, now=monday + 9), [monday])
+
+    def test_barn_practice_week(self):
+        monday = scores.BARN_START - 7
+        self.join('Dave', A)
+        self.join('Zoe', B)
+        for day in range(4):
+            self.corn('Dave', 10, monday + day, first=100 * day)
+        self.assertEqual(self.solve(A, monday + 4, 999), [])
+        self.assertEqual(self.barn(day=monday + 4), {'corn': 41, 'goal': 40, 'mine': 41, 'full': True, 'practice': True})
+
+    def test_barn_with_two_families(self):
+        monday = scores.BARN_START
+        self.join('Dave', A)
+        self.join('Zoe', B)
+        other = self.family('Cousins', 'hay-hay-999')
+        self.join('Ann', C, 'hay-hay-999')
+        self.assertEqual(self.join('Dave', A, 'hay-hay-999')[0], 200)
+        with scores.closing(scores.connect()) as db:
+            other = db.execute("SELECT id FROM family WHERE name='Cousins'").fetchone()[0]
+        home = self.home['id']
+        self.corn('Dave', 8, monday, home, received=5)
+        self.corn('Dave', 8, monday + 1, other, received=6)  # the same levels again, for the other family
+        self.corn('Dave', 2, monday + 1, other, first=50, received=6)
+        with scores.closing(scores.connect()) as db:
+            dave = db.execute("SELECT id FROM player WHERE name='Dave'").fetchone()[0]
+            self.assertEqual(scores.corn_of(db, home, monday), {dave: 8})
+            self.assertEqual(scores.corn_of(db, other, monday), {dave: 2})
+            for family in (home, other):
+                db.execute('INSERT INTO barn VALUES(?,?,1,0)', (family, monday))
+        self.assertEqual(self.solve(A, monday + 2, 60, fam=home), [monday])
+        self.assertEqual(self.solve(A, monday + 2, 61, fam=other), [monday])  # one Hint a week
+
+    def test_barn_reset_and_delete(self):
+        monday = scores.BARN_START
+        self.join('Dave', A)
+        self.join('Zoe', B)
+        self.barn()
+        with scores.closing(scores.connect()) as db:
+            db.execute('UPDATE barn SET goal=1')
+        self.assertEqual(self.solve(A, monday, 1), [monday])
+        do = self.manager()
+        do('reset', family=self.home['id'])
+        self.assertEqual(self.barn(), {'corn': 0, 'goal': 40, 'mine': 0, 'full': False, 'practice': False})
+        self.assertEqual(self.solve(A, monday), [monday])  # a Hint that was won still arrives
+        with scores.closing(scores.connect()) as db:
+            db.execute('DELETE FROM player')
+            self.assertEqual(db.execute('SELECT count(*) FROM filled').fetchone()[0], 0)
+
+    def test_barns_in_the_save(self):
+        self.join()
+        self.post('sync', {'save': {'done': [1], 'barns': [20822]}}, A)
+        out = self.post('sync', {'save': {'done': [1]}}, A)[1]  # an older game
+        self.assertEqual(out['save']['barns'], [20822])
+
 
 V17 = """
 CREATE TABLE setting(name TEXT PRIMARY KEY, value TEXT NOT NULL);

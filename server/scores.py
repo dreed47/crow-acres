@@ -42,6 +42,8 @@ WORDS = ('apple barn berry bird blue brook carrot cedar clover corn creek daisy 
 EPOCH = date(1970, 1, 1)
 CHEERS = 'caw', 'corn', 'feather'
 CHEERS_A_DAY = 5  # that one player can send, to everybody together
+CORN_A_DAY, CORN_EACH, CORN_MIN = 10, 20, 40  # fill the barn: most corn a day for each player, and the goal for a week
+BARN_START = 20822  # Monday, January 4, 2027: the first week with a prize. The week before is for practice
 PRIZES = {1: 3, 2: 2, 3: 1}  # Crow helpers for each place in the weekly challenge
 FIRST = 'Our family'
 
@@ -94,6 +96,15 @@ CREATE INDEX IF NOT EXISTS cheer_receiver ON cheer(receiver, seen);
 CREATE INDEX IF NOT EXISTS cheer_sender ON cheer(sender, day);
 CREATE TABLE IF NOT EXISTS quiet(  -- players who turned cheers off
   player INTEGER PRIMARY KEY REFERENCES player(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS barn(  -- the corn a family collects together in one week
+  family INTEGER NOT NULL REFERENCES family(id) ON DELETE CASCADE,
+  week INTEGER NOT NULL,      -- the Monday, in days since 1970
+  goal INTEGER NOT NULL, full INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY(family, week)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS filled(  -- who helped to fill a barn: one Hint for each week
+  player INTEGER NOT NULL REFERENCES player(id) ON DELETE CASCADE,
+  week INTEGER NOT NULL,
+  PRIMARY KEY(player, week)) WITHOUT ROWID;
 """
 
 
@@ -409,7 +420,7 @@ def good_result(r, today):
 GOLDS = 80  # Golden Corn puzzles in the game
 LEVELS = 2000
 OUTFITS = 12
-SHARED = 'done', 'fits', 'wins', 'gold', 'clean', 'feathers', 'days', 'best', 'hols', 'streak', 'tally', 'aided', 'visits'  # the parts of a save that all devices of a player have in common
+SHARED = 'done', 'fits', 'wins', 'barns', 'gold', 'clean', 'feathers', 'days', 'best', 'hols', 'streak', 'tally', 'aided', 'visits'  # the parts of a save that all devices of a player have in common
 
 
 SAVER = 7  # days between two missed days that the streak saver forgives
@@ -467,7 +478,7 @@ def merged(old, new, today):
         out['aided'] = aided
     if visits := joined_tally(old.get('visits'), new.get('visits'), 1):
         out['visits'] = visits
-    for key in ('done', 'fits', 'wins', 'gold', 'clean', 'feathers'):
+    for key in ('done', 'fits', 'wins', 'barns', 'gold', 'clean', 'feathers'):
         a, b = old.get(key), new.get(key, [])
         if isinstance(a, list) and isinstance(b, list):
             out[key] = b + [x for x in a if x not in b]
@@ -530,6 +541,7 @@ def sync(db, data, who, code):
     with change(db):  # reading and writing the save must not mix with another request
         me = player(db, code)
         families = {r[0] for r in db.execute('SELECT family FROM member WHERE player=?', (me['id'],))}
+        barns = set()
         for family, row in rows:
             # The phone notes the family at the moment of the solve. Older versions of the game don't.
             family = me['family'] if family is None else family
@@ -544,6 +556,9 @@ def sync(db, data, who, code):
                 SET score=excluded.score, miss=excluded.miss, ms=excluded.ms
                 WHERE kind='level' AND (excluded.score>score OR excluded.score=score AND excluded.ms<ms)""",
                        (me['id'], *row, now, family))
+            barns.add((family, monday_of(row[-1])))
+        for family, monday in barns:
+            fill_barn(db, family, monday, now // 86400)
         if save:
             solved = db.execute('SELECT kind, puzzle, min(miss) FROM result WHERE player=? GROUP BY kind, puzzle', (me['id'],))
             solved, old = [tuple(r) for r in solved], json.loads(me['save'] or 'null')
@@ -561,6 +576,7 @@ def sync(db, data, who, code):
     whole_save = json.loads(save or me['save'] or 'null') or {}
     return {**families_of(db, me), 'prizes': [dict(r) for r in prizes],
             'save': {k: whole_save[k] for k in SHARED if k in whole_save},
+            'filled': [r[0] for r in db.execute('SELECT week FROM filled WHERE player=? ORDER BY week', (me['id'],))],
             'cheers': takes_cheers(db, me['id']), 'cheered': new_cheers(db, me['id'])}
 
 
@@ -707,6 +723,50 @@ def close_weeks(db):
             db.execute("UPDATE setting SET value=? WHERE name='week'", (str(monday),))
 
 
+def corn_of(db, family, monday):
+    """The corn that each player added in one week: 1 for each new puzzle, with a limit for each day.
+    A puzzle that counted in another family before isn't new."""
+    return dict(tuple(r) for r in db.execute("""SELECT player, sum(n) FROM (
+            SELECT player, min(?, count(*)) AS n FROM result AS r
+            WHERE family=? AND day BETWEEN ? AND ? AND NOT EXISTS(
+                SELECT 1 FROM result AS o WHERE o.player=r.player AND o.kind=r.kind AND o.puzzle=r.puzzle
+                    AND (o.received, o.family)<(r.received, r.family) AND o.family<>r.family)
+            GROUP BY player, day) GROUP BY player""", (CORN_A_DAY, family, monday, monday + 6)))
+
+
+def barn_of(db, family, monday):
+    """The goal of one week, and if the barn is full. The goal stays the same all week. None for a family of one."""
+    if db.execute('SELECT count(*) FROM member WHERE family=? AND NOT gone', (family,)).fetchone()[0] < 2:
+        return None
+    folk = db.execute("""SELECT count(DISTINCT player) FROM result JOIN member USING(player, family)
+        WHERE family=? AND NOT gone AND day BETWEEN ? AND ?""", (family, monday - 14, monday - 1)).fetchone()[0]
+    db.execute('INSERT OR IGNORE INTO barn(family, week, goal) VALUES(?,?,?)', (family, monday, max(CORN_MIN, CORN_EACH * folk)))
+    return db.execute('SELECT goal, full FROM barn WHERE family=? AND week=?', (family, monday)).fetchone()
+
+
+def fill_barn(db, family, monday, today):
+    """Notes a full barn, and everyone who helped. Late scores still count for last week."""
+    if monday < max(BARN_START, monday_of(today) - 7):
+        return
+    barn = barn_of(db, family, monday)
+    if not barn:
+        return
+    corn = corn_of(db, family, monday)
+    if barn['full'] or sum(corn.values()) >= barn['goal']:
+        db.execute('UPDATE barn SET full=1 WHERE family=? AND week=?', (family, monday))
+        db.executemany('INSERT OR IGNORE INTO filled VALUES(?,?)', [(who, monday) for who in corn])
+
+
+def show_barn(db, family, monday, who):
+    barn = barn_of(db, family, monday)
+    if not barn:
+        return None
+    corn = corn_of(db, family, monday)
+    total = sum(corn.values())
+    return {'corn': total, 'goal': barn['goal'], 'mine': corn.get(who, 0),
+            'full': bool(barn['full']) or total >= barn['goal'], 'practice': monday < BARN_START}
+
+
 def board(db, data, who, code):
     me, day, now = player(db, code), data.get('day'), server_day()
     if not whole(day, now - 1, now + 1):  # the player's own calendar day
@@ -736,6 +796,7 @@ def board(db, data, who, code):
             'last': [{'rank': r['rank'], 'name': r['name'], 'me': r['id'] == me['id']} for r in before],
             'soon': closed < monday - 7 and len(ranked(db, family['id'], DAILY, monday - 7, monday - 1)) > 1,
             'friends': [r['name'] for _, r in ranked(db, family['id']) if r['id'] not in quiet],  # who can get a cheer
+            'barn': show_barn(db, family['id'], monday, me['id']),
             'cheers': cheers_left(db, me['id'], day), 'cheered': new_cheers(db, me['id'])}
 
 
@@ -884,6 +945,7 @@ def manage(db, data, who, token):
             family = the('family', 'family')['id']
             db.execute('DELETE FROM result WHERE family=?', (family,))
             db.execute('UPDATE prize SET family=NULL WHERE family=?', (family,))  # helpers that were won still arrive
+            db.execute('DELETE FROM barn WHERE family=?', (family,))
         elif do == 'delete':
             if the('player', 'player')['family']:
                 raise Problem(409, 'Remove this player from the family first.')
