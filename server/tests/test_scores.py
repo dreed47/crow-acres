@@ -233,13 +233,17 @@ class Server(unittest.TestCase):
         self.assertNotIn('clean', self.post('sync', {'save': {'done': []}}, B)[1]['save'])
 
     def test_full_save_fits(self):
-        """Every level, 10 years of dailies and holiday puzzles, all of them perfect."""
+        """2,000 levels with 10 years of dailies and holiday puzzles, then every level with 1 year. All of them perfect."""
         self.join()
         days = [str(TODAY - n) for n in range(3650)]
         hols = [f'halloween20{y}-{k}' for y in range(26, 36) for k in range(5)]
         save = {'done': list(range(2000)), 'clean': [str(n) for n in range(2000)] + days + hols * 6, 'gold': list(range(80)),
                 'feathers': [f'mtg{n:05d}.hr' for n in range(1500)]}
         self.assertEqual(self.post('sync', {'save': save}, A)[0], 200)
+        self.join('Ann', B)  # the server adds saves together, so this one needs its own player
+        save.update(done=list(range(scores.LEVELS)), clean=[str(n) for n in range(scores.LEVELS)] + days[:365] + hols[:5] * 6, gold=list(range(scores.GOLDS)))
+        raw = json.dumps({'save': save}, separators=(',', ':'))  # no spaces, as the game sends it
+        self.assertEqual(self.post('sync', None, B, raw=raw)[0], 200)
 
     def test_streaks(self):
         run = lambda last, n: {'last': last, 'n': n}
@@ -310,7 +314,7 @@ class Server(unittest.TestCase):
         self.assertEqual(count(), [3, 0])
         # It's never a score
         self.assertEqual(self.post('board', {'day': TODAY}, A)[1]['all'][0]['score'], 100)
-        for junk, n in (('x', 0), (7, 0), ({'a': 1}, 0), ([1, 1, 1.5, -1, 80, 99, True, None, 'x', [], {}, 79], 2)):
+        for junk, n in (('x', 0), (7, 0), ({'a': 1}, 0), ([1, 1, 1.5, -1, scores.GOLDS, 9999, True, None, 'x', [], {}, scores.GOLDS - 1], 2)):
             with scores.closing(scores.connect()) as db:
                 db.execute('UPDATE player SET save=? WHERE name=?', (scores.json.dumps({'gold': junk}), 'Ann'))
             self.assertEqual(count(), [3, n])
@@ -1107,6 +1111,175 @@ class Server(unittest.TestCase):
         self.post('sync', {'save': {'done': [1], 'barns': [20822]}}, A)
         out = self.post('sync', {'save': {'done': [1]}}, A)[1]  # an older game
         self.assertEqual(out['save']['barns'], [20822])
+
+    # The Monday recap. It shows the week before.
+    def recap(self, code=A, day=scores.RECAP_START):
+        self.at(day)
+        status, out = self.post('board', {'day': day}, code)
+        self.assertEqual(status, 200)
+        return out['recap']
+
+    def titles(self, *args, **k):
+        return {r['name']: r['title'] for r in self.recap(*args, **k)['list']}
+
+    def crew(self, *names):
+        """Players who joined weeks ago, with codes that count up from 1."""
+        codes = [f'{i:012}' for i in range(1, len(names) + 1)]
+        self.at(scores.RECAP_START - 30)
+        for name, code in zip(names, codes):
+            self.assertEqual(self.join(name, code, ip=code)[0], 200)
+        return codes
+
+    def test_awards_are_sound(self):
+        page = (Path(__file__).parents[2] / 'site' / 'index.html').read_text()
+        self.assertFalse(set(scores.SPECIALS) & set(scores.GENERICS))
+        self.assertEqual(len({a[1] for a in scores.AWARDS.values()}), len(scores.AWARDS))
+        for a in scores.AWARDS.values():
+            self.assertIn(f'<symbol id="{a[0]}"', page)
+            self.assertLessEqual(len(a[2]), 70)
+            self.assertNotRegex((a[1] + a[2]).lower(), r'\b(most|least|fastest|slowest|best player|worst|winner|loser|only)\b')
+
+    def test_recap(self):
+        monday = scores.RECAP_START
+        one, two, three = self.crew('Zoe', 'Dave', 'Abe')
+        self.assertIsNone(self.recap(one))  # nobody played
+        self.corn('Zoe', 31, monday - 7)
+        self.corn('Abe', 1, monday - 8)
+        self.corn('Abe', 1, monday, first=9)
+        self.assertIsNone(self.recap(one))  # only one player that week
+        self.corn('Dave', 2, monday - 1)
+        out = self.recap(one)
+        self.assertEqual((out['week'], out['new']), (monday - 7, True))
+        self.assertEqual([(r['name'], r['me']) for r in out['list']], [('Dave', False), ('Zoe', True)])
+        self.assertEqual(set(out['list'][0]), {'name', 'icon', 'title', 'line', 'me'})
+        for code in two, three:  # the same for everybody, also for somebody who didn't play
+            self.assertEqual([{**r, 'me': 0} for r in self.recap(code)['list']], [{**r, 'me': 0} for r in out['list']])
+        self.assertEqual(self.recap(one, monday + 6), out)  # all week
+        self.assertIsNone(self.recap(one, monday + 7))  # the next week has one player
+
+    def test_recap_first_monday(self):
+        monday = scores.RECAP_START
+        one, two = self.crew('Zoe', 'Dave')
+        for name in 'Zoe', 'Dave':
+            self.corn(name, 1, monday - 10)
+            self.corn(name, 1, monday - 1, first=5)
+        self.assertIsNone(self.recap(one, monday - 1))
+        self.at(monday - 1)  # a phone that is a day ahead: that Sunday isn't over yet
+        self.assertIsNone(self.post('board', {'day': monday}, one)[1]['recap'])
+        self.assertTrue(self.recap(one))
+
+    def test_recap_stays_the_same(self):
+        monday = scores.RECAP_START
+        one, two, three = self.crew('Zoe', 'Dave', 'Abe')
+        self.corn('Zoe', 3, monday - 3)
+        self.corn('Dave', 2, monday - 3)
+        before = self.titles(one)
+        self.corn('Dave', 40, monday - 4, first=50)  # late scores
+        self.corn('Abe', 1, monday - 2)
+        after = self.titles(one)
+        self.assertEqual(after, {**before, 'Abe': after['Abe']})
+        self.assertEqual(len(set(after.values())), 3)
+
+    def test_recap_awards_fit(self):
+        """Every special award goes to somebody who did it."""
+        monday = scores.RECAP_START - 7
+        one, two = self.crew('Zoe', 'Dave')
+        with scores.closing(scores.connect()) as db:
+            who = [r[0] for r in db.execute('SELECT id FROM player ORDER BY id')]
+
+            def did(*rows):
+                db.execute('DELETE FROM result')
+                for player, kind, puzzle, miss, ms, day in rows:
+                    db.execute('INSERT INTO result VALUES(?,?,?,100,?,?,?,0,?)', (player, kind, puzzle, miss, ms, day, self.home['id']))
+                return {k: (r[k]) for r in scores.week_of(db, self.home['id'], monday) if r['player'] == who[0]
+                        for k in r.keys() if k != 'player'}
+
+            zoe = who[0]
+            self.assertEqual(did((zoe, 'level', '1', 1, 100000, monday + 2)),
+                             dict(puzzles=1, clean=0, dailies=0, quick=0, slow=0, busy=1, weekend=0, monday=0, days=1, party=0))
+            self.assertEqual(did((zoe, 'level', '1', 0, 59999, monday), (zoe, 'level', '2', 0, 300000, monday),
+                                 (zoe, 'hol', 'winter2026-1', 2, 10 ** 9, monday + 5), (zoe, 'day', str(monday + 6), 0, 90000, monday + 6),
+                                 (zoe, 'day', str(monday + 1), 0, 90000, monday + 2), (zoe, 'level', '3', 0, 1, monday + 7)),
+                             dict(puzzles=5, clean=4, dailies=1, quick=1, slow=1, busy=2, weekend=2, monday=1, days=4, party=1))
+            self.assertEqual(did(*[(zoe, 'day', str(monday + i), 1, 90000, monday + i) for i in range(7)])['dailies'], 7)
+
+    def test_recap_big_family(self):
+        """Everybody gets one award, with numbers that fit. Names repeat only when all are used up."""
+        monday, n = scores.RECAP_START, scores.MAX_PLAYERS
+        codes = self.crew(*[f'Player{i}' for i in range(n)])
+        for i in range(n):
+            self.corn(f'Player{i}', 1, monday - 4)
+        with scores.closing(scores.connect()) as db:
+            db.execute("UPDATE result SET miss=1, ms=100000")
+        many = self.titles(codes[0])
+        self.assertEqual(len(many), n)
+        self.assertEqual(set(many.values()), {a[1] for a in scores.GENERICS.values()})
+        self.corn('Player3', 1234, monday + 1, first=100)
+        self.corn('Player4', 1, monday + 1, first=100)
+        for week in range(1, 12):  # every week another mix
+            with scores.closing(scores.connect()) as db:
+                db.execute('UPDATE result SET day=?, miss=1, ms=100000 WHERE puzzle>=100', (monday + 7 * week - 4,))
+            out = {r['name']: r for r in self.recap(codes[0], monday + 7 * week)['list']}
+            self.assertEqual(set(out), {'Player3', 'Player4'})
+            self.assertIn('1,234', out['Player3']['line'])
+            self.assertNotIn('{', out['Player4']['line'])
+
+    def test_recap_seen_once(self):
+        monday = scores.RECAP_START
+        one, two = self.crew('Zoe', 'Dave')
+        for name in 'Zoe', 'Dave':
+            self.corn(name, 1, monday - 3)
+        seen = {'family': self.home['id'], 'week': monday - 7}
+        self.at(monday)
+        self.assertEqual(self.post('recap', seen, one)[0], 409)  # no awards yet
+        self.assertTrue(self.recap(one)['new'])
+        self.assertEqual(self.post('recap', seen, one), (200, {'new': True}))
+        self.assertEqual(self.post('recap', seen, one), (200, {'new': False}))  # the other device
+        self.assertFalse(self.recap(one)['new'])
+        self.assertTrue(self.recap(two)['new'])
+        other = self.family()['id']
+        for bad in {**seen, 'week': monday}, {**seen, 'family': other}:
+            self.assertEqual(self.post('recap', bad, one)[0], 409)
+        for bad in {}, {**seen, 'week': '1'}, {**seen, 'family': True}, {**seen, 'family': 10 ** 30}:
+            self.assertEqual(self.post('recap', bad, one)[0], 400)
+        self.assertEqual(self.post('recap', seen, C)[0], 401)
+        self.at(monday + 2)
+        self.join('Newbie', C)
+        self.assertEqual([self.recap(C, monday + 2)[k] for k in ('week', 'new')], [monday - 7, False])  # joined later
+
+    def test_recap_keeps_families_apart(self):
+        monday = scores.RECAP_START
+        one, two = self.crew('Zoe', 'Dave')
+        other = self.family()['id']
+        self.corn('Zoe', 1, monday - 3)
+        self.corn('Dave', 1, monday - 3)
+        self.corn('Dave', 1, monday - 3, family=other, first=9)
+        self.at(monday - 20)
+        self.assertEqual(self.join('Dad', two, 'tree-nest-456')[0], 200)
+        self.assertIsNone(self.recap(two))
+        self.assertEqual(set(self.titles(one)), {'Dave', 'Zoe'})
+        with scores.closing(scores.connect()) as db:
+            dave = db.execute("SELECT id FROM player WHERE name='Dave'").fetchone()[0]
+        self.manager()('remove', player=dave, family=self.home['id'])
+        self.assertIsNone(self.recap(one))
+
+    def test_recap_reset_and_delete(self):
+        monday = scores.RECAP_START
+        one, two = self.crew('Zoe', 'Dave')
+        for name in 'Zoe', 'Dave':
+            self.corn(name, 1, monday - 3)
+        self.recap(one)
+        self.post('recap', {'family': self.home['id'], 'week': monday - 7}, one)
+        self.manager()('reset', family=self.home['id'])
+        self.assertIsNone(self.recap(one))
+        for name in 'Zoe', 'Dave':
+            self.corn(name, 1, monday - 3)
+        self.assertTrue(self.recap(one)['new'])
+        self.post('recap', {'family': self.home['id'], 'week': monday - 7}, one)
+        with scores.closing(scores.connect()) as db:
+            db.execute('DELETE FROM player')
+            for table in 'award', 'recap':
+                self.assertEqual(db.execute(f'SELECT count(*) FROM {table}').fetchone()[0], 0)
 
 
 V17 = """

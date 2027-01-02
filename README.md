@@ -23,7 +23,7 @@ A short first lesson shows you how.
 
 ## Features
 
-- 2,000 levels that get harder, plus a daily puzzle and holiday puzzles
+- 4,000 levels that get harder, plus a daily puzzle and holiday puzzles
 - Missed dailies from the last 30 days, just for fun
 - Golden Corn: one-corn challenges
 - Hints and Crow helpers that you earn
@@ -31,6 +31,7 @@ A short first lesson shows you how.
 - A Share button for your daily result, without spoilers
 - Family scores for today, this week and all time, with weekly prizes
 - Cheers: send a caw, a corn or a feather to someone in your family, up to 5 a day
+- Monday recap: everyone who played last week gets one funny award
 - Fill the barn: each family collects corn together every week, and a full barn gives a Hint to everyone who helped
 - Several separate families on one server
 - Badges, streaks, crow outfits, and an owl that visits now and then with a few tricks, with an owl book to fill

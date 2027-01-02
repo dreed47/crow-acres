@@ -1,13 +1,23 @@
 {
-  "v": "44",
-  "date": "2027-01-01",
+  "v": "45",
+  "date": "2027-01-02",
   "items": [
-    "Fill the barn with your family! Every new puzzle adds 1 corn",
-    "See your barn in Family scores",
-    "This week is for practice. From Jan 4, a full barn gives a Hint to everyone who helped",
-    "Crow AI offered to guard the corn. It has asked twice now."
+    "New on Mondays: everyone who played last week gets a funny award",
+    "The first awards arrive Monday, Jan 4",
+    "Want to see them again? Open Family scores",
+    "Crow AI wrote its own award. We asked it to stop at one."
   ],
   "past": [
+    {
+      "v": "44",
+      "date": "2027-01-01",
+      "items": [
+        "Fill the barn with your family! Every new puzzle adds 1 corn",
+        "See your barn in Family scores",
+        "This week is for practice. From Jan 4, a full barn gives a Hint to everyone who helped",
+        "Crow AI offered to guard the corn. It has asked twice now."
+      ]
+    },
     {
       "v": "43",
       "date": "2026-12-31",
@@ -55,13 +65,6 @@
         "Find all 12 owls for your new owl book",
         "Tap an owl when it visits to catch it",
         "And more great crow magic behind the scenes!"
-      ]
-    },
-    {
-      "v": "38",
-      "date": "2026-12-27",
-      "items": [
-        "More levels start with a free crow"
       ]
     }
   ]

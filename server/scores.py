@@ -44,6 +44,7 @@ CHEERS = 'caw', 'corn', 'feather'
 CHEERS_A_DAY = 5  # that one player can send, to everybody together
 CORN_A_DAY, CORN_EACH, CORN_MIN = 10, 20, 40  # fill the barn: most corn a day for each player, and the goal for a week
 BARN_START = 20822  # Monday, January 4, 2027: the first week with a prize. The week before is for practice
+RECAP_START = 20822  # the first Monday with a recap of the week before
 PRIZES = {1: 3, 2: 2, 3: 1}  # Crow helpers for each place in the weekly challenge
 FIRST = 'Our family'
 
@@ -105,6 +106,18 @@ CREATE TABLE IF NOT EXISTS filled(  -- who helped to fill a barn: one Hint for e
   player INTEGER NOT NULL REFERENCES player(id) ON DELETE CASCADE,
   week INTEGER NOT NULL,
   PRIMARY KEY(player, week)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS award(  -- one funny award for everyone who played in a week, for the Monday recap
+  player INTEGER NOT NULL REFERENCES player(id) ON DELETE CASCADE,
+  family INTEGER NOT NULL REFERENCES family(id) ON DELETE CASCADE,
+  week INTEGER NOT NULL,      -- the Monday that the week started on, in days since 1970
+  award TEXT NOT NULL,        -- a key of AWARDS
+  n INTEGER NOT NULL,         -- the number in its text
+  PRIMARY KEY(family, week, player)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS recap(  -- who saw the recap of a week
+  player INTEGER NOT NULL REFERENCES player(id) ON DELETE CASCADE,
+  family INTEGER NOT NULL REFERENCES family(id) ON DELETE CASCADE,
+  week INTEGER NOT NULL,
+  PRIMARY KEY(player, family, week)) WITHOUT ROWID;
 """
 
 
@@ -417,8 +430,8 @@ def good_result(r, today):
     return (kind, puzzle, r['score'], r['miss'], ms if whole(ms, 0, 10 ** 9) else 10 ** 9, day) if ok else None
 
 
-GOLDS = 80  # Golden Corn puzzles in the game
-LEVELS = 2000
+GOLDS = 160  # Golden Corn puzzles in the game
+LEVELS = 4000
 OUTFITS = 12
 SHARED = 'done', 'fits', 'wins', 'barns', 'gold', 'clean', 'feathers', 'days', 'best', 'hols', 'streak', 'tally', 'aided', 'visits'  # the parts of a save that all devices of a player have in common
 
@@ -767,6 +780,116 @@ def show_barn(db, family, monday, who):
             'full': bool(barn['full']) or total >= barn['goal'], 'practice': monday < BARN_START}
 
 
+# The awards of the Monday recap: a picture of the game, a title and a text. Only kind ones.
+# These need something that the player did: a column of week_of and how much of it.
+SPECIALS = {
+    'tornado': ('corn-i', 'Corn Tornado', '{n} puzzles in one week. The field needs a nap.', 'puzzles', 30),
+    'tidy': ('star', 'Tidy Talons', '{n} puzzles without a mistake. Very shiny.', 'clean', 5),
+    'rooster': ('cal', 'Daily Rooster', 'All 7 daily puzzles. Even the sun was impressed.', 'dailies', 7),
+    'zoomy': ('feather', 'Zoomy Crow', 'Solved a puzzle in under a minute. The corn saw a blur.', 'quick', 1),
+    'thinker': ('bulb', 'Deep Thinker', 'Never gives up on a puzzle. The owl took notes.', 'slow', 1),
+    'snack': ('sack', 'Snack Attack', '{n} puzzles in one day. Somebody hide the corn.', 'busy', 15),
+    'weekend': ('straw-hat', 'Weekend Crow', '{n} puzzles on the weekend. In slippers, we hope.', 'weekend', 5),
+    'monday': ('crow-l', 'Monday Hero', 'Played on Monday. Mondays are still talking about it.', 'monday', 1),
+    'regular': ('barn-i', 'Regular at the Barn', 'Stopped by on {n} days. Your perch is still warm.', 'days', 5),
+    'party': ('gift', 'Party Crow', 'Played a holiday puzzle. Brought their own hat.', 'party', 1),
+}
+# These fit everyone who played.
+GENERICS = {
+    'beak': ('crow', 'Golden Beak', 'Shines in the dark. Very handy for midnight corn.'),
+    'snacks': ('corn-i', 'Head of Snacks', 'In charge of all corn. Takes the job very seriously.'),
+    'captain': ('crow-p', 'Captain Caw', 'One caw, and the whole field stands up straight.'),
+    'friend': ('straw-hat', "Scarecrow's Best Friend", 'They talk for hours. Mostly about hats.'),
+    'dancer': ('barn-i', 'Barn Dancer', 'The hens are still trying to learn those steps.'),
+    'fluffy': ('feather', 'Fluffiest Feathers', 'Looks great, even in the wind.'),
+    'puddle': ('crow-b', 'Puddle Jumper', 'No puddle was safe. Big splashes, big smiles.'),
+    'giggles': ('crow-k', 'Chief of Giggles', 'Even the owl laughed. Once.'),
+    'tractor': ('crow-m', 'Tractor Pilot', 'Nobody knows who gave a crow the keys.'),
+    'sunflower': ('star', 'Sunflower Scout', 'Found the best seat in the whole field.'),
+    'nest': ('loot-button', 'Nest Decorator', 'Two shiny buttons and a spoon. Lovely taste.'),
+    'whisperer': ('corn-i', 'Corn Whisperer', 'The corn whispers back. We try not to ask.'),
+}
+AWARDS = {**SPECIALS, **GENERICS}
+
+
+def week_of(db, family, monday):
+    """What everybody in a family did in one week."""
+    return db.execute("""SELECT r.player, sum(n) AS puzzles, sum(clean) AS clean, sum(daily) AS dailies, max(quick) AS quick,
+            max(slow) AS slow, max(n) AS busy, sum(n * (day >= :monday + 5)) AS weekend, max(day = :monday) AS monday,
+            count(*) AS days, max(party) AS party
+        FROM (SELECT player, day, count(*) AS n, sum(miss = 0) AS clean, max(ms BETWEEN 1 AND 59999) AS quick,
+                sum(kind = 'day' AND CAST(puzzle AS INTEGER) = day) AS daily,
+                max(ms BETWEEN 300000 AND 86400000) AS slow, max(kind = 'hol') AS party
+            FROM result WHERE family = :family AND day BETWEEN :monday AND :monday + 6 GROUP BY player, day) AS r
+        JOIN member ON member.player = r.player AND member.family = :family AND NOT gone
+        GROUP BY r.player ORDER BY r.player""", {'family': family, 'monday': monday}).fetchall()
+
+
+def give_awards(db, family, monday):
+    """Gives everyone who played that week one award. It never changes, so every device shows the same ones.
+    Somebody whose scores come late gets one later."""
+    def missing():
+        folk, have = week_of(db, family, monday), {r[0]: r[1] for r in db.execute(
+            'SELECT player, award FROM award WHERE family=? AND week=?', (family, monday))}
+        return [r for r in folk if r['player'] not in have] if len(folk) > 1 else [], set(have.values())
+
+    if not missing()[0]:
+        return
+    with change(db):  # two phones can ask at the same time
+        left, used = missing()
+        turn, rows = monday // 7, []
+        keys = list(SPECIALS)
+        for i in range(len(keys)):  # every week starts with another award
+            key = keys[(turn * 3 + i) % len(keys)]
+            column, least = SPECIALS[key][3:]
+            able = [r for r in left if r[column] >= least]
+            if key not in used and able:
+                best = max(able, key=lambda r: r[column])  # the first one of equals
+                left.remove(best)
+                rows.append((best['player'], family, monday, key, best[column]))
+        keys = list(GENERICS)
+        keys = [keys[(turn * 5 + i) % len(keys)] for i in range(len(keys))]
+        free = [k for k in keys if k not in used]
+        for i, r in enumerate(left):
+            rows.append((r['player'], family, monday, free[i] if i < len(free) else keys[(i - len(free)) % len(keys)], 0))
+        db.executemany('INSERT INTO award VALUES(?,?,?,?,?)', rows)
+
+
+def show_recap(db, family, monday, who):
+    """The recap of the week before this Monday. None before the first one, and when fewer than 2 people played."""
+    if not RECAP_START <= monday <= server_day():
+        return None
+    week = monday - 7
+    give_awards(db, family, week)
+    rows = db.execute(f"""SELECT player.id, {SHOWN} AS name, award, n FROM award JOIN player ON player.id=award.player
+            JOIN member ON member.player=award.player AND member.family=award.family AND NOT gone
+        WHERE award.family=? AND week=? ORDER BY lower({SHOWN}), player.id""", (family, week)).fetchall()
+    rows = [r for r in rows if r['award'] in AWARDS]  # a newer version can know more
+    if len(rows) < 2:
+        return None
+    # Somebody who joined after that week doesn't get the window, but can open it.
+    new = db.execute("""SELECT 1 FROM member WHERE player=? AND family=? AND since<? AND NOT EXISTS(
+        SELECT 1 FROM recap WHERE recap.player=member.player AND recap.family=member.family AND week=?)""",
+                     (who, family, (monday + 1) * 86400, week)).fetchone()
+    return {'week': week, 'new': bool(new), 'list': [
+        {'name': r['name'], 'icon': AWARDS[r['award']][0], 'title': AWARDS[r['award']][1],
+         'line': AWARDS[r['award']][2].format(n=f"{r['n']:,}"), 'me': r['id'] == who} for r in rows]}
+
+
+def recap(db, data, who, code):
+    """Notes that a player saw a recap. New is true for the first of the player's devices only."""
+    family, week = data.get('family'), data.get('week')
+    if not whole(family, 1, 2 ** 53) or not whole(week, 0, 10 ** 6):
+        raise Problem(400, 'Bad request.')
+    with change(db):
+        me = player(db, code)
+        if not db.execute('SELECT 1 FROM member JOIN award USING(family) WHERE member.player=? AND family=? AND NOT gone AND week=?',
+                          (me['id'], family, week)).fetchone():
+            raise Problem(409, 'No recap for this week.')
+        new = db.execute('INSERT OR IGNORE INTO recap VALUES(?,?,?)', (me['id'], family, week)).rowcount
+    return {'new': bool(new)}
+
+
 def board(db, data, who, code):
     me, day, now = player(db, code), data.get('day'), server_day()
     if not whole(day, now - 1, now + 1):  # the player's own calendar day
@@ -797,6 +920,7 @@ def board(db, data, who, code):
             'soon': closed < monday - 7 and len(ranked(db, family['id'], DAILY, monday - 7, monday - 1)) > 1,
             'friends': [r['name'] for _, r in ranked(db, family['id']) if r['id'] not in quiet],  # who can get a cheer
             'barn': show_barn(db, family['id'], monday, me['id']),
+            'recap': show_recap(db, family['id'], monday, me['id']),
             'cheers': cheers_left(db, me['id'], day), 'cheered': new_cheers(db, me['id'])}
 
 
@@ -945,7 +1069,8 @@ def manage(db, data, who, token):
             family = the('family', 'family')['id']
             db.execute('DELETE FROM result WHERE family=?', (family,))
             db.execute('UPDATE prize SET family=NULL WHERE family=?', (family,))  # helpers that were won still arrive
-            db.execute('DELETE FROM barn WHERE family=?', (family,))
+            for table in 'barn', 'award', 'recap':
+                db.execute(f'DELETE FROM {table} WHERE family=?', (family,))
         elif do == 'delete':
             if the('player', 'player')['family']:
                 raise Problem(409, 'Remove this player from the family first.')
@@ -1019,6 +1144,8 @@ class Handler(BaseHTTPRequestHandler):
                 return cheer(db, data, who, code)
             if self.path == '/api/cheers':
                 return cheers(db, data, who, code)
+            if self.path == '/api/recap':
+                return recap(db, data, who, code)
             kept = self.kept()
             if self.path == '/api/manage/login':
                 out = login(db, data, who)
